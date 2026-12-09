@@ -14,7 +14,7 @@ Works with the tabs and bookmarks you already have. No account, no tracking.</p>
 - **Vertical tabs**: every open tab in a clean list. Pinned tabs show as icons and each tab group gets its own collapsible card in its color.
 - **Favorites**: links on your Bookmarks Bar become icon tiles at the top. Click ☆ on a tab to pin it, ★ to unpin.
 - **Collections**: folders on your Bookmarks Bar become Collections. Switch with one click, browse nested folders, click ＋ on a tab to save it (✓ to remove), or drag a tab onto a folder.
-- **Right-click menu**: New folder (on empty space, a folder, a bookmark or a Collection), Open in background tab, Rename, Delete.
+- **Right-click menu**: New folder (on empty space, a folder, a bookmark or a Collection), Open, Open in background tab, Rename, Delete.
 - **Edit and delete in place**: right-click any bookmark, folder, Favorite or Collection to rename it, change its link or delete it. Hover a row for quick edit and delete buttons; every delete can be undone.
 - **Drag and drop**: reorder Favorites, Collections, bookmarks, folders and tabs. Drop onto a folder or Collection to move it inside; drop a tab onto Favorites or a folder to save it.
 - **Smart opening**: a bookmark that's already open switches to its tab instead of opening a duplicate.

@@ -73,7 +73,11 @@ async function openUrl(url, { background = false } = {}) {
   }
   await chrome.tabs.create({ url, windowId: winId, active: !background });
 }
-const clickOpen = (url) => (e) => { e.preventDefault(); openUrl(url, { background: e.metaKey || e.ctrlKey || e.button === 1 }); };
+/* Left click opens, middle click opens in the background. Right click only shows the menu (auxclick also fires for it). */
+const clickOpen = (url) => (e) => {
+  if (e.button === 2) return;
+  e.preventDefault(); openUrl(url, { background: e.metaKey || e.ctrlKey || e.button === 1 });
+};
 
 /* ---------- Bookmarks: favorites + spaces ---------- */
 async function renderBookmarks() {
@@ -207,6 +211,7 @@ function menuFor(n) {
   const isLink = !!n.url, isFav = isLink && n.parentId === BAR_ID, isCol = !isLink && n.parentId === BAR_ID;
   const items = [];
   if (isLink) {
+    items.push({ icon: 'arrow', label: T('menuOpen'), fn: () => openUrl(n.url) });
     items.push({ icon: 'arrow', label: T('menuOpenBg'), fn: () => openUrl(n.url, { background: true }) });
     items.push({ icon: 'edit', label: T(isFav ? 'editFavorite' : 'editLink'), fn: () => openEditor(n) });
     if (!isFav) items.push({ icon: 'folderAdd', label: T('newFolder'), fn: () => newFolder(n.parentId, n.index + 1) });

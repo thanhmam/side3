@@ -223,5 +223,8 @@
  },
  "menuOpenBg": {
   "message": "Mở trong tab nền"
+ },
+ "menuOpen": {
+  "message": "Mở"
  }
 }

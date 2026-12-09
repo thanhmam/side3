@@ -223,5 +223,8 @@
  },
  "menuOpenBg": {
   "message": "Open in background tab"
+ },
+ "menuOpen": {
+  "message": "Open"
  }
 }
