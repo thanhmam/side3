@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Side3 – sửa Favorite</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="position: relative; width: 380px; height: 1010px; overflow: hidden; font-family: Inter, system-ui, sans-serif">
+<dc-import name="Main" hint-size="380px,1010px"></dc-import>
+<div style="position: absolute; inset: 0; background: rgba(19,20,24,.32)"></div>
+<form style="position: absolute; left: 14px; right: 14px; top: 86px; background: #FFFFFF; border: 1px solid #E4E6EC; border-radius: 14px; padding: 16px; box-shadow: 0 12px 32px rgba(16,18,24,.18); display: flex; flex-direction: column; gap: 12px; color: #17181C; font-size: 13px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 28px; height: 28px; border-radius: 8px; background: #D93025; color: #fff; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center">M</span>
+<div style="display: flex; flex-direction: column; gap: 1px">
+<span style="font-weight: 600; font-size: 14px">Sửa Favorite</span>
+<span style="font-size: 11px; color: #666B7A">Ô thứ 9 trên thanh Favorites</span>
+</div>
+<button type="button" aria-label="Đóng" style="margin-left: auto; width: 28px; height: 28px; border: 0; background: none; border-radius: 8px; color: #666B7A; display: flex; align-items: center; justify-content: center">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+</button>
+</div>
+<label style="display: flex; flex-direction: column; gap: 5px; font-size: 11px; font-weight: 500; color: #666B7A">Tên
+<input value="Gmail" style="height: 36px; padding: 0 10px; border-radius: 8px; border: 1.5px solid #5B5BD6; box-shadow: 0 0 0 3px rgba(91,91,214,.15); outline: 0; font: 13px Inter, sans-serif; color: #17181C">
+</label>
+<label style="display: flex; flex-direction: column; gap: 5px; font-size: 11px; font-weight: 500; color: #666B7A">Link
+<input value="https://mail.google.com/mail/u/0/" style="height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid #E4E6EC; outline: 0; font: 13px Inter, sans-serif; color: #17181C">
+</label>
+<span style="font-size: 11px; color: #666B7A">Để trống tên thì chỉ hiện icon. Thiếu https:// sẽ tự thêm.</span>
+<div style="display: flex; align-items: center; gap: 8px; padding-top: 4px">
+<button type="button" style="height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: rgba(229,72,77,.08); color: #C9373C; font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 6px">
+<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path><path d="M4 4l16 16" stroke-linecap="round"></path></svg>Bỏ ghim</button>
+<button type="button" style="margin-left: auto; height: 32px; padding: 0 12px; border: 1px solid #E4E6EC; border-radius: 8px; background: #FFFFFF; color: #17181C; font-size: 12px; font-weight: 500">Huỷ</button>
+<button type="submit" style="height: 32px; padding: 0 14px; border: 0; border-radius: 8px; background: {{accent}}; color: #FFFFFF; font-size: 12px; font-weight: 600">Lưu</button>
+</div>
+<div style="display: flex; gap: 12px; font-size: 11px; color: #8A8F9C; border-top: 1px solid #EEF0F4; padding-top: 10px">
+<span>Enter lưu</span><span>Esc huỷ</span><span style="margin-left: auto">Chuột phải để xem thêm</span>
+</div>
+</form>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5B5BD6","options":["#5B5BD6","#0E9F6E","#E5484D","#1F2937"]},"$preview":{"width":380,"height":1010}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#5B5BD6' };
+  }
+}
+</script>
+</body>
+</html>

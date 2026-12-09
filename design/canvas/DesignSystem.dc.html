@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Side3 – design system</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+</style>
+</helmet>
+<div style="width: 880px; height: 1160px; box-sizing: border-box; padding: 40px; display: flex; flex-direction: column; gap: 24px; background: #F3F4F7; color: #17181C; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.35">
+
+<div style="display: flex; align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -0.6px">Side3 · Design system</h1>
+<span style="color: #666B7A">Graphite + Indigo · một màu nhấn · Inter 400/500/600 · sáng / tối theo hệ thống</span>
+</div>
+<span style="font-size: 11px; color: #666B7A; border: 1px solid #E4E6EC; background: #FFFFFF; border-radius: 999px; padding: 4px 10px">v1.3.4</span>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+<sc-for list="{{themes}}" as="th" hint-placeholder-count="2">
+<div style="background: {{th.bg}}; border: 1px solid {{th.border}}; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 12px; font-weight: 600; color: {{th.ink}}">{{th.name}}</span>
+<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px">
+<sc-for list="{{th.sw}}" as="s" hint-placeholder-count="8">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="height: 34px; border-radius: 8px; background: {{s.v}}; border: 1px solid {{th.border}}"></div>
+<span style="font-size: 11px; font-weight: 500; color: {{th.ink}}">{{s.n}}</span>
+<span style="font-size: 10px; color: {{th.muted}}">{{s.hex}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+
+<div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #E4E6EC; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 12px; font-weight: 600">Chữ · Inter</span>
+<sc-for list="{{type}}" as="ty" hint-placeholder-count="4">
+<div style="display: flex; align-items: baseline; gap: 12px">
+<span style="width: 70px; flex: none; font-size: 11px; color: #666B7A">{{ty.tok}}</span>
+<span style="{{ty.style}}">{{ty.sample}}</span>
+</div>
+</sc-for>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E4E6EC; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 12px; font-weight: 600">Bo góc</span>
+<div style="display: flex; gap: 12px; align-items: flex-end">
+<sc-for list="{{radii}}" as="r" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+<div style="width: 44px; height: 44px; background: rgba(91,91,214,.10); border: 1.5px solid #5B5BD6; border-radius: {{r.v}}"></div>
+<span style="font-size: 10px; color: #666B7A">{{r.n}}</span>
+</div>
+</sc-for>
+</div>
+<span style="font-size: 11px; color: #666B7A">Bóng: chỉ thẻ đang chọn (1px) và popover (menu, hộp sửa).</span>
+</div>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #E4E6EC; border-radius: 14px; padding: 18px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; row-gap: 18px">
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 11px; font-weight: 600; color: #666B7A">NÚT</span>
+<div style="display: flex; gap: 8px; align-items: center">
+<button style="height: 32px; padding: 0 14px; border-radius: 8px; background: #5B5BD6; color: #FFFFFF; font-size: 12px; font-weight: 600">Lưu</button>
+<button style="height: 32px; padding: 0 12px; border-radius: 8px; background: #FFFFFF; border: 1px solid #E4E6EC; font-size: 12px; font-weight: 500">Huỷ</button>
+<button style="height: 32px; padding: 0 10px; border-radius: 8px; background: rgba(229,72,77,.08); color: #C9373C; font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></svg>Xoá</button>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 11px; font-weight: 600; color: #666B7A">NÚT ICON · thường / bật</span>
+<div style="display: flex; gap: 6px; align-items: center">
+<sc-for list="{{icons}}" as="ic" hint-placeholder-count="6">
+<button aria-label="{{ic.label}}" title="{{ic.label}}" style="{{ic.style}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="{{ic.fill}}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ic.d}}"></path></svg></button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 11px; font-weight: 600; color: #666B7A">CHIP COLLECTION · thường / đang chọn</span>
+<div style="display: flex; gap: 6px">
+<button style="height: 28px; padding: 0 10px; border-radius: 8px; font-size: 12px; font-weight: 500; background: #FFFFFF; border: 1px solid #E4E6EC">02 Tools <span style="opacity: .6">70</span></button>
+<button style="height: 28px; padding: 0 10px; border-radius: 8px; font-size: 12px; font-weight: 500; background: rgba(91,91,214,.10); color: #5B5BD6; border: 1px solid transparent">01 WIP <span style="opacity: .6">10</span></button>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 11px; font-weight: 600; color: #666B7A">Ô FAVORITE · đóng / đang mở</span>
+<div style="display: flex; gap: 6px">
+<button aria-label="Notion" style="width: 58px; height: 46px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E4E6EC; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px"><span style="width: 20px; height: 20px; border-radius: 6px; background: #2F3437; color: #fff; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">N</span><span style="width: 4px; height: 4px; border-radius: 50%; background: transparent"></span></button>
+<button aria-label="Gmail" style="width: 58px; height: 46px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E4E6EC; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px"><span style="width: 20px; height: 20px; border-radius: 6px; background: #D93025; color: #fff; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">M</span><span style="width: 4px; height: 4px; border-radius: 50%; background: #5B5BD6"></span></button>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 11px; font-weight: 600; color: #666B7A">DÒNG · thường / tab đang xem / rê chuột</span>
+<div style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid transparent"><span style="width: 16px; height: 16px; border-radius: 4px; background: #2E9F6B; flex: none"></span><span style="flex: 1">Supabase</span><span style="font-size: 11px; color: #666B7A">supabase.com</span></div>
+<div style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 8px; background: #FFFFFF; border: 1px solid #E4E6EC; box-shadow: 0 1px 2px rgba(16,18,24,.06)"><span style="width: 16px; height: 16px; border-radius: 4px; background: #3A3D47; flex: none"></span><span style="flex: 1">Vercel – Dashboard</span></div>
+<div style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 8px; background: #F6F7F9; border: 1px solid #E4E6EC"><span style="width: 16px; height: 16px; border-radius: 4px; background: #EA4B71; flex: none"></span><span style="flex: 1">n8n workflows</span><span style="display: flex; gap: 2px; color: #666B7A"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin: 5px"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin: 5px"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></svg></span></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 11px; font-weight: 600; color: #666B7A">KÉO THẢ · trước / sau / vào trong</span>
+<div style="display: flex; align-items: center; height: 32px; padding: 0 10px; border-radius: 8px; box-shadow: inset 0 2px 0 #5B5BD6; background: #F6F7F9">Thả phía trên</div>
+<div style="display: flex; align-items: center; height: 32px; padding: 0 10px; border-radius: 8px; box-shadow: inset 0 -2px 0 #5B5BD6; background: #F6F7F9">Thả phía dưới</div>
+<div style="display: flex; align-items: center; height: 32px; padding: 0 10px; border-radius: 8px; box-shadow: 0 0 0 2px #5B5BD6; background: rgba(91,91,214,.10)">Thả vào thư mục</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 11px; font-weight: 600; color: #666B7A">MENU CHUỘT PHẢI</span>
+<div role="menu" style="width: 220px; padding: 4px; background: #FFFFFF; border: 1px solid #E4E6EC; border-radius: 12px; box-shadow: 0 12px 32px rgba(16,18,24,.18); display: flex; flex-direction: column">
+<sc-for list="{{menu}}" as="mi" hint-placeholder-count="5">
+<sc-if value="{{mi.sep}}" hint-placeholder-val="{{ false }}"><div style="height: 1px; background: #E4E6EC; margin: 4px 6px"></div></sc-if>
+<sc-if value="{{mi.item}}" hint-placeholder-val="{{ true }}">
+<button role="menuitem" style="{{mi.style}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: {{mi.ic}}"><path d="{{mi.d}}"></path></svg><span>{{mi.label}}</span></button>
+</sc-if>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 11px; font-weight: 600; color: #666B7A">THÔNG BÁO · có Hoàn tác</span>
+<div role="status" style="align-self: flex-start; display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 8px; background: #17181C; color: #FFFFFF; font-size: 12px"><span>Đã xoá thư mục và mọi thứ bên trong</span><button style="color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px">Hoàn tác</button></div>
+<div role="status" style="align-self: flex-start; padding: 7px 12px; border-radius: 8px; background: #17181C; color: #FFFFFF; font-size: 12px">Đã ghim lên Favorites</div>
+<span style="font-size: 11px; font-weight: 600; color: #666B7A; margin-top: 4px">PHÍM TẮT</span>
+<div style="display: flex; gap: 6px; align-items: center; font-size: 12px; color: #666B7A">
+<span style="font-size: 11px; color: #17181C; border: 1px solid #E4E6EC; background: #FFFFFF; border-radius: 5px; padding: 1px 6px">⌘K</span> tìm
+<span style="font-size: 11px; color: #17181C; border: 1px solid #E4E6EC; background: #FFFFFF; border-radius: 5px; padding: 1px 6px; margin-left: 10px">⌘⇧S</span> hiện / ẩn sidebar
+</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":880,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sw = (list) => list.map(([n, v, hex]) => ({ n, v, hex: hex || v }));
+    const themes = [
+      { name: 'Sáng', bg: '#FFFFFF', border: '#E4E6EC', ink: '#17181C', muted: '#666B7A', sw: sw([
+        ['bg', '#F3F4F7'], ['card', '#FFFFFF'], ['line', '#E4E6EC'], ['ink', '#17181C'],
+        ['muted', '#666B7A'], ['accent', '#5B5BD6'], ['accent-soft', 'rgba(91,91,214,.10)', 'accent 10%'], ['danger', '#C9373C']]) },
+      { name: 'Tối', bg: '#1C1D22', border: '#2A2C33', ink: '#ECEDF1', muted: '#9A9EAD', sw: sw([
+        ['bg', '#131418'], ['card', '#1C1D22'], ['line', '#2A2C33'], ['ink', '#ECEDF1'],
+        ['muted', '#9A9EAD'], ['accent', '#8B8BF0'], ['accent-soft', 'rgba(139,139,240,.18)', 'accent 18%'], ['danger', '#F2777B']]) }
+    ];
+    const type = [
+      { tok: '14 / 600', sample: 'Tiêu đề hộp sửa', style: 'font-size: 14px; font-weight: 600' },
+      { tok: '13 / 600', sample: 'Tên nhóm tab', style: 'font-size: 13px; font-weight: 600' },
+      { tok: '13 / 400', sample: 'Tên tab, bookmark, thư mục', style: 'font-size: 13px' },
+      { tok: '12 / 500', sample: 'Chip, nút, menu', style: 'font-size: 12px; font-weight: 500' },
+      { tok: '11 / 500', sample: 'Nhãn mục, số đếm, tên miền', style: 'font-size: 11px; font-weight: 500; color: #666B7A' }
+    ];
+    const radii = [['sm 6', '6px'], ['8', '8px'], ['md 10', '10px'], ['lg 12', '12px'], ['xl 14', '14px']].map(([n, v]) => ({ n, v }));
+    const P = { edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4', trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3',
+      star: 'm12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z', colAdd: 'M6 3h12v18l-6-4-6 4zM12 7v6M9 10h6',
+      colOn: 'M6 3h12v18l-6-4-6 4zM9 10l2 2 4-4', close: 'M6 6l12 12M18 6 6 18', arrow: 'M7 17 17 7M9 7h8v8',
+      folderAdd: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10v6M9 13h6' };
+    const ib = (label, d, on, fill) => ({ label, d, fill: fill || 'none',
+      style: 'width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; ' + (on ? 'color: #5B5BD6; background: rgba(91,91,214,.10)' : 'color: #666B7A; background: #F6F7F9') });
+    const icons = [ib('Lưu vào Collection', P.colAdd), ib('Đã lưu trong Collection', P.colOn, true), ib('Ghim lên Favorites', P.star),
+      ib('Đã ghim', P.star, true, '#5B5BD6'), ib('Sửa', P.edit), ib('Xoá', P.trash)];
+    const mi = (label, d, danger, hover) => ({ item: true, sep: false, label, d, ic: danger ? '#C9373C' : '#666B7A',
+      style: 'width: 100%; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 8px; font-size: 12px; text-align: left; color: ' + (danger ? '#C9373C' : '#17181C') + (hover ? '; background: #F6F7F9' : '') });
+    const menu = [mi('Mở', P.arrow, false, true), mi('Mở trong tab nền', P.arrow), mi('Thư mục mới', P.folderAdd), { sep: true, item: false }, mi('Xoá', P.trash, true)];
+    return { themes, type, radii, icons, menu };
+  }
+}
+</script>
+</body>
+</html>

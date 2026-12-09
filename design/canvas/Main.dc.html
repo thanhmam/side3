@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Side3 – sáng</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+a{color:#5B5BD6}a:hover{color:#4747B8}
+</style>
+</helmet>
+<div style="width: 380px; height: 1010px; box-sizing: border-box; padding: 14px 12px; display: flex; flex-direction: column; gap: 14px; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.35; background: {{t.bg}}; color: {{t.ink}}; overflow: hidden; position: relative">
+
+<label style="display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; border-radius: 10px; background: {{t.card}}; border: 1px solid {{t.line}}">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<input placeholder="Tìm tab, bookmark hoặc gõ URL" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; color: {{t.ink}}">
+<span style="font-size: 11px; color: {{t.muted}}; border: 1px solid {{t.line}}; border-radius: 5px; padding: 1px 5px">⌘K</span>
+</label>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px; font-size: 11px; font-weight: 500; color: {{t.muted}}"><span>Favorites</span><span>9</span></div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{favs}}" as="f" hint-placeholder-count="9">
+<button aria-label="{{f.name}}" style="height: 46px; border-radius: 10px; background: {{t.card}}; border: 1px solid {{t.line}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px">
+<span style="width: 20px; height: 20px; border-radius: 6px; background: {{f.c}}; color: #fff; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{f.l}}</span>
+<span style="width: 4px; height: 4px; border-radius: 50%; background: {{f.dot}}"></span>
+</button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px; font-size: 11px; font-weight: 500; color: {{t.muted}}"><span style="display: flex; align-items: center; gap: 4px">Collections <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" role="img" aria-label="Collection = thư mục trên thanh Bookmarks"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg></span><button style="color: {{accent}}; font-size: 11px; font-weight: 500">＋ Mới</button></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="7">
+<button style="{{c.style}};">{{c.name}} <span style="opacity: .6; margin-left: 2px">{{c.n}}</span></button>
+</sc-for>
+</div>
+</div>
+
+<div style="background: {{t.card}}; border: 1px solid {{t.line}}; border-radius: 12px; padding: 6px">
+<sc-for list="{{tree}}" as="r" hint-placeholder-count="7">
+<div style="{{r.style}}; position: relative">
+<sc-if value="{{r.folder}}" hint-placeholder-val="{{ true }}">
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex: none; {{r.caret}}"><path d="m9 6 6 6-6 6"></path></svg>
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+</sc-if>
+<sc-if value="{{r.link}}" hint-placeholder-val="{{ false }}">
+<span style="width: 16px; height: 16px; border-radius: 4px; background: {{r.c}}; color: #fff; font-size: 9px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: none">{{r.l}}</span>
+</sc-if>
+<span style="flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis">{{r.name}}</span>
+<sc-if value="{{r.showMeta}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 11px; color: {{t.muted}}">{{r.meta}}</span>
+</sc-if>
+<sc-if value="{{r.acts}}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; align-items: center; gap: 2px; flex: none">
+<button aria-label="Sửa tên / link" title="Sửa tên / link" style="width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: {{t.muted}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="m13.5 6.5 4 4"></path></svg></button>
+<button aria-label="Xoá bookmark" title="Xoá bookmark" style="width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: {{t.muted}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></svg></button>
+</span>
+</sc-if>
+<sc-if value="{{r.menu}}" hint-placeholder-val="{{ false }}">
+<div role="menu" style="position: absolute; left: 150px; top: 30px; z-index: 5; width: 210px; padding: 4px; background: {{t.card}}; border: 1px solid {{t.line}}; border-radius: 12px; box-shadow: {{t.pop}}; display: flex; flex-direction: column">
+<sc-for list="{{menu}}" as="mi" hint-placeholder-count="4">
+<sc-if value="{{mi.sep}}" hint-placeholder-val="{{ false }}"><div style="height: 1px; background: {{t.line}}; margin: 4px 6px"></div></sc-if>
+<sc-if value="{{mi.item}}" hint-placeholder-val="{{ true }}">
+<button role="menuitem" style="{{mi.style}}">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: {{mi.ic}}"><path d="{{mi.d}}"></path></svg>
+<span>{{mi.label}}</span>
+</button>
+</sc-if>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px; min-height: 0">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px; font-size: 11px; font-weight: 500; color: {{t.muted}}"><span>Tab đang mở · 7</span><button style="color: {{t.muted}}; font-size: 11px">＋ Tab mới</button></div>
+<sc-for list="{{blocks}}" as="bk" hint-placeholder-count="4">
+<div style="{{bk.style}}">
+<sc-if value="{{bk.card}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; font-size: 13px; font-weight: 600; color: {{t.ink}}">
+<span style="width: 10px; height: 10px; border-radius: 3px; background: {{bk.gc}}; flex: none"></span>
+<span>{{bk.name}}</span>
+<span style="font-size: 11px; font-weight: 500; color: {{t.muted}}; background: {{t.hover}}; border-radius: 999px; padding: 1px 7px">{{bk.n}}</span>
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="margin-left: auto; transform: rotate(90deg)"><path d="m9 6 6 6-6 6"></path></svg>
+</div>
+<div style="height: 1px; background: {{t.line}}; margin: 0 0 2px"></div>
+</sc-if>
+<sc-for list="{{bk.tabs}}" as="tb" hint-placeholder-count="2">
+<div style="{{tb.style}}; position: relative">
+<span style="width: 16px; height: 16px; border-radius: 4px; background: {{tb.c}}; color: #fff; font-size: 9px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: none">{{tb.l}}</span>
+<span style="flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis">{{tb.name}}</span>
+<span style="display: flex; align-items: center; gap: 2px; flex: none">
+<sc-if value="{{tb.showCol}}" hint-placeholder-val="{{ false }}">
+<button aria-label="{{tb.colLabel}}" title="{{tb.colLabel}}" style="{{tb.colStyle}}">
+<sc-if value="{{tb.col}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path><path d="m9 10 2 2 4-4"></path></svg></sc-if>
+<sc-if value="{{tb.colOff}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path><path d="M12 7v6M9 10h6"></path></svg></sc-if>
+</button>
+</sc-if>
+<sc-if value="{{tb.showFav}}" hint-placeholder-val="{{ false }}">
+<button aria-label="{{tb.favLabel}}" title="{{tb.favLabel}}" style="{{tb.favStyle}}">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="{{tb.starFill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path></svg>
+</button>
+</sc-if>
+<sc-if value="{{tb.hover}}" hint-placeholder-val="{{ false }}">
+<button aria-label="Đóng tab" title="Đóng tab" style="width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: {{t.muted}}">
+<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+</button>
+</sc-if>
+</span>
+<sc-if value="{{tb.hover}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; right: 34px; top: -24px; padding: 3px 8px; border-radius: 6px; background: {{t.tip}}; color: {{t.tipInk}}; font-size: 11px; white-space: nowrap">Ghim lên Favorites</span>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 8px; background: {{t.tip}}; color: {{t.tipInk}}; font-size: 12px; white-space: nowrap">
+<span>Đã xoá bookmark</span><button style="color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px">Hoàn tác</button>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5B5BD6","options":["#5B5BD6","#0E9F6E","#E5484D","#1F2937"]},"dark":{"editor":"boolean","default":false},"menu":{"editor":"boolean","default":false},"drag":{"editor":"boolean","default":false},"toast":{"editor":"boolean","default":false},"$preview":{"width":380,"height":1010}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const pick = this.props.accent ?? '#5B5BD6';
+    const accent = dark && pick === '#5B5BD6' ? '#8B8BF0' : pick;
+    const menuOn = this.props.menu ?? false;
+    const drag = this.props.drag ?? false;
+    const toast = this.props.toast ?? false;
+    const t = dark
+      ? { bg: '#131418', card: '#1C1D22', line: '#2A2C33', ink: '#ECEDF1', muted: '#9A9EAD', soft: '#262833', hover: '#24262E', tip: '#ECEDF1', tipInk: '#131418', danger: '#F2777B', pop: '0 12px 32px rgba(0,0,0,.5)' }
+      : { bg: '#F3F4F7', card: '#FFFFFF', line: '#E4E6EC', ink: '#17181C', muted: '#666B7A', soft: '#ECEDFB', hover: '#F6F7F9', tip: '#17181C', tipInk: '#FFFFFF', danger: '#C9373C', pop: '0 12px 32px rgba(16,18,24,.18)' };
+    const softAccent = dark ? 'rgba(139,139,240,.18)' : 'rgba(91,91,214,.10)';
+    const favs = [
+      ['Notion', 'N', '#2F3437', true], ['X', 'X', '#111111', true], ['Facebook', 'F', '#1877F2', false],
+      ['YouTube', 'Y', '#E5302A', false], ['SoundCloud', 'S', '#F26F23', true], ['GitHub', 'G', '#24292F', false],
+      ['Vercel', 'V', '#000000', false], ['Supabase', 'S', '#2E9F6B', false], ['Gmail', 'M', '#D93025', true]
+    ].map(([name, l, c, open]) => ({ name, l, c: dark && (c === '#111111' || c === '#000000' || c === '#24292F' || c === '#2F3437') ? '#3A3D47' : c, dot: open ? accent : 'transparent' }));
+    const colNames = [['CEX', 100], ['01 WIP', 10], ['02 Tools', 70], ['03 Learning', 62], ['04 Cá nhân', 4], ['99 Archive', 418]];
+    const cols = colNames.map(([name, n], i) => ({
+      name, n,
+      style: 'height: 28px; padding: 0 10px; border-radius: 8px; font-size: 12px; font-weight: 500; ' +
+        (i === 1 ? `background: ${softAccent}; color: ${accent}; border: 1px solid transparent` : `background: ${t.card}; color: ${t.ink}; border: 1px solid ${t.line}`)
+    }));
+    const row = (indent, extra) => `display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 ${8 + indent * 18}px; border-radius: 8px; ${extra || ''}`;
+    const tree = [
+      { folder: true, name: 'Hạ tầng chung', meta: '8', indent: 0, open: true },
+      { link: true, name: 'Vercel', meta: 'vercel.com', l: 'V', c: '#000000', indent: 1, on: !menuOn && !drag, acts: !menuOn && !drag },
+      { link: true, name: 'Supabase', meta: 'supabase.com', l: 'S', c: '#2E9F6B', indent: 1, dropBefore: drag },
+      { link: true, name: 'n8n workflows', meta: 'thanhmam.com', l: 'N', c: '#EA4B71', indent: 1, dragging: drag },
+      { folder: true, name: 'LocalStudio', meta: '1', indent: 0, on: menuOn, menu: menuOn },
+      { folder: true, name: 'Loop', meta: '0', indent: 0, into: drag },
+      { folder: true, name: 'VIXEX - Vi-Vi', meta: '1', indent: 0 }
+    ].map((r) => ({
+      ...r, folder: !!r.folder, link: !!r.link, acts: !!r.acts, showMeta: !r.acts, menu: !!r.menu,
+      c: dark && r.c === '#000000' ? '#3A3D47' : r.c,
+      caret: r.open ? 'transform: rotate(90deg)' : '',
+      style: row(r.indent, (r.on ? `background: ${t.hover};` : '') +
+        (r.dropBefore ? ` box-shadow: inset 0 2px 0 ${accent};` : '') +
+        (r.into ? ` box-shadow: 0 0 0 2px ${accent}; background: ${softAccent};` : '') +
+        (r.dragging ? ' opacity: .4;' : ''))
+    }));
+    const tabs = [
+      { tab: true, name: 'Vercel – Dashboard', l: 'V', c: '#000000', col: true, active: true, b: 0 },
+      { tab: true, name: 'Lark – BO user story', l: 'L', c: '#3370FF', g: true, b: 1 },
+      { tab: true, name: 'Affiliate dashboard', l: 'A', c: '#0E9F6E', col: true, g: true, b: 1 },
+      { tab: true, name: 'Biz rule + diagram', l: 'L', c: '#3370FF', g: true, hover: true, b: 1 },
+      { tab: true, name: 'MIXSET Bồng Bềnh Vol4', l: 'S', c: '#F26F23', fav: true, g: true, b: 2 },
+      { tab: true, name: 'Inbox – i.thanhnt@gmail.com', l: 'M', c: '#D93025', fav: true, col: true, b: 3 },
+      { tab: true, name: 'Chrome Web Store Dashboard', l: 'C', c: '#1A73E8', b: 3 }
+    ].map((x) => {
+      const btn = (on) => 'width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; ' +
+        (on ? `color: ${accent}; background: ${softAccent}` : `color: ${t.muted}`);
+      return {
+        ...x, tab: !!x.tab, group: !!x.group, hover: !!x.hover, col: !!x.col, colOff: !x.col, fav: !!x.fav,
+        showCol: !!(x.col || x.hover), showFav: !!(x.fav || x.hover),
+        colLabel: x.col ? 'Bỏ khỏi Collection 01 WIP' : 'Lưu vào Collection 01 WIP',
+        favLabel: x.fav ? 'Bỏ ghim khỏi Favorites' : 'Ghim lên Favorites',
+        colStyle: btn(x.col), favStyle: btn(x.fav) + (x.hover && !x.fav ? `; background: ${t.soft}; color: ${t.ink}` : ''),
+        starFill: x.fav ? accent : 'none',
+        c: dark && x.c === '#000000' ? '#3A3D47' : x.c,
+        style: row(0, x.g ? (x.hover ? `background: ${t.hover}; border: 1px solid transparent` : 'border: 1px solid transparent') : (x.active ? `background: ${t.card}; border: 1px solid ${t.line}; box-shadow: 0 1px 2px rgba(16,18,24,.06)` : (x.hover ? `background: ${t.hover}; border: 1px solid ${t.line}` : 'border: 1px solid transparent')))
+      };
+    });
+    const cardStyle = `display: flex; flex-direction: column; gap: 2px; padding: 4px; margin: 2px 0; background: ${t.card}; border: 1px solid ${t.line}; border-radius: 12px`;
+    const plainStyle = 'display: flex; flex-direction: column; gap: 2px';
+    const blocks = [
+      { card: false, style: plainStyle, tabs: tabs.filter((x) => x.b === 0) },
+      { card: true, name: 'VIXEX', n: '3', gc: '#5B5BD6', style: cardStyle, tabs: tabs.filter((x) => x.b === 1) },
+      { card: true, name: 'Nghe nhạc', n: '1', gc: '#E5484D', style: cardStyle, tabs: tabs.filter((x) => x.b === 2) },
+      { card: false, style: plainStyle, tabs: tabs.filter((x) => x.b === 3) }
+    ];
+    const P = { arrow: 'M7 17 17 7M9 7h8v8', folderAdd: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10v6M9 13h6', edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4', trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3' };
+    const mi = (label, d, danger, hover) => ({ item: true, sep: false, label, d,
+      ic: danger ? t.danger : t.muted,
+      style: `width: 100%; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 8px; font-size: 12px; text-align: left; color: ${danger ? t.danger : t.ink};` + (hover ? ` background: ${t.hover}` : '') });
+    const menu = [mi('Thư mục mới bên trong', P.folderAdd, false, true), mi('Đổi tên thư mục', P.edit), { sep: true, item: false }, mi('Xoá', P.trash, true)];
+    return { accent, t, favs, cols, tree, blocks, menu, toast };
+  }
+}
+</script>
+</body>
+</html>

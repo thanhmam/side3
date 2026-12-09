@@ -71,6 +71,7 @@ extension/        the Chrome extension (Manifest V3, plain HTML/CSS/JS, no build
   _locales/       English and Vietnamese strings
   fonts/          Inter (SIL Open Font License)
 docs/             screenshots, promo tile, privacy policy
+design/           design system (DESIGN.md) and the design canvas source
 ```
 
 ## Contributing
