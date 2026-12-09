@@ -1,0 +1,455 @@
+/* Side3 — Arc/Dia-style side panel: favorites, bookmark Collections, vertical tabs, quick search. */
+const $ = (s) => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const BAR_ID = '1';
+/* i18n: English by default, Vietnamese when Chrome's language is Vietnamese (_locales/). */
+const T = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
+const GROUP_COLORS = { grey: '#9aa0a6', blue: '#5b8def', red: '#e8655b', yellow: '#f2b53b', green: '#4caf73', pink: '#ee6fa8', purple: '#a274f0', cyan: '#36b9c9', orange: '#f28c3b' };
+
+let winId = null;
+let state = { space: null, open: {} }; // persisted: selected space id + expanded folder ids
+let barNodes = [];
+let openUrls = new Set();
+let openHosts = new Set();
+let dragTabId = null;
+
+/* Stroke icons (static markup, never user data). */
+const ICONS = {
+  caret: '<path d="m9 6 6 6-6 6"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  colAdd: '<path d="M6 3h12v18l-6-4-6 4z"/><path d="M12 7v6M9 10h6"/>',
+  colOn: '<path d="M6 3h12v18l-6-4-6 4z"/><path d="m9 10 2 2 4-4"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  unstar: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/><path d="M4 4l16 16"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  arrow: '<path d="M7 17 17 7M9 7h8v8"/>',
+};
+function ico(name, cls, filled) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('fill', filled ? 'currentColor' : 'none');
+  svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round'); svg.setAttribute('aria-hidden', 'true');
+  if (cls) svg.setAttribute('class', cls);
+  svg.innerHTML = ICONS[name];
+  return svg;
+}
+function iconBtn(name, label, { on = false, filled = false } = {}) {
+  const b = el('button', 'btn-ic' + (on ? ' on' : '')); b.title = label; b.setAttribute('aria-label', label);
+  b.append(ico(name, null, filled)); return b;
+}
+
+const favicon = (url, size = 32) => {
+  const u = new URL(chrome.runtime.getURL('/_favicon/'));
+  u.searchParams.set('pageUrl', url); u.searchParams.set('size', String(size));
+  return u.toString();
+};
+const img = (src) => { const i = el('img', 'fav'); i.src = src; i.alt = ''; i.loading = 'lazy'; return i; };
+const host = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
+const norm = (url) => (url || '').replace(/#.*$/, '').replace(/\/$/, '');
+
+function toast(msg) {
+  let t = $('.toast'); if (!t) { t = el('div', 'toast'); document.body.append(t); }
+  t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1600);
+}
+async function save() { await chrome.storage.local.set({ sidebar: state }); }
+
+/* Open a URL the Arc way: switch to an existing tab if it's already open, else open a new tab. */
+async function openUrl(url, { background = false } = {}) {
+  if (!background) {
+    const tabs = await chrome.tabs.query({ windowId: winId });
+    const hit = tabs.find((t) => norm(t.url) === norm(url) || norm(t.pendingUrl) === norm(url));
+    if (hit) { await chrome.tabs.update(hit.id, { active: true }); return; }
+  }
+  await chrome.tabs.create({ url, windowId: winId, active: !background });
+}
+const clickOpen = (url) => (e) => { e.preventDefault(); openUrl(url, { background: e.metaKey || e.ctrlKey || e.button === 1 }); };
+
+/* ---------- Bookmarks: favorites + spaces ---------- */
+async function renderBookmarks() {
+  barNodes = await chrome.bookmarks.getChildren(BAR_ID);
+  const favs = barNodes.filter((n) => n.url);
+  const spaces = barNodes.filter((n) => !n.url);
+
+  const fv = $('#favs'); fv.replaceChildren();
+  for (const b of favs) {
+    const t = el('button', 'fav-tile' + (favOpen(b.url) ? ' open' : ''));
+    t.title = T('favTileTip', b.title || host(b.url)); t.setAttribute('aria-label', b.title || host(b.url));
+    const i = el('img'); i.src = favicon(b.url, 64); i.alt = ''; t.append(i, el('span', 'dot'));
+    t.addEventListener('click', clickOpen(b.url)); t.addEventListener('auxclick', clickOpen(b.url));
+    onEdit(t, b);
+    fv.append(t);
+  }
+
+  $('#favCount').textContent = favs.length || '';
+  const barTree = (await chrome.bookmarks.getSubTree(BAR_ID))[0];
+  const counts = Object.fromEntries((barTree.children || []).filter((n) => !n.url).map((n) => [n.id, countLinks(n)]));
+  if (!spaces.find((s) => s.id === state.space)) {
+    state.space = (spaces.find((s) => /WIP/i.test(s.title)) || spaces[0] || {}).id || null;
+  }
+  const nav = $('#spaces'); nav.replaceChildren();
+  for (const s of spaces) {
+    const c = el('button', 'chip' + (s.id === state.space ? ' on' : ''), s.title);
+    c.append(el('span', 'n', String(counts[s.id] ?? '')));
+    c.addEventListener('click', () => { state.space = s.id; save(); refresh(); });
+    c.addEventListener('dblclick', (e) => { e.preventDefault(); openEditor(s); });
+    onEdit(c, s); c.title = T('collectionTip', s.title);
+    addDropToFolder(c, s.id);
+    nav.append(c);
+  }
+  const box = $('#space'); box.replaceChildren();
+  if (!state.space) return;
+  const [sub] = await chrome.bookmarks.getSubTree(state.space);
+  if (!sub.children?.length) { box.append(el('div', 'empty', T('emptyCollection'))); addDropToFolder(box, sub.id); return; }
+  for (const n of sub.children) box.append(bmNode(n));
+}
+
+function bmNode(n) {
+  if (n.url) {
+    const r = el('div', 'row' + (openUrls.has(norm(n.url)) ? ' open-dot' : ''));
+    r.title = n.url;
+    r.append(img(favicon(n.url)), el('span', 't', n.title || host(n.url)), el('span', 'sub', host(n.url)), editActs(n));
+    r.addEventListener('click', clickOpen(n.url)); r.addEventListener('auxclick', clickOpen(n.url));
+    onEdit(r, n);
+    return r;
+  }
+  const f = el('div', 'folder' + (state.open[n.id] ? ' open' : ''));
+  const head = el('div', 'row');
+  const count = countLinks(n);
+  head.append(ico('caret', 'caret'), ico('folder', 'ic'), el('span', 't', n.title), el('span', 'sub', String(count)), editActs(n));
+  onEdit(head, n);
+  head.addEventListener('click', () => { state.open[n.id] = !state.open[n.id]; if (!state.open[n.id]) delete state.open[n.id]; f.classList.toggle('open'); save(); });
+  addDropToFolder(head, n.id);
+  const kids = el('div', 'kids');
+  for (const c of n.children || []) kids.append(bmNode(c));
+  f.append(head, kids);
+  return f;
+}
+/* ---------- Edit / rename bookmarks & folders ---------- */
+function editActs(n) {
+  const acts = el('span', 'acts');
+  const b = iconBtn('edit', n.url ? T('editLink') : T('renameFolder'));
+  b.addEventListener('click', (e) => { e.stopPropagation(); openEditor(n); });
+  acts.append(b); return acts;
+}
+function onEdit(node, n) { node.addEventListener('contextmenu', (e) => { e.preventDefault(); openEditor(n); }); }
+
+function fixUrl(u) {
+  u = u.trim(); if (!u) return null;
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
+  try { new URL(u); return u; } catch { return null; }
+}
+function openEditor(n) {
+  closeEditor();
+  const isLink = !!n.url;
+  const isFav = isLink && n.parentId === BAR_ID;
+  const isCol = !isLink && n.parentId === BAR_ID;
+  const wrap = el('div', 'editor-wrap'); wrap.id = 'editor';
+  const card = el('form', 'editor'); card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true');
+
+  const head = el('div', 'ed-head');
+  const icon = el('span', 'ed-ico');
+  if (isLink) icon.append(img(favicon(n.url, 64))); else icon.append(ico('folder'));
+  const tt = el('div', 'ed-title');
+  const heading = T(isFav ? 'editFavorite' : isLink ? 'editBookmark' : isCol ? 'renameCollection' : 'renameFolder');
+  const sub = isFav ? T('favSub') : isLink ? host(n.url) : isCol ? T('colSub') : T('folderSub');
+  tt.append(el('b', null, heading), el('span', null, sub));
+  const x = iconBtn('close', T('close')); x.type = 'button'; x.addEventListener('click', closeEditor);
+  head.append(icon, tt, x); card.append(head);
+
+  const fTitle = el('label', 'field', T('fieldName')); const title = el('input');
+  title.value = n.title || ''; title.placeholder = isLink ? host(n.url) : T('folderNamePh'); title.spellcheck = false;
+  fTitle.append(title); card.append(fTitle);
+  let url = null; const err = el('div', 'ed-err');
+  if (isLink) {
+    const fUrl = el('label', 'field', T('fieldLink')); url = el('input');
+    url.value = n.url; url.placeholder = 'https://…'; url.spellcheck = false;
+    fUrl.append(url); card.append(fUrl, el('span', 'ed-help', T(isFav ? 'helpFav' : 'helpLink')));
+  }
+  card.append(err);
+
+  const row = el('div', 'ed-btns');
+  if (isFav) {
+    const un = el('button', 'btn danger'); un.type = 'button'; un.append(ico('unstar'), document.createTextNode(T('unpin')));
+    un.addEventListener('click', async () => { await chrome.bookmarks.remove(n.id); toast(T('toastFavRemoved')); closeEditor(); });
+    row.append(un);
+  }
+  row.append(el('span', 'sp'));
+  const cancel = el('button', 'btn secondary', T('cancel')); cancel.type = 'button';
+  const ok = el('button', 'btn primary', T('save')); ok.type = 'submit';
+  row.append(cancel, ok); card.append(row);
+  const foot = el('div', 'ed-foot'); foot.append(el('span', null, T('footEnter')), el('span', null, T('footEsc')), el('span', null, T('footRight')));
+  card.append(foot);
+
+  cancel.addEventListener('click', closeEditor);
+  wrap.addEventListener('mousedown', (e) => { if (e.target === wrap) closeEditor(); });
+  card.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); closeEditor(); } });
+  card.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const changes = { title: title.value.trim() };
+    if (!isLink && !changes.title) { err.textContent = T('errFolderName'); title.focus(); return; }
+    if (isLink) {
+      const u = fixUrl(url.value);
+      if (!u) { err.textContent = T('errLink'); url.focus(); return; }
+      changes.url = u;
+    }
+    try { await chrome.bookmarks.update(n.id, changes); toast(T(isLink ? 'toastSaved' : 'toastRenamed')); closeEditor(); }
+    catch (ex) { err.textContent = String(ex.message || ex); }
+  });
+  [title, url].forEach((i) => i && i.addEventListener('input', () => { err.textContent = ''; }));
+  wrap.append(card); document.body.append(wrap);
+  title.focus(); title.select();
+}
+function closeEditor() { $('#editor')?.remove(); }
+
+function favOpen(url) {
+  if (openUrls.has(norm(url))) return true;
+  try { const fu = new URL(url); if (fu.pathname !== '/' || fu.search) return false; return [...openHosts].includes(fu.hostname); } catch { return false; }
+}
+
+const countLinks = (n) => (n.children || []).reduce((s, c) => s + (c.url ? 1 : countLinks(c)), 0);
+
+/* Drag a tab onto a Collection chip or folder to bookmark it there. */
+function addDropToFolder(node, folderId) {
+  node.addEventListener('dragover', (e) => { if (dragTabId != null) { e.preventDefault(); node.classList.add('drop-before'); } });
+  node.addEventListener('dragleave', () => node.classList.remove('drop-before'));
+  node.addEventListener('drop', async (e) => {
+    node.classList.remove('drop-before'); if (dragTabId == null) return; e.preventDefault();
+    const tab = await chrome.tabs.get(dragTabId);
+    await chrome.bookmarks.create({ parentId: folderId, title: tab.title, url: tab.url });
+    toast(T('toastBookmarkSaved')); dragTabId = null;
+  });
+}
+
+/* ---------- Tabs ---------- */
+async function renderTabs() {
+  const tabs = await chrome.tabs.query({ windowId: winId });
+  const groups = Object.fromEntries((await chrome.tabGroups.query({ windowId: winId })).map((g) => [g.id, g]));
+  openUrls = new Set(tabs.map((t) => norm(t.url)));
+  openHosts = new Set(tabs.map((t) => host(t.url) && new URL(t.url).hostname));
+  $('#tabCount').textContent = tabs.length;
+
+  pinMap = await spacePins();
+  spaceName = (await pinTarget()).name;
+  const pinned = $('#pinned'); pinned.replaceChildren();
+  const list = $('#tabs'); list.replaceChildren();
+  let curGroup = null, groupBox = null;
+
+  for (const t of tabs) {
+    if (t.pinned) {
+      const p = el('button', 'pin' + (t.active ? ' active' : '')); p.title = t.title; p.setAttribute('aria-label', t.title);
+      p.append(img(t.favIconUrl || favicon(t.url)));
+      p.addEventListener('click', () => chrome.tabs.update(t.id, { active: true }));
+      pinned.append(p); continue;
+    }
+    const row = tabRow(t);
+    if (t.groupId !== -1 && groups[t.groupId]) {
+      if (curGroup !== t.groupId) {
+        curGroup = t.groupId; const g = groups[t.groupId];
+        groupBox = el('div', 'group' + (g.collapsed ? ' collapsed' : ''));
+        groupBox.style.setProperty('--gc', GROUP_COLORS[g.color] || '#9aa0a6');
+        const head = el('button', 'group-head'); head.title = T(g.collapsed ? 'expandGroup' : 'collapseGroup');
+        const n = tabs.filter((x) => x.groupId === g.id).length;
+        head.append(el('span', 'sq'), el('span', 'gt', g.title || T('unnamedGroup')), el('span', 'n', String(n)), ico('caret', 'caret'));
+        head.addEventListener('click', () => chrome.tabGroups.update(g.id, { collapsed: !g.collapsed }));
+        groupBox.append(head, el('div', 'group-tabs'));
+        list.append(groupBox);
+      }
+      groupBox.querySelector('.group-tabs').append(row);
+    } else { curGroup = null; list.append(row); }
+  }
+}
+
+/* Pin = bookmark in the current Space (or a Favorite on the Bookmarks Bar).
+   A Favorite whose link is a site's home page (e.g. soundcloud.com/) counts for every page of that site. */
+let pinMap = new Map();   // norm(url) -> [bookmark ids] inside the current Space
+let favList = [];         // Favorites: bookmarks directly on the Bookmarks Bar
+async function pinTarget() {
+  if (state.space) { try { const [f] = await chrome.bookmarks.get(state.space); return { id: f.id, name: f.title }; } catch {} }
+  return { id: BAR_ID, name: 'Favorites' };
+}
+async function spacePins() {
+  favList = (await chrome.bookmarks.getChildren(BAR_ID)).filter((n) => n.url);
+  const { id } = await pinTarget(); const map = new Map();
+  if (id === BAR_ID) return map;
+  const walk = (n) => { if (n.url) { const k = norm(n.url); map.set(k, [...(map.get(k) || []), n.id]); } (n.children || []).forEach(walk); };
+  walk((await chrome.bookmarks.getSubTree(id))[0]);
+  return map;
+}
+function favMatches(url) {
+  let u; try { u = new URL(url); } catch { return []; }
+  return favList.filter((f) => {
+    if (norm(f.url) === norm(url)) return true;
+    try { const fu = new URL(f.url); return (fu.pathname === '/' || fu.pathname === '') && !fu.search && fu.hostname === u.hostname; } catch { return false; }
+  });
+}
+/* ★ = Favorite (icon on top, a bookmark directly on the Bookmarks Bar).
+   ＋/✓ = saved in the current Space (bookmark inside the Space folder). Both are toggles. */
+const spaceIds = (url) => pinMap.get(norm(url)) || [];
+async function toggleFav(t) {
+  const hits = favMatches(t.url);
+  if (hits.length) {
+    for (const f of hits) { try { await chrome.bookmarks.remove(f.id); } catch {} }
+    toast(T('toastUnpinned'));
+    return;
+  }
+  const kids = await chrome.bookmarks.getChildren(BAR_ID);
+  const lastFav = kids.reduce((m, k, i) => (k.url ? i : m), -1);
+  const favs = kids.filter((k) => k.url);
+  const iconOnly = favs.length > 0 && favs.every((k) => !k.title); // keep the bar icon-only if it already is
+  await chrome.bookmarks.create({ parentId: BAR_ID, index: lastFav + 1, title: iconOnly ? '' : t.title, url: t.url });
+  toast(T('toastPinned'));
+}
+async function toggleSpace(t) {
+  const target = await pinTarget(); if (target.id === BAR_ID) return;
+  const ids = spaceIds(t.url);
+  if (ids.length) {
+    for (const id of ids) { try { await chrome.bookmarks.remove(id); } catch {} }
+    toast(T('toastRemovedFrom', target.name));
+  } else {
+    await chrome.bookmarks.create({ parentId: target.id, title: t.title, url: t.url });
+    toast(T('toastSavedTo', target.name));
+  }
+}
+let spaceName = '';
+
+function tabRow(t) {
+  const isFav = favMatches(t.url).length > 0;
+  const inSpace = spaceIds(t.url).length > 0;
+  const r = el('div', 'row' + (t.active ? ' active' : '') + (isFav || inSpace ? ' is-pinned' : ''));
+  r.draggable = true; r.title = t.url;
+  r.append(img(t.favIconUrl || favicon(t.url)), el('span', 't', t.title || host(t.url)));
+  const acts = el('span', 'acts');
+  const sp = iconBtn(inSpace ? 'colOn' : 'colAdd', T(inSpace ? 'removeFromCol' : 'saveToCol', spaceName), { on: inSpace });
+  sp.addEventListener('click', (e) => { e.stopPropagation(); toggleSpace(t); });
+  if (!state.space) sp.hidden = true;
+  const star = iconBtn('star', T(isFav ? 'unpinFav' : 'pinFav'), { on: isFav, filled: isFav });
+  star.addEventListener('click', (e) => { e.stopPropagation(); toggleFav(t); });
+  const x = iconBtn('close', T('closeTab'));
+  x.addEventListener('click', (e) => { e.stopPropagation(); chrome.tabs.remove(t.id); });
+  acts.append(sp, star, x); r.append(acts);
+  r.addEventListener('click', () => chrome.tabs.update(t.id, { active: true }));
+  r.addEventListener('auxclick', (e) => { if (e.button === 1) chrome.tabs.remove(t.id); });
+
+  // drag to reorder tabs, or onto a Space/folder to bookmark
+  r.addEventListener('dragstart', (e) => { dragTabId = t.id; r.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
+  r.addEventListener('dragend', () => { r.classList.remove('dragging'); setTimeout(() => (dragTabId = null), 50); });
+  r.addEventListener('dragover', (e) => { if (dragTabId != null && dragTabId !== t.id) { e.preventDefault(); r.classList.add('drop-before'); } });
+  r.addEventListener('dragleave', () => r.classList.remove('drop-before'));
+  r.addEventListener('drop', async (e) => {
+    r.classList.remove('drop-before'); if (dragTabId == null || dragTabId === t.id) return; e.preventDefault();
+    const src = await chrome.tabs.get(dragTabId);
+    let index = t.index; if (src.index < t.index) index -= 1;
+    await chrome.tabs.move(dragTabId, { index });
+    if (t.groupId !== -1) await chrome.tabs.group({ tabIds: dragTabId, groupId: t.groupId });
+    else if (src.groupId !== -1) await chrome.tabs.ungroup(dragTabId);
+    dragTabId = null;
+  });
+  return r;
+}
+
+/* ---------- Search ---------- */
+let sel = 0, items = [];
+async function search(q) {
+  const box = $('#results');
+  if (!q.trim()) { box.hidden = true; $('#main').hidden = false; return; }
+  $('#main').hidden = true; box.hidden = false; box.replaceChildren(); items = []; sel = 0;
+  const ql = q.toLowerCase();
+
+  const tabs = (await chrome.tabs.query({ windowId: winId })).filter((t) => (t.title + ' ' + t.url).toLowerCase().includes(ql)).slice(0, 8);
+  const bms = (await chrome.bookmarks.search(q)).filter((b) => b.url).slice(0, 25);
+  const paths = await folderPaths(bms);
+
+  const looksUrl = /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(q.trim());
+  const goUrl = looksUrl ? (/^https?:/.test(q) ? q.trim() : 'https://' + q.trim()) : 'https://www.google.com/search?q=' + encodeURIComponent(q);
+  const add = (row, act) => { items.push({ row, act }); row.addEventListener('click', act); box.append(row); };
+
+  if (tabs.length) {
+    box.append(el('h4', null, T('openTabs')));
+    for (const t of tabs) {
+      const r = el('div', 'row'); r.append(img(t.favIconUrl || favicon(t.url)), el('span', 't', t.title), el('span', 'sub', T('resSwitch')));
+      add(r, () => { chrome.tabs.update(t.id, { active: true }); clearSearch(); });
+    }
+  }
+  if (bms.length) {
+    box.append(el('h4', null, T('resBookmarks')));
+    for (const b of bms) {
+      const r = el('div', 'row two'); const tt = el('span', 't'); tt.append(document.createTextNode(b.title || host(b.url)));
+      const p = el('div', 'path', paths[b.parentId] || ''); tt.append(p);
+      r.append(img(favicon(b.url)), tt);
+      add(r, () => { openUrl(b.url); clearSearch(); });
+    }
+  }
+  box.append(el('h4', null, T(looksUrl ? 'resOpenUrl' : 'resWeb')));
+  const r = el('div', 'row'); r.append(ico(looksUrl ? 'arrow' : 'search', 'ic'), el('span', 't', looksUrl ? goUrl : T('resSearchGoogle', q)));
+  add(r, () => { openUrl(goUrl); clearSearch(); });
+  highlight();
+}
+async function folderPaths(bms) {
+  const out = {}; const cache = {};
+  const get = async (id) => cache[id] || (cache[id] = (await chrome.bookmarks.get(id))[0]);
+  for (const b of bms) {
+    if (out[b.parentId] != null) continue;
+    const parts = []; let id = b.parentId;
+    while (id && id !== '0' && id !== BAR_ID) { const n = await get(id); parts.unshift(n.title); id = n.parentId; }
+    out[b.parentId] = parts.join(' › ');
+  }
+  return out;
+}
+function highlight() { items.forEach((it, i) => it.row.classList.toggle('sel', i === sel)); items[sel]?.row.scrollIntoView({ block: 'nearest' }); }
+function clearSearch() { const q = $('#q'); q.value = ''; search(''); q.blur(); }
+
+/* ---------- Wiring ---------- */
+let pend = null;
+const refresh = () => { clearTimeout(pend); pend = setTimeout(async () => { await renderTabs(); await renderBookmarks(); }, 60); };
+
+function applyI18n() {
+  document.documentElement.lang = chrome.i18n.getUILanguage().startsWith('vi') ? 'vi' : 'en';
+  document.querySelectorAll('[data-i18n]').forEach((n) => { n.textContent = T(n.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-title]').forEach((n) => { n.title = T(n.dataset.i18nTitle); });
+  document.querySelectorAll('[data-i18n-ph]').forEach((n) => { n.placeholder = T(n.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-aria]').forEach((n) => { n.setAttribute('aria-label', T(n.dataset.i18nAria)); });
+}
+
+/* Tell the background this window's panel is open (for the Alt+S show/hide toggle). */
+function connectPanel() {
+  const port = chrome.runtime.connect({ name: 'panel' });
+  port.postMessage({ windowId: winId });
+  port.onDisconnect.addListener(() => setTimeout(connectPanel, 1000)); // service worker restarted
+}
+
+async function init() {
+  applyI18n();
+  const stored = (await chrome.storage.local.get('sidebar')).sidebar;
+  if (stored) state = { space: stored.space || null, open: stored.open || {} };
+  winId = (await chrome.windows.getCurrent()).id;
+  connectPanel();
+  chrome.runtime.onMessage.addListener((m) => { if (m && m.type === 'close-panel' && m.windowId === winId) window.close(); });
+  await renderTabs(); await renderBookmarks(); await renderTabs();
+
+  for (const ev of ['onCreated', 'onRemoved', 'onUpdated', 'onActivated', 'onMoved', 'onAttached', 'onDetached']) chrome.tabs[ev].addListener(refresh);
+  for (const ev of ['onCreated', 'onRemoved', 'onUpdated', 'onMoved']) chrome.tabGroups[ev].addListener(refresh);
+  for (const ev of ['onCreated', 'onRemoved', 'onChanged', 'onMoved', 'onChildrenReordered']) chrome.bookmarks[ev].addListener(refresh);
+
+  $('#newTab').addEventListener('click', () => chrome.tabs.create({ windowId: winId }));
+  $('#newCol').addEventListener('click', async () => {
+    const f = await chrome.bookmarks.create({ parentId: BAR_ID, title: T('newCollectionName') });
+    state.space = f.id; await save(); refresh(); openEditor(f);
+  });
+  const mac = /Mac/i.test(navigator.platform || navigator.userAgent);
+  $('#kbd').textContent = mac ? '⌘K' : 'Ctrl K';
+  const q = $('#q');
+  q.addEventListener('input', () => search(q.value));
+  q.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, items.length - 1); highlight(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(sel - 1, 0); highlight(); }
+    else if (e.key === 'Enter') { e.preventDefault(); items[sel]?.act(); }
+    else if (e.key === 'Escape') clearSearch();
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); q.focus(); q.select(); return; }
+    if (e.key === '/' && document.activeElement !== q && !$('#editor')) { e.preventDefault(); q.focus(); }
+  });
+}
+init();

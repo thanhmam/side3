@@ -1,0 +1,80 @@
+<p align="center"><img src="extension/icons/128.png" width="88" alt="Side3 icon"></p>
+
+<h1 align="center">Side3</h1>
+<p align="center"><b>Arc-style vertical tabs, Favorites and Collections in Chrome's side panel.</b><br>
+Works with the tabs and bookmarks you already have. No account, no tracking.</p>
+
+<p align="center"><img src="docs/screenshot-1.jpg" width="760" alt="Side3 in Chrome's side panel"></p>
+
+> **Why "Side3"?** In Vietnamese, "3" is *ba*, so Side3 reads *side-ba*, like "sidebar".
+
+## Features
+
+- **Vertical tabs**: every open tab in a clean list. Pinned tabs show as icons and each tab group gets its own collapsible card in its color.
+- **Favorites**: links on your Bookmarks Bar become icon tiles at the top. Click ☆ on a tab to pin it, ★ to unpin.
+- **Collections**: folders on your Bookmarks Bar become Collections. Switch with one click, browse nested folders, click ＋ on a tab to save it (✓ to remove), or drag a tab onto a folder.
+- **Edit in place**: right-click any bookmark, folder, Favorite or Collection to rename it or change its link.
+- **Smart opening**: a bookmark that's already open switches to its tab instead of opening a duplicate.
+- **Instant search**: ⌘K / Ctrl+K (or `/`) searches open tabs and bookmarks together, jumps to a URL or searches Google.
+- **Show / hide**: ⌘⇧S on Mac, Ctrl+Shift+S on Windows (change it at `chrome://extensions/shortcuts`).
+- Light and dark mode follow your system. English and Vietnamese follow your Chrome language. Inter font is bundled.
+
+| | |
+|---|---|
+| ![Dark mode](docs/screenshot-2.jpg) | ![Search](docs/screenshot-3.jpg) |
+
+### Coming from Arc or Dia?
+
+| Arc / Dia | Side3 in Chrome |
+|---|---|
+| Favorites | Links on the Bookmarks Bar |
+| Pinned folders | Bookmarks Bar folders (Collections) |
+| Today tabs | Open tabs |
+| Spaces | Chrome profiles (one profile per Space) |
+
+Tip: to put the side panel on the left like Arc, open `chrome://settings/appearance` and set **Side panel** to **Show on left**.
+
+## Install
+
+- **Chrome Web Store**: coming soon.
+- **From source**:
+  1. Download or clone this repo.
+  2. Open `chrome://extensions` and turn on **Developer mode**.
+  3. Click **Load unpacked** and pick the `extension` folder.
+  4. Click the Side3 icon in the toolbar, or press ⌘⇧S / Ctrl+Shift+S.
+
+Requires Chrome 116 or later (Side Panel API).
+
+## Privacy
+
+Side3 does not collect, send or sell any data. Everything stays in your browser. It uses these permissions:
+
+| Permission | Why |
+|---|---|
+| `sidePanel` | Show the sidebar in Chrome's side panel |
+| `tabs`, `tabGroups` | List, switch, reorder and close your tabs and groups |
+| `bookmarks` | Show and edit Favorites and Collections |
+| `favicon` | Show site icons |
+| `storage` | Remember the selected Collection and open folders |
+
+Full policy: [docs/privacy-policy.html](docs/privacy-policy.html).
+
+## Project structure
+
+```
+extension/        the Chrome extension (Manifest V3, plain HTML/CSS/JS, no build step)
+  manifest.json
+  background.js   toolbar click and keyboard shortcut
+  sidepanel.*     the sidebar UI
+  _locales/       English and Vietnamese strings
+  fonts/          Inter (SIL Open Font License)
+docs/             screenshots, promo tile, privacy policy
+```
+
+## Contributing
+
+Issues and pull requests are welcome. To add a language, copy `extension/_locales/en/messages.json` into a new folder such as `_locales/fr/` and translate the `message` values.
+
+## License
+
+[MIT](LICENSE). The Inter font is under the [SIL Open Font License](extension/fonts/LICENSE-Inter.txt).

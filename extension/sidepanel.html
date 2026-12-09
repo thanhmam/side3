@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Side3</title>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header class="top">
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="text" data-i18n-ph="searchPlaceholder" data-i18n-aria="searchLabel" autocomplete="off" spellcheck="false">
+      <kbd id="kbd">⌘K</kbd>
+    </label>
+  </header>
+
+  <main id="main">
+    <section class="sec" id="favSec">
+      <div class="sec-h"><span data-i18n="favorites">Favorites</span><span id="favCount"></span></div>
+      <div id="favs" class="favs"></div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-h">
+        <span><span data-i18n="collections">Collections</span> <span class="hint" data-i18n-title="collectionsHint">ⓘ</span></span>
+        <button id="newCol" class="link-btn" data-i18n="newCollection" data-i18n-title="newCollectionTitle"></button>
+      </div>
+      <nav id="spaces" class="chips" aria-label="Collections"></nav>
+    </section>
+
+    <section id="space" class="card tree"></section>
+
+    <section class="sec">
+      <div class="sec-h"><span><span data-i18n="openTabs"></span> · <span id="tabCount"></span></span><button id="newTab" class="link-btn muted" data-i18n="newTab" data-i18n-title="newTabTitle"></button></div>
+      <div id="pinned" class="pinned"></div>
+      <div id="tabs" class="tabs"></div>
+    </section>
+  </main>
+
+  <section id="results" class="results" hidden></section>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

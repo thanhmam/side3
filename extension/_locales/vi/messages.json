@@ -1,0 +1,188 @@
+{
+ "appName": {
+  "message": "Side3 – Vertical Tabs & Bookmarks"
+ },
+ "appShort": {
+  "message": "Side3"
+ },
+ "appDesc": {
+  "message": "Tab dọc kiểu Arc, Favorites và Collections từ bookmarks ngay trong side panel của Chrome, kèm tìm kiếm nhanh."
+ },
+ "actionTitle": {
+  "message": "Mở Side3"
+ },
+ "cmdDesc": {
+  "message": "Hiện / ẩn Side3"
+ },
+ "searchPlaceholder": {
+  "message": "Tìm tab, bookmark hoặc gõ URL"
+ },
+ "searchLabel": {
+  "message": "Tìm kiếm"
+ },
+ "favorites": {
+  "message": "Favorites"
+ },
+ "collections": {
+  "message": "Collections"
+ },
+ "collectionsHint": {
+  "message": "Collection = thư mục lớn trên thanh bookmarks. Space của Arc/Dia tương đương Profile của Chrome."
+ },
+ "newCollection": {
+  "message": "＋ Mới"
+ },
+ "newCollectionTitle": {
+  "message": "Tạo Collection mới trên thanh bookmarks"
+ },
+ "newCollectionName": {
+  "message": "Collection mới"
+ },
+ "openTabs": {
+  "message": "Tab đang mở"
+ },
+ "newTab": {
+  "message": "＋ Tab mới"
+ },
+ "newTabTitle": {
+  "message": "Tab mới"
+ },
+ "favTileTip": {
+  "message": "$1 — chuột phải để sửa"
+ },
+ "collectionTip": {
+  "message": "Collection $1 — double-click / chuột phải để đổi tên"
+ },
+ "emptyCollection": {
+  "message": "Collection trống — bấm ＋ trên một tab hoặc kéo tab vào đây để lưu."
+ },
+ "editLink": {
+  "message": "Sửa tên / link"
+ },
+ "renameFolder": {
+  "message": "Đổi tên thư mục"
+ },
+ "editFavorite": {
+  "message": "Sửa Favorite"
+ },
+ "editBookmark": {
+  "message": "Sửa bookmark"
+ },
+ "renameCollection": {
+  "message": "Đổi tên Collection"
+ },
+ "favSub": {
+  "message": "Icon trên thanh Favorites"
+ },
+ "colSub": {
+  "message": "Thư mục lớn trên thanh bookmarks"
+ },
+ "folderSub": {
+  "message": "Thư mục bookmark"
+ },
+ "close": {
+  "message": "Đóng"
+ },
+ "fieldName": {
+  "message": "Tên"
+ },
+ "folderNamePh": {
+  "message": "Tên thư mục"
+ },
+ "fieldLink": {
+  "message": "Link"
+ },
+ "helpFav": {
+  "message": "Để trống tên thì chỉ hiện icon. Thiếu https:// sẽ tự thêm."
+ },
+ "helpLink": {
+  "message": "Thiếu https:// sẽ tự thêm."
+ },
+ "unpin": {
+  "message": "Bỏ ghim"
+ },
+ "cancel": {
+  "message": "Huỷ"
+ },
+ "save": {
+  "message": "Lưu"
+ },
+ "footEnter": {
+  "message": "Enter lưu"
+ },
+ "footEsc": {
+  "message": "Esc huỷ"
+ },
+ "footRight": {
+  "message": "Chuột phải để mở"
+ },
+ "errFolderName": {
+  "message": "Nhập tên thư mục"
+ },
+ "errLink": {
+  "message": "Link chưa hợp lệ"
+ },
+ "toastSaved": {
+  "message": "Đã lưu"
+ },
+ "toastRenamed": {
+  "message": "Đã đổi tên"
+ },
+ "toastFavRemoved": {
+  "message": "Đã bỏ khỏi Favorites"
+ },
+ "toastBookmarkSaved": {
+  "message": "Đã lưu vào bookmark"
+ },
+ "toastUnpinned": {
+  "message": "Đã bỏ ghim khỏi Favorites"
+ },
+ "toastPinned": {
+  "message": "Đã ghim lên Favorites"
+ },
+ "toastRemovedFrom": {
+  "message": "Đã bỏ khỏi $1"
+ },
+ "toastSavedTo": {
+  "message": "Đã lưu vào $1"
+ },
+ "unnamedGroup": {
+  "message": "Nhóm không tên"
+ },
+ "expandGroup": {
+  "message": "Mở nhóm"
+ },
+ "collapseGroup": {
+  "message": "Gập nhóm"
+ },
+ "removeFromCol": {
+  "message": "Bỏ khỏi Collection $1"
+ },
+ "saveToCol": {
+  "message": "Lưu vào Collection $1"
+ },
+ "unpinFav": {
+  "message": "Bỏ ghim khỏi Favorites"
+ },
+ "pinFav": {
+  "message": "Ghim lên Favorites"
+ },
+ "closeTab": {
+  "message": "Đóng tab"
+ },
+ "resSwitch": {
+  "message": "chuyển tab"
+ },
+ "resBookmarks": {
+  "message": "Bookmarks"
+ },
+ "resOpenUrl": {
+  "message": "Mở URL"
+ },
+ "resWeb": {
+  "message": "Web"
+ },
+ "resSearchGoogle": {
+  "message": "Tìm Google: “$1”"
+ }
+}

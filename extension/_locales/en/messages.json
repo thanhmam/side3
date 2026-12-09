@@ -1,0 +1,188 @@
+{
+ "appName": {
+  "message": "Side3 – Vertical Tabs & Bookmarks"
+ },
+ "appShort": {
+  "message": "Side3"
+ },
+ "appDesc": {
+  "message": "Arc-style vertical tabs, Favorites and bookmark Collections in Chrome's side panel, with quick search."
+ },
+ "actionTitle": {
+  "message": "Open Side3"
+ },
+ "cmdDesc": {
+  "message": "Show or hide Side3"
+ },
+ "searchPlaceholder": {
+  "message": "Search tabs, bookmarks or URL"
+ },
+ "searchLabel": {
+  "message": "Search"
+ },
+ "favorites": {
+  "message": "Favorites"
+ },
+ "collections": {
+  "message": "Collections"
+ },
+ "collectionsHint": {
+  "message": "A Collection is a folder on your Bookmarks Bar. An Arc/Dia Space is closest to a Chrome profile."
+ },
+ "newCollection": {
+  "message": "＋ New"
+ },
+ "newCollectionTitle": {
+  "message": "Create a new Collection on the Bookmarks Bar"
+ },
+ "newCollectionName": {
+  "message": "New Collection"
+ },
+ "openTabs": {
+  "message": "Open tabs"
+ },
+ "newTab": {
+  "message": "＋ New tab"
+ },
+ "newTabTitle": {
+  "message": "New tab"
+ },
+ "favTileTip": {
+  "message": "$1 — right-click to edit"
+ },
+ "collectionTip": {
+  "message": "Collection $1 — double-click or right-click to rename"
+ },
+ "emptyCollection": {
+  "message": "This Collection is empty — click ＋ on a tab or drag a tab here to save it."
+ },
+ "editLink": {
+  "message": "Edit name / link"
+ },
+ "renameFolder": {
+  "message": "Rename folder"
+ },
+ "editFavorite": {
+  "message": "Edit Favorite"
+ },
+ "editBookmark": {
+  "message": "Edit bookmark"
+ },
+ "renameCollection": {
+  "message": "Rename Collection"
+ },
+ "favSub": {
+  "message": "Icon on the Favorites bar"
+ },
+ "colSub": {
+  "message": "Folder on the Bookmarks Bar"
+ },
+ "folderSub": {
+  "message": "Bookmark folder"
+ },
+ "close": {
+  "message": "Close"
+ },
+ "fieldName": {
+  "message": "Name"
+ },
+ "folderNamePh": {
+  "message": "Folder name"
+ },
+ "fieldLink": {
+  "message": "Link"
+ },
+ "helpFav": {
+  "message": "Leave the name empty to show only the icon. https:// is added if missing."
+ },
+ "helpLink": {
+  "message": "https:// is added if missing."
+ },
+ "unpin": {
+  "message": "Unpin"
+ },
+ "cancel": {
+  "message": "Cancel"
+ },
+ "save": {
+  "message": "Save"
+ },
+ "footEnter": {
+  "message": "Enter to save"
+ },
+ "footEsc": {
+  "message": "Esc to cancel"
+ },
+ "footRight": {
+  "message": "Right-click to open"
+ },
+ "errFolderName": {
+  "message": "Enter a folder name"
+ },
+ "errLink": {
+  "message": "That link isn't valid"
+ },
+ "toastSaved": {
+  "message": "Saved"
+ },
+ "toastRenamed": {
+  "message": "Renamed"
+ },
+ "toastFavRemoved": {
+  "message": "Removed from Favorites"
+ },
+ "toastBookmarkSaved": {
+  "message": "Saved to bookmarks"
+ },
+ "toastUnpinned": {
+  "message": "Unpinned from Favorites"
+ },
+ "toastPinned": {
+  "message": "Pinned to Favorites"
+ },
+ "toastRemovedFrom": {
+  "message": "Removed from $1"
+ },
+ "toastSavedTo": {
+  "message": "Saved to $1"
+ },
+ "unnamedGroup": {
+  "message": "Unnamed group"
+ },
+ "expandGroup": {
+  "message": "Expand group"
+ },
+ "collapseGroup": {
+  "message": "Collapse group"
+ },
+ "removeFromCol": {
+  "message": "Remove from Collection $1"
+ },
+ "saveToCol": {
+  "message": "Save to Collection $1"
+ },
+ "unpinFav": {
+  "message": "Unpin from Favorites"
+ },
+ "pinFav": {
+  "message": "Pin to Favorites"
+ },
+ "closeTab": {
+  "message": "Close tab"
+ },
+ "resSwitch": {
+  "message": "switch"
+ },
+ "resBookmarks": {
+  "message": "Bookmarks"
+ },
+ "resOpenUrl": {
+  "message": "Open URL"
+ },
+ "resWeb": {
+  "message": "Web"
+ },
+ "resSearchGoogle": {
+  "message": "Search Google: “$1”"
+ }
+}
