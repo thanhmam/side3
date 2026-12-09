@@ -187,5 +187,26 @@
  },
  "toastCantMove": {
   "message": "Can't move it there"
+ },
+ "delete": {
+  "message": "Delete"
+ },
+ "deleteBookmark": {
+  "message": "Delete bookmark"
+ },
+ "deleteFolder": {
+  "message": "Delete folder"
+ },
+ "toastDeleted": {
+  "message": "Bookmark deleted"
+ },
+ "toastFolderDeleted": {
+  "message": "Folder and everything in it deleted"
+ },
+ "undo": {
+  "message": "Undo"
+ },
+ "toastRestored": {
+  "message": "Restored"
  }
 }

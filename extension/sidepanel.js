@@ -25,6 +25,7 @@ const ICONS = {
   unstar: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/><path d="M4 4l16 16"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   arrow: '<path d="M7 17 17 7M9 7h8v8"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
 };
 function ico(name, cls, filled) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -49,9 +50,16 @@ const img = (src) => { const i = el('img', 'fav'); i.src = src; i.alt = ''; i.lo
 const host = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
 const norm = (url) => (url || '').replace(/#.*$/, '').replace(/\/$/, '');
 
-function toast(msg) {
+function toast(msg, action) {
   let t = $('.toast'); if (!t) { t = el('div', 'toast'); document.body.append(t); }
-  t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1600);
+  t.replaceChildren(el('span', null, msg));
+  if (action) {
+    const b = el('button', 'toast-act', action.label); b.type = 'button';
+    b.addEventListener('click', () => { t.classList.remove('show'); action.fn(); });
+    t.append(b);
+  }
+  t.classList.toggle('has-act', !!action); t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), action ? 6000 : 1600);
 }
 async function save() { await chrome.storage.local.set({ sidebar: state }); }
 
@@ -144,7 +152,27 @@ function editActs(n) {
   const acts = el('span', 'acts');
   const b = iconBtn('edit', n.url ? T('editLink') : T('renameFolder'));
   b.addEventListener('click', (e) => { e.stopPropagation(); openEditor(n); });
-  acts.append(b); return acts;
+  const d = iconBtn('trash', n.url ? T('deleteBookmark') : T('deleteFolder'));
+  d.addEventListener('click', (e) => { e.stopPropagation(); deleteWithUndo(n); });
+  acts.append(b, d); return acts;
+}
+/* Delete a bookmark, folder or Collection, with Undo (recreates the whole subtree in place). */
+async function deleteWithUndo(n) {
+  const [snap] = await chrome.bookmarks.getSubTree(n.id);
+  if (snap.url) await chrome.bookmarks.remove(n.id); else await chrome.bookmarks.removeTree(n.id);
+  const msg = T(snap.url ? 'toastDeleted' : 'toastFolderDeleted');
+  toast(msg, { label: T('undo'), fn: async () => {
+    const restore = async (node, parentId, index) => {
+      const made = await chrome.bookmarks.create({ parentId, index, title: node.title, ...(node.url ? { url: node.url } : {}) });
+      for (const c of node.children || []) await restore(c, made.id);
+      return made;
+    };
+    try {
+      const made = await restore(snap, snap.parentId, snap.index);
+      if (!snap.url && snap.parentId === BAR_ID) { state.space = made.id; save(); }
+      toast(T('toastRestored'));
+    } catch (err) { console.warn(err); toast(T('toastCantMove')); }
+  } });
 }
 function onEdit(node, n) { node.addEventListener('contextmenu', (e) => { e.preventDefault(); openEditor(n); }); }
 
@@ -187,6 +215,10 @@ function openEditor(n) {
     const un = el('button', 'btn danger'); un.type = 'button'; un.append(ico('unstar'), document.createTextNode(T('unpin')));
     un.addEventListener('click', async () => { await chrome.bookmarks.remove(n.id); toast(T('toastFavRemoved')); closeEditor(); });
     row.append(un);
+  } else {
+    const del = el('button', 'btn danger'); del.type = 'button'; del.append(ico('trash'), document.createTextNode(T('delete')));
+    del.addEventListener('click', async () => { closeEditor(); await deleteWithUndo(n); });
+    row.append(del);
   }
   row.append(el('span', 'sp'));
   const cancel = el('button', 'btn secondary', T('cancel')); cancel.type = 'button';

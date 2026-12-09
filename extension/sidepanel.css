@@ -213,6 +213,9 @@ main::-webkit-scrollbar-thumb, .results::-webkit-scrollbar-thumb { background: v
   position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 20;
   background: var(--tip); color: var(--tip-ink); padding: 7px 12px; border-radius: var(--r); font-size: var(--fs-sm);
   opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap;
+  display: flex; align-items: center; gap: 10px;
 }
 .toast.show { opacity: 1; }
+.toast.show.has-act { pointer-events: auto; }
+.toast-act { color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; padding: 0; background: none; border: 0; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

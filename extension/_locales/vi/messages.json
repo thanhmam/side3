@@ -187,5 +187,26 @@
  },
  "toastCantMove": {
   "message": "Không thể chuyển vào đó"
+ },
+ "delete": {
+  "message": "Xoá"
+ },
+ "deleteBookmark": {
+  "message": "Xoá bookmark"
+ },
+ "deleteFolder": {
+  "message": "Xoá thư mục"
+ },
+ "toastDeleted": {
+  "message": "Đã xoá bookmark"
+ },
+ "toastFolderDeleted": {
+  "message": "Đã xoá thư mục và mọi thứ bên trong"
+ },
+ "undo": {
+  "message": "Hoàn tác"
+ },
+ "toastRestored": {
+  "message": "Đã khôi phục"
  }
 }
