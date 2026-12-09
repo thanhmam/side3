@@ -42,5 +42,6 @@
       "description": "__MSG_cmdDesc__"
     }
   },
-  "default_locale": "en"
+  "default_locale": "en",
+  "homepage_url": "https://github.com/thanhmam/side3"
 }
