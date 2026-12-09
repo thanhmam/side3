@@ -54,7 +54,7 @@
   "message": "Collection $1 — double-click / chuột phải để đổi tên"
  },
  "emptyCollection": {
-  "message": "Collection trống — bấm ＋ trên một tab hoặc kéo tab vào đây để lưu."
+  "message": "Collection trống — bấm ＋ trên một tab, kéo tab vào đây, hoặc chuột phải để thêm thư mục."
  },
  "editLink": {
   "message": "Sửa tên / link"
@@ -114,7 +114,7 @@
   "message": "Esc huỷ"
  },
  "footRight": {
-  "message": "Chuột phải để mở"
+  "message": "Chuột phải để xem thêm"
  },
  "errFolderName": {
   "message": "Nhập tên thư mục"
@@ -208,5 +208,20 @@
  },
  "toastRestored": {
   "message": "Đã khôi phục"
+ },
+ "newFolder": {
+  "message": "Thư mục mới"
+ },
+ "newFolderInside": {
+  "message": "Thư mục mới bên trong"
+ },
+ "newFolderInCol": {
+  "message": "Thư mục mới trong Collection này"
+ },
+ "newFolderName": {
+  "message": "Thư mục mới"
+ },
+ "menuOpenBg": {
+  "message": "Mở trong tab nền"
  }
 }

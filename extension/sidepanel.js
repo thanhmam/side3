@@ -25,6 +25,7 @@ const ICONS = {
   unstar: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/><path d="M4 4l16 16"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   arrow: '<path d="M7 17 17 7M9 7h8v8"/>',
+  folderAdd: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/>',
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
 };
 function ico(name, cls, filled) {
@@ -174,7 +175,52 @@ async function deleteWithUndo(n) {
     } catch (err) { console.warn(err); toast(T('toastCantMove')); }
   } });
 }
-function onEdit(node, n) { node.addEventListener('contextmenu', (e) => { e.preventDefault(); openEditor(n); }); }
+/* ---------- Right-click menu ---------- */
+function closeMenu() { $('#ctxmenu')?.remove(); }
+function showMenu(e, items) {
+  e.preventDefault(); e.stopPropagation(); closeMenu();
+  const m = el('div', 'ctxmenu'); m.id = 'ctxmenu'; m.setAttribute('role', 'menu');
+  for (const it of items) {
+    if (it === '-') { m.append(el('div', 'sep')); continue; }
+    const b = el('button', 'mi' + (it.danger ? ' danger' : '')); b.type = 'button'; b.setAttribute('role', 'menuitem');
+    b.append(ico(it.icon), el('span', null, it.label));
+    b.addEventListener('click', () => { closeMenu(); it.fn(); });
+    m.append(b);
+  }
+  document.body.append(m);
+  const r = m.getBoundingClientRect();
+  m.style.left = Math.max(4, Math.min(e.clientX, innerWidth - r.width - 4)) + 'px';
+  m.style.top = Math.max(4, Math.min(e.clientY, innerHeight - r.height - 4)) + 'px';
+  m.querySelector('button')?.focus();
+}
+/* Create a folder, open its parent, and let the user name it right away. */
+async function newFolder(parentId, index) {
+  const f = await chrome.bookmarks.create({ parentId, ...(index == null ? {} : { index }), title: T('newFolderName') });
+  if (parentId !== state.space && parentId !== BAR_ID) state.open[parentId] = true;
+  await save(); refresh(); openEditor(f);
+}
+async function newCollection() {
+  const f = await chrome.bookmarks.create({ parentId: BAR_ID, title: T('newCollectionName') });
+  state.space = f.id; await save(); refresh(); openEditor(f);
+}
+function menuFor(n) {
+  const isLink = !!n.url, isFav = isLink && n.parentId === BAR_ID, isCol = !isLink && n.parentId === BAR_ID;
+  const items = [];
+  if (isLink) {
+    items.push({ icon: 'arrow', label: T('menuOpenBg'), fn: () => openUrl(n.url, { background: true }) });
+    items.push({ icon: 'edit', label: T(isFav ? 'editFavorite' : 'editLink'), fn: () => openEditor(n) });
+    if (!isFav) items.push({ icon: 'folderAdd', label: T('newFolder'), fn: () => newFolder(n.parentId, n.index + 1) });
+  } else {
+    items.push({ icon: 'folderAdd', label: T(isCol ? 'newFolderInCol' : 'newFolderInside'), fn: () => (isCol ? (state.space = n.id, newFolder(n.id)) : newFolder(n.id)) });
+    items.push({ icon: 'edit', label: T(isCol ? 'renameCollection' : 'renameFolder'), fn: () => openEditor(n) });
+  }
+  items.push('-');
+  items.push(isFav
+    ? { icon: 'unstar', label: T('unpin'), danger: true, fn: async () => { await chrome.bookmarks.remove(n.id); toast(T('toastFavRemoved')); } }
+    : { icon: 'trash', label: T('delete'), danger: true, fn: () => deleteWithUndo(n) });
+  return items;
+}
+function onEdit(node, n) { node.addEventListener('contextmenu', (e) => showMenu(e, menuFor(n))); }
 
 function fixUrl(u) {
   u = u.trim(); if (!u) return null;
@@ -523,10 +569,17 @@ async function init() {
   dropTarget($('#space'), { accepts: (d) => !!state.space && d.id !== state.space, mode: () => 'into', onDrop: (d) => placeAt(d, state.space) });
 
   $('#newTab').addEventListener('click', () => chrome.tabs.create({ windowId: winId }));
-  $('#newCol').addEventListener('click', async () => {
-    const f = await chrome.bookmarks.create({ parentId: BAR_ID, title: T('newCollectionName') });
-    state.space = f.id; await save(); refresh(); openEditor(f);
+  $('#newCol').addEventListener('click', newCollection);
+  // Right-click empty space: new folder in the current Collection, or a new Collection.
+  $('#space').addEventListener('contextmenu', (e) => {
+    if (!state.space) return;
+    showMenu(e, [{ icon: 'folderAdd', label: T('newFolder'), fn: () => newFolder(state.space) }]);
   });
+  $('#spaces').addEventListener('contextmenu', (e) => showMenu(e, [{ icon: 'folderAdd', label: T('newCollectionName'), fn: newCollection }]));
+  document.addEventListener('mousedown', (e) => { if (!e.target.closest('#ctxmenu')) closeMenu(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+  window.addEventListener('blur', closeMenu);
+  $('#main').addEventListener('scroll', closeMenu, { passive: true });
   const mac = /Mac/i.test(navigator.platform || navigator.userAgent);
   $('#kbd').textContent = mac ? '⌘K' : 'Ctrl K';
   const q = $('#q');

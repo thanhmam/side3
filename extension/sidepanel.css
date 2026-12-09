@@ -219,3 +219,11 @@ main::-webkit-scrollbar-thumb, .results::-webkit-scrollbar-thumb { background: v
 .toast.show.has-act { pointer-events: auto; }
 .toast-act { color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; padding: 0; background: none; border: 0; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* right-click menu */
+.ctxmenu { position: fixed; z-index: 30; min-width: 190px; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg, 12px); box-shadow: var(--shadow-pop); }
+.ctxmenu .mi { width: 100%; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: var(--r); font-size: var(--fs-sm); color: var(--ink); text-align: left; }
+.ctxmenu .mi svg { width: 15px; height: 15px; color: var(--muted); flex: none; }
+.ctxmenu .mi:hover, .ctxmenu .mi:focus-visible { background: var(--hover); outline: none; }
+.ctxmenu .mi.danger, .ctxmenu .mi.danger svg { color: var(--danger); }
+.ctxmenu .sep { height: 1px; background: var(--line); margin: 4px 6px; }

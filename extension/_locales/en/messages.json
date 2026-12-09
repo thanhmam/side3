@@ -54,7 +54,7 @@
   "message": "Collection $1 — double-click or right-click to rename"
  },
  "emptyCollection": {
-  "message": "This Collection is empty — click ＋ on a tab or drag a tab here to save it."
+  "message": "This Collection is empty — click ＋ on a tab, drag a tab here, or right-click to add a folder."
  },
  "editLink": {
   "message": "Edit name / link"
@@ -114,7 +114,7 @@
   "message": "Esc to cancel"
  },
  "footRight": {
-  "message": "Right-click to open"
+  "message": "Right-click for more"
  },
  "errFolderName": {
   "message": "Enter a folder name"
@@ -208,5 +208,20 @@
  },
  "toastRestored": {
   "message": "Restored"
+ },
+ "newFolder": {
+  "message": "New folder"
+ },
+ "newFolderInside": {
+  "message": "New folder inside"
+ },
+ "newFolderInCol": {
+  "message": "New folder in this Collection"
+ },
+ "newFolderName": {
+  "message": "New folder"
+ },
+ "menuOpenBg": {
+  "message": "Open in background tab"
  }
 }
