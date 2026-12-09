@@ -11,7 +11,7 @@ let state = { space: null, open: {} }; // persisted: selected space id + expande
 let barNodes = [];
 let openUrls = new Set();
 let openHosts = new Set();
-let dragTabId = null;
+let drag = null; // what is being dragged: { kind: 'tab'|'bm', id, folder, parentId }
 
 /* Stroke icons (static markup, never user data). */
 const ICONS = {
@@ -79,6 +79,9 @@ async function renderBookmarks() {
     const i = el('img'); i.src = favicon(b.url, 64); i.alt = ''; t.append(i, el('span', 'dot'));
     t.addEventListener('click', clickOpen(b.url)); t.addEventListener('auxclick', clickOpen(b.url));
     onEdit(t, b);
+    dragSource(t, () => ({ kind: 'bm', id: b.id, folder: false, parentId: BAR_ID }));
+    dropTarget(t, { axis: 'x', accepts: (d) => d.kind === 'tab' || !d.folder, mode: () => 'order',
+      onDrop: (d, z) => placeAt(d, BAR_ID, posOf(b, z), true) });
     fv.append(t);
   }
 
@@ -95,13 +98,16 @@ async function renderBookmarks() {
     c.addEventListener('click', () => { state.space = s.id; save(); refresh(); });
     c.addEventListener('dblclick', (e) => { e.preventDefault(); openEditor(s); });
     onEdit(c, s); c.title = T('collectionTip', s.title);
-    addDropToFolder(c, s.id);
+    dragSource(c, () => ({ kind: 'bm', id: s.id, folder: true, parentId: BAR_ID }));
+    const isBarFolder = (d) => d.kind === 'bm' && d.folder && d.parentId === BAR_ID;
+    dropTarget(c, { axis: 'x', accepts: (d) => d.id !== s.id, mode: (d) => (isBarFolder(d) ? 'order' : 'into'),
+      onDrop: (d, z) => (z === 'into' ? placeAt(d, s.id) : placeAt(d, BAR_ID, posOf(s, z))) });
     nav.append(c);
   }
   const box = $('#space'); box.replaceChildren();
   if (!state.space) return;
   const [sub] = await chrome.bookmarks.getSubTree(state.space);
-  if (!sub.children?.length) { box.append(el('div', 'empty', T('emptyCollection'))); addDropToFolder(box, sub.id); return; }
+  if (!sub.children?.length) { box.append(el('div', 'empty', T('emptyCollection'))); return; }
   for (const n of sub.children) box.append(bmNode(n));
 }
 
@@ -112,6 +118,8 @@ function bmNode(n) {
     r.append(img(favicon(n.url)), el('span', 't', n.title || host(n.url)), el('span', 'sub', host(n.url)), editActs(n));
     r.addEventListener('click', clickOpen(n.url)); r.addEventListener('auxclick', clickOpen(n.url));
     onEdit(r, n);
+    dragSource(r, () => ({ kind: 'bm', id: n.id, folder: false, parentId: n.parentId }));
+    dropTarget(r, { accepts: (d) => d.id !== n.id, mode: () => 'order', onDrop: (d, z) => placeAt(d, n.parentId, posOf(n, z)) });
     return r;
   }
   const f = el('div', 'folder' + (state.open[n.id] ? ' open' : ''));
@@ -120,7 +128,12 @@ function bmNode(n) {
   head.append(ico('caret', 'caret'), ico('folder', 'ic'), el('span', 't', n.title), el('span', 'sub', String(count)), editActs(n));
   onEdit(head, n);
   head.addEventListener('click', () => { state.open[n.id] = !state.open[n.id]; if (!state.open[n.id]) delete state.open[n.id]; f.classList.toggle('open'); save(); });
-  addDropToFolder(head, n.id);
+  dragSource(head, () => ({ kind: 'bm', id: n.id, folder: true, parentId: n.parentId }));
+  dropTarget(head, { accepts: (d) => d.id !== n.id, mode: () => 'orderInto',
+    onDrop: async (d, z) => {
+      if (z !== 'into') return placeAt(d, n.parentId, posOf(n, z));
+      await placeAt(d, n.id); state.open[n.id] = true; save();
+    } });
   const kids = el('div', 'kids');
   for (const c of n.children || []) kids.append(bmNode(c));
   f.append(head, kids);
@@ -203,6 +216,7 @@ function openEditor(n) {
 }
 function closeEditor() { $('#editor')?.remove(); }
 
+const lastFavIndex = () => barNodes.reduce((m, k, i) => (k.url ? i : m), -1);
 function favOpen(url) {
   if (openUrls.has(norm(url))) return true;
   try { const fu = new URL(url); if (fu.pathname !== '/' || fu.search) return false; return [...openHosts].includes(fu.hostname); } catch { return false; }
@@ -210,16 +224,60 @@ function favOpen(url) {
 
 const countLinks = (n) => (n.children || []).reduce((s, c) => s + (c.url ? 1 : countLinks(c)), 0);
 
-/* Drag a tab onto a Collection chip or folder to bookmark it there. */
-function addDropToFolder(node, folderId) {
-  node.addEventListener('dragover', (e) => { if (dragTabId != null) { e.preventDefault(); node.classList.add('drop-before'); } });
-  node.addEventListener('dragleave', () => node.classList.remove('drop-before'));
-  node.addEventListener('drop', async (e) => {
-    node.classList.remove('drop-before'); if (dragTabId == null) return; e.preventDefault();
-    const tab = await chrome.tabs.get(dragTabId);
-    await chrome.bookmarks.create({ parentId: folderId, title: tab.title, url: tab.url });
-    toast(T('toastBookmarkSaved')); dragTabId = null;
+/* ---------- Drag & drop ----------
+   Drag tabs, Favorites, Collections, bookmarks and folders to reorder them.
+   Drop on a folder or Collection to move it inside; drop a tab to bookmark it there. */
+function clearDropMarks() {
+  document.querySelectorAll('.drop-before, .drop-after, .drop-into').forEach((n) => n.classList.remove('drop-before', 'drop-after', 'drop-into'));
+}
+function dragSource(node, info) {
+  node.draggable = true;
+  node.addEventListener('dragstart', (e) => {
+    e.stopPropagation(); drag = info(); node.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', '');
   });
+  node.addEventListener('dragend', () => { node.classList.remove('dragging'); clearDropMarks(); setTimeout(() => (drag = null), 50); });
+}
+/* mode: 'order' = before/after, 'into' = inside, 'orderInto' = before / inside / after */
+function zoneOf(e, node, axis, mode) {
+  if (mode === 'into') return 'into';
+  const r = node.getBoundingClientRect();
+  const p = axis === 'x' ? (e.clientX - r.left) / r.width : (e.clientY - r.top) / r.height;
+  if (mode === 'orderInto' && p > 0.25 && p < 0.75) return 'into';
+  return p < 0.5 ? 'before' : 'after';
+}
+function dropTarget(node, { axis = 'y', accepts, mode, onDrop }) {
+  const ok = () => drag && accepts(drag);
+  node.addEventListener('dragover', (e) => {
+    if (!ok()) return;
+    e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'move';
+    const z = zoneOf(e, node, axis, mode(drag));
+    if (!node.classList.contains('drop-' + z)) { clearDropMarks(); node.classList.add('drop-' + z); }
+  });
+  node.addEventListener('dragleave', (e) => { if (!node.contains(e.relatedTarget)) node.classList.remove('drop-before', 'drop-after', 'drop-into'); });
+  node.addEventListener('drop', async (e) => {
+    if (!ok()) return;
+    e.preventDefault(); e.stopPropagation();
+    const d = drag, z = zoneOf(e, node, axis, mode(drag));
+    drag = null; clearDropMarks();
+    try { await onDrop(d, z); } catch (err) { console.warn(err); toast(T('toastCantMove')); }
+  });
+}
+const posOf = (n, z) => (z === 'after' ? n.index + 1 : n.index);
+/* Put the dragged item into parentId at index (end when index is undefined).
+   A bookmark is moved; a tab is saved as a new bookmark (a Favorite when asFav). */
+async function placeAt(d, parentId, index, asFav = false) {
+  const where = index == null ? { parentId } : { parentId, index };
+  if (d.kind === 'bm') { if (d.id !== parentId) await chrome.bookmarks.move(d.id, where); return; }
+  const t = await chrome.tabs.get(d.id);
+  let title = t.title;
+  if (asFav) {
+    const favs = (await chrome.bookmarks.getChildren(BAR_ID)).filter((k) => k.url);
+    if (favMatches(t.url).length) { toast(T('toastPinned')); return; }
+    if (favs.length && favs.every((k) => !k.title)) title = ''; // keep the bar icon-only if it already is
+  }
+  await chrome.bookmarks.create({ ...where, title, url: t.url });
+  toast(T(asFav ? 'toastPinned' : 'toastBookmarkSaved'));
 }
 
 /* ---------- Tabs ---------- */
@@ -332,20 +390,16 @@ function tabRow(t) {
   r.addEventListener('click', () => chrome.tabs.update(t.id, { active: true }));
   r.addEventListener('auxclick', (e) => { if (e.button === 1) chrome.tabs.remove(t.id); });
 
-  // drag to reorder tabs, or onto a Space/folder to bookmark
-  r.addEventListener('dragstart', (e) => { dragTabId = t.id; r.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
-  r.addEventListener('dragend', () => { r.classList.remove('dragging'); setTimeout(() => (dragTabId = null), 50); });
-  r.addEventListener('dragover', (e) => { if (dragTabId != null && dragTabId !== t.id) { e.preventDefault(); r.classList.add('drop-before'); } });
-  r.addEventListener('dragleave', () => r.classList.remove('drop-before'));
-  r.addEventListener('drop', async (e) => {
-    r.classList.remove('drop-before'); if (dragTabId == null || dragTabId === t.id) return; e.preventDefault();
-    const src = await chrome.tabs.get(dragTabId);
-    let index = t.index; if (src.index < t.index) index -= 1;
-    await chrome.tabs.move(dragTabId, { index });
-    if (t.groupId !== -1) await chrome.tabs.group({ tabIds: dragTabId, groupId: t.groupId });
-    else if (src.groupId !== -1) await chrome.tabs.ungroup(dragTabId);
-    dragTabId = null;
-  });
+  // drag to reorder tabs (joining the target's group), or onto a Favorite, Collection or folder to bookmark it
+  dragSource(r, () => ({ kind: 'tab', id: t.id }));
+  dropTarget(r, { accepts: (d) => d.kind === 'tab' && d.id !== t.id, mode: () => 'order',
+    onDrop: async (d, z) => {
+      const src = await chrome.tabs.get(d.id);
+      let index = t.index + (z === 'after' ? 1 : 0); if (src.index < index) index -= 1;
+      await chrome.tabs.move(d.id, { index });
+      if (t.groupId !== -1) await chrome.tabs.group({ tabIds: d.id, groupId: t.groupId });
+      else if (src.groupId !== -1) await chrome.tabs.ungroup(d.id);
+    } });
   return r;
 }
 
@@ -431,6 +485,10 @@ async function init() {
   for (const ev of ['onCreated', 'onRemoved', 'onUpdated', 'onActivated', 'onMoved', 'onAttached', 'onDetached']) chrome.tabs[ev].addListener(refresh);
   for (const ev of ['onCreated', 'onRemoved', 'onUpdated', 'onMoved']) chrome.tabGroups[ev].addListener(refresh);
   for (const ev of ['onCreated', 'onRemoved', 'onChanged', 'onMoved', 'onChildrenReordered']) chrome.bookmarks[ev].addListener(refresh);
+
+  // Drop on empty space: end of Favorites, or end of the current Collection.
+  dropTarget($('#favs'), { accepts: (d) => d.kind === 'tab' || !d.folder, mode: () => 'into', onDrop: (d) => placeAt(d, BAR_ID, lastFavIndex() + 1, true) });
+  dropTarget($('#space'), { accepts: (d) => !!state.space && d.id !== state.space, mode: () => 'into', onDrop: (d) => placeAt(d, state.space) });
 
   $('#newTab').addEventListener('click', () => chrome.tabs.create({ windowId: winId }));
   $('#newCol').addEventListener('click', async () => {

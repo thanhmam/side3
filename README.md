@@ -15,6 +15,7 @@ Works with the tabs and bookmarks you already have. No account, no tracking.</p>
 - **Favorites**: links on your Bookmarks Bar become icon tiles at the top. Click ☆ on a tab to pin it, ★ to unpin.
 - **Collections**: folders on your Bookmarks Bar become Collections. Switch with one click, browse nested folders, click ＋ on a tab to save it (✓ to remove), or drag a tab onto a folder.
 - **Edit in place**: right-click any bookmark, folder, Favorite or Collection to rename it or change its link.
+- **Drag and drop**: reorder Favorites, Collections, bookmarks, folders and tabs. Drop onto a folder or Collection to move it inside; drop a tab onto Favorites or a folder to save it.
 - **Smart opening**: a bookmark that's already open switches to its tab instead of opening a duplicate.
 - **Instant search**: ⌘K / Ctrl+K (or `/`) searches open tabs and bookmarks together, jumps to a URL or searches Google.
 - **Show / hide**: ⌘⇧S on Mac, Ctrl+Shift+S on Windows (change it at `chrome://extensions/shortcuts`).

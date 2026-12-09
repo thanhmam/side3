@@ -184,5 +184,8 @@
  },
  "resSearchGoogle": {
   "message": "Search Google: “$1”"
+ },
+ "toastCantMove": {
+  "message": "Can't move it there"
  }
 }
