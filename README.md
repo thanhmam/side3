@@ -38,10 +38,10 @@ Tip: to put the side panel on the left like Arc, open `chrome://settings/appeara
 ## Install
 
 - **Chrome Web Store**: coming soon.
-- **From source**:
-  1. Download or clone this repo.
+- **Download** (works today): get `side3-1.3.0.zip` from the [latest release](https://github.com/thanhmam/side3/releases/latest) and unzip it.
+  1. Or download / clone this repo and use its `extension` folder.
   2. Open `chrome://extensions` and turn on **Developer mode**.
-  3. Click **Load unpacked** and pick the `extension` folder.
+  3. Click **Load unpacked** and pick the unzipped folder (or `extension`).
   4. Click the Side3 icon in the toolbar, or press ⌘⇧S / Ctrl+Shift+S.
 
 Requires Chrome 116 or later (Side Panel API).
