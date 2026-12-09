@@ -3,7 +3,7 @@
 <h1 align="center">Side3</h1>
 <p align="center"><b>Arc-style vertical tabs, Favorites and Collections in Chrome's side panel.</b><br>
 Works with the tabs and bookmarks you already have. No account, no tracking.</p>
-<p align="center"><b>Free & open source</b> · MIT · Chrome, Brave, Edge, Arc, Dia</p>
+<p align="center"><b>Free & open source</b> · MIT · for Google Chrome</p>
 
 <p align="center"><img src="docs/screenshot-1.jpg" width="760" alt="Side3 in Chrome's side panel"></p>
 
