@@ -128,8 +128,12 @@ main::-webkit-scrollbar-thumb, .results::-webkit-scrollbar-thumb { background: v
 .ic { width: 15px; height: 15px; color: var(--muted); }
 .caret { width: 12px; height: 12px; color: var(--muted); transition: transform .12s; }
 .folder.open > .row .caret { transform: rotate(90deg); }
-.folder > .kids { display: none; padding-left: 18px; }
+.folder > .kids { display: none; padding-left: 18px; position: relative; }
 .folder.open > .kids { display: block; }
+/* an open folder: its head stays highlighted and a faint line runs down its branch, so you can see which branch you're in */
+.tree .folder.open > .row { background: var(--hover); }
+.tree .folder.open > .row .t { font-weight: 500; }
+.folder.open > .kids::before { content: ""; position: absolute; left: 13.5px; top: 2px; bottom: 2px; width: 1px; background: var(--line); }
 
 /* row action buttons */
 .acts { display: none; align-items: center; gap: 2px; flex: none; }
