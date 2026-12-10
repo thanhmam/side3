@@ -268,5 +268,203 @@
  },
  "menuDeleteN": {
   "message": "Xóa $1 mục"
+ },
+ "toastMoved": {
+  "message": "Đã chuyển"
+ },
+ "treeLabel": {
+  "message": "Bookmark trong Collection này"
+ },
+ "toastNothingToSave": {
+  "message": "Không có trang nào để lưu"
+ },
+ "toastSavedN": {
+  "message": "Đã lưu $1 tab"
+ },
+ "closeDupsN": {
+  "message": "Đóng $1 tab trùng"
+ },
+ "closeDupsTip": {
+  "message": "Có trang đang mở ở nhiều tab. Giữ lại một tab cho mỗi trang."
+ },
+ "dupTip": {
+  "message": "Trang này đang mở ở $1 tab"
+ },
+ "tabSelCount": {
+  "message": "Đã chọn $1 tab · kéo để lưu, Delete để đóng"
+ },
+ "toastClosedN": {
+  "message": "Đã đóng $1 tab"
+ },
+ "toastReopened": {
+  "message": "Đã mở lại các tab"
+ },
+ "toastSleptN": {
+  "message": "$1 tab đã ngủ · đã giải phóng bộ nhớ"
+ },
+ "toastNoSleep": {
+  "message": "Không có tab nào để cho ngủ"
+ },
+ "tabsCollectionName": {
+  "message": "Tab · $1"
+ },
+ "menuSaveNTo": {
+  "message": "Lưu $1 tab vào…"
+ },
+ "menuGroupN": {
+  "message": "Gom $1 tab thành nhóm"
+ },
+ "menuSleepN": {
+  "message": "Cho $1 tab ngủ"
+ },
+ "menuCloseN": {
+  "message": "Đóng $1 tab"
+ },
+ "menuSleep": {
+  "message": "Cho tab này ngủ"
+ },
+ "menuSleepOthers": {
+  "message": "Cho các tab khác ngủ"
+ },
+ "menuSaveGroupTo": {
+  "message": "Lưu vào… rồi đóng"
+ },
+ "menuSleepGroup": {
+  "message": "Cho cả nhóm ngủ"
+ },
+ "menuUngroup": {
+  "message": "Bỏ nhóm"
+ },
+ "menuCloseGroup": {
+  "message": "Đóng nhóm"
+ },
+ "menuTabsToCol": {
+  "message": "Lưu mọi tab thành Collection"
+ },
+ "toastGroupSaved": {
+  "message": "Đã lưu “$1” và đóng nhóm"
+ },
+ "asleepTip": {
+  "message": "Đang ngủ, bấm để tải lại · $1"
+ },
+ "nTabs": {
+  "message": "$1 tab"
+ },
+ "tabsMore": {
+  "message": "Thêm thao tác với tab"
+ },
+ "resHistory": {
+  "message": "Lịch sử"
+ },
+ "introTitle": {
+  "message": "Side3 dùng bookmark của bạn"
+ },
+ "introSub": {
+  "message": "Không cần cài đặt gì thêm: Side3 dùng chính thanh Bookmarks."
+ },
+ "introTip1": {
+  "message": "Collection là các thư mục trên thanh Bookmarks. Bấm vào một Collection để chuyển."
+ },
+ "introTip2": {
+  "message": "Trên mỗi tab, ★ thêm vào Favorites, ＋ lưu vào Collection đang chọn. Hoặc kéo tab vào."
+ },
+ "introTip3": {
+  "message": "$1 để tìm tab và bookmark, gõ sai chính tả hay không dấu vẫn ra."
+ },
+ "introOk": {
+  "message": "Đã hiểu"
+ },
+ "welcomeTitle": {
+  "message": "Chào mừng đến với Side3"
+ },
+ "welcomeSub": {
+  "message": "Collection là một thư mục trên thanh Bookmarks, chứa các trang cho một dự án hay một chủ đề."
+ },
+ "welcomeFromTabs": {
+  "message": "Tạo Collection từ $1 tab đang mở"
+ },
+ "welcomeEmpty": {
+  "message": "Bắt đầu với Collection trống"
+ },
+ "welcomeHelp": {
+  "message": "Bạn có thể đổi tên, thêm thư mục và kéo tab vào bất cứ lúc nào."
+ },
+ "menuSaveTo": {
+  "message": "Lưu vào…"
+ },
+ "pickSaveTabs": {
+  "message": "Lưu vào…"
+ },
+ "pickSaveGroup": {
+  "message": "Lưu nhóm vào… rồi đóng"
+ },
+ "pickGroupSub": {
+  "message": "“$1” · $2 tab, lưu thành một thư mục"
+ },
+ "pickFilter": {
+  "message": "Tìm Collection hoặc thư mục"
+ },
+ "pickKeys": {
+  "message": "↑↓ chọn · Enter lưu"
+ },
+ "pickNew": {
+  "message": "Collection mới"
+ },
+ "pickNewNamed": {
+  "message": "Collection mới “$1”"
+ },
+ "pickNone": {
+  "message": "Không có thư mục nào khớp"
+ },
+ "asleep": {
+  "message": "Đang ngủ: đã giải phóng bộ nhớ, bấm để tải lại"
+ },
+ "histToggle": {
+  "message": "Tìm cả trong lịch sử duyệt web"
+ },
+ "histTitle": {
+  "message": "Tìm trong lịch sử duyệt web"
+ },
+ "histSubOff": {
+  "message": "Đang tắt · tìm lại trang đã xem mà chưa bookmark"
+ },
+ "histSubOn": {
+  "message": "Đang bật · trang trong lịch sử hiện trong kết quả tìm kiếm"
+ },
+ "histIsOn": {
+  "message": "Đang tìm cả trong lịch sử"
+ },
+ "histStep1": {
+  "message": "Bấm Cho phép. Chrome sẽ hỏi một lần để Side3 được đọc lịch sử."
+ },
+ "histStep2": {
+  "message": "Khi tìm kiếm, mục Lịch sử sẽ có các trang bạn đã xem trong 90 ngày qua."
+ },
+ "histStep3": {
+  "message": "Lịch sử vẫn nằm trong trình duyệt: Side3 không lưu và không gửi đi đâu."
+ },
+ "histOn1": {
+  "message": "Bấm Tắt để dừng: Side3 trả lại quyền cho Chrome ngay."
+ },
+ "histOn2": {
+  "message": "Bạn cũng có thể xem và gỡ quyền này trong cài đặt của Side3 trên Chrome."
+ },
+ "histAllow": {
+  "message": "Cho phép"
+ },
+ "histTurnOff": {
+  "message": "Tắt"
+ },
+ "histSettings": {
+  "message": "Mở cài đặt của Side3 trên Chrome"
+ },
+ "histHelp": {
+  "message": "Bạn có thể đổi lại bất cứ lúc nào bằng công tắc ở cuối kết quả tìm kiếm."
+ },
+ "histToastOn": {
+  "message": "Đã bật tìm trong lịch sử"
+ },
+ "histToastOff": {
+  "message": "Đã tắt tìm trong lịch sử"
  }
 }

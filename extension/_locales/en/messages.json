@@ -268,5 +268,203 @@
  },
  "menuDeleteN": {
   "message": "Delete $1 items"
+ },
+ "toastMoved": {
+  "message": "Moved"
+ },
+ "treeLabel": {
+  "message": "Bookmarks in this Collection"
+ },
+ "toastNothingToSave": {
+  "message": "Nothing to save here"
+ },
+ "toastSavedN": {
+  "message": "Saved $1 tabs"
+ },
+ "closeDupsN": {
+  "message": "Close duplicates ($1)"
+ },
+ "closeDupsTip": {
+  "message": "Some pages are open in more than one tab. Keeps one of each."
+ },
+ "dupTip": {
+  "message": "This page is open in $1 tabs"
+ },
+ "tabSelCount": {
+  "message": "$1 tabs selected · drag to save, Delete to close"
+ },
+ "toastClosedN": {
+  "message": "Closed $1 tabs"
+ },
+ "toastReopened": {
+  "message": "Tabs reopened"
+ },
+ "toastSleptN": {
+  "message": "$1 tabs asleep · memory freed"
+ },
+ "toastNoSleep": {
+  "message": "No tabs to put to sleep"
+ },
+ "tabsCollectionName": {
+  "message": "Tabs · $1"
+ },
+ "menuSaveNTo": {
+  "message": "Save $1 tabs to…"
+ },
+ "menuGroupN": {
+  "message": "Group $1 tabs"
+ },
+ "menuSleepN": {
+  "message": "Sleep $1 tabs"
+ },
+ "menuCloseN": {
+  "message": "Close $1 tabs"
+ },
+ "menuSleep": {
+  "message": "Sleep this tab"
+ },
+ "menuSleepOthers": {
+  "message": "Sleep other tabs"
+ },
+ "menuSaveGroupTo": {
+  "message": "Save to… and close"
+ },
+ "menuSleepGroup": {
+  "message": "Sleep this group"
+ },
+ "menuUngroup": {
+  "message": "Ungroup"
+ },
+ "menuCloseGroup": {
+  "message": "Close group"
+ },
+ "menuTabsToCol": {
+  "message": "Save all tabs as a Collection"
+ },
+ "toastGroupSaved": {
+  "message": "Saved “$1” and closed it"
+ },
+ "asleepTip": {
+  "message": "Asleep, reloads when you click · $1"
+ },
+ "nTabs": {
+  "message": "$1 tabs"
+ },
+ "tabsMore": {
+  "message": "More tab actions"
+ },
+ "resHistory": {
+  "message": "History"
+ },
+ "introTitle": {
+  "message": "Side3 works with your bookmarks"
+ },
+ "introSub": {
+  "message": "Nothing new to set up: it uses your Bookmarks Bar."
+ },
+ "introTip1": {
+  "message": "Collections are the folders on your Bookmarks Bar. Click one to switch."
+ },
+ "introTip2": {
+  "message": "On a tab, ★ adds it to Favorites and ＋ saves it to the current Collection. Or drag tabs in."
+ },
+ "introTip3": {
+  "message": "$1 searches tabs and bookmarks, even with typos or without accents."
+ },
+ "introOk": {
+  "message": "Got it"
+ },
+ "welcomeTitle": {
+  "message": "Welcome to Side3"
+ },
+ "welcomeSub": {
+  "message": "A Collection is a folder on your Bookmarks Bar with the pages for one project or topic."
+ },
+ "welcomeFromTabs": {
+  "message": "Make a Collection from my $1 open tabs"
+ },
+ "welcomeEmpty": {
+  "message": "Start with an empty Collection"
+ },
+ "welcomeHelp": {
+  "message": "You can rename it, add folders and drag tabs in anytime."
+ },
+ "menuSaveTo": {
+  "message": "Save to…"
+ },
+ "pickSaveTabs": {
+  "message": "Save to…"
+ },
+ "pickSaveGroup": {
+  "message": "Save group to… and close"
+ },
+ "pickGroupSub": {
+  "message": "“$1” · $2 tabs, saved as a folder"
+ },
+ "pickFilter": {
+  "message": "Find a Collection or folder"
+ },
+ "pickKeys": {
+  "message": "↑↓ choose · Enter save"
+ },
+ "pickNew": {
+  "message": "New Collection"
+ },
+ "pickNewNamed": {
+  "message": "New Collection “$1”"
+ },
+ "pickNone": {
+  "message": "No folder matches"
+ },
+ "asleep": {
+  "message": "Asleep: memory freed, reloads when you click"
+ },
+ "histToggle": {
+  "message": "Search browsing history too"
+ },
+ "histTitle": {
+  "message": "Search browsing history"
+ },
+ "histSubOff": {
+  "message": "Off · find pages you visited but didn't bookmark"
+ },
+ "histSubOn": {
+  "message": "On · pages from your history show in search"
+ },
+ "histIsOn": {
+  "message": "History search is on"
+ },
+ "histStep1": {
+  "message": "Click Allow. Chrome asks once if Side3 may read your history."
+ },
+ "histStep2": {
+  "message": "Search then also shows pages you visited in the last 90 days, under History."
+ },
+ "histStep3": {
+  "message": "Your history stays in your browser: Side3 never stores or sends it."
+ },
+ "histOn1": {
+  "message": "Turn off to stop: Side3 gives the permission back to Chrome right away."
+ },
+ "histOn2": {
+  "message": "You can also see and remove it in Side3's settings in Chrome."
+ },
+ "histAllow": {
+  "message": "Allow"
+ },
+ "histTurnOff": {
+  "message": "Turn off"
+ },
+ "histSettings": {
+  "message": "Open Side3's settings in Chrome"
+ },
+ "histHelp": {
+  "message": "You can change this anytime from the switch at the bottom of search results."
+ },
+ "histToastOn": {
+  "message": "History search is on"
+ },
+ "histToastOff": {
+  "message": "History search is off"
  }
 }

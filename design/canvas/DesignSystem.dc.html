@@ -14,22 +14,22 @@ body{margin:0}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 </style>
 </helmet>
-<div style="width: 880px; height: 1160px; box-sizing: border-box; padding: 40px; display: flex; flex-direction: column; gap: 24px; background: #F3F4F7; color: #17181C; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.35">
+<div style="width: 880px; height: 1720px; box-sizing: border-box; padding: 40px; display: flex; flex-direction: column; gap: 24px; background: #F3F4F7; color: #17181C; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.35">
 
 <div style="display: flex; align-items: flex-end; justify-content: space-between">
 <div style="display: flex; flex-direction: column; gap: 6px">
 <h1 style="margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -0.6px">Side3 · Design system</h1>
 <span style="color: #666B7A">Graphite + Indigo · một màu nhấn · Inter 400/500/600 · sáng / tối theo hệ thống</span>
 </div>
-<span style="font-size: 11px; color: #666B7A; border: 1px solid #E4E6EC; background: #FFFFFF; border-radius: 999px; padding: 4px 10px">v1.3.4</span>
+<span style="font-size: 11px; color: #666B7A; border: 1px solid #E4E6EC; background: #FFFFFF; border-radius: 999px; padding: 4px 10px">v1.3.8</span>
 </div>
 
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
 <sc-for list="{{themes}}" as="th" hint-placeholder-count="2">
 <div style="background: {{th.bg}}; border: 1px solid {{th.border}}; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
 <span style="font-size: 12px; font-weight: 600; color: {{th.ink}}">{{th.name}}</span>
-<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px">
-<sc-for list="{{th.sw}}" as="s" hint-placeholder-count="8">
+<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px">
+<sc-for list="{{th.sw}}" as="s" hint-placeholder-count="10">
 <div style="display: flex; flex-direction: column; gap: 4px">
 <div style="height: 34px; border-radius: 8px; background: {{s.v}}; border: 1px solid {{th.border}}"></div>
 <span style="font-size: 11px; font-weight: 500; color: {{th.ink}}">{{s.n}}</span>
@@ -102,10 +102,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 6px">
-<span style="font-size: 11px; font-weight: 600; color: #666B7A">DÒNG · thường / tab đang xem / rê chuột</span>
+<span style="font-size: 11px; font-weight: 600; color: #666B7A">DÒNG · thường / tab đang xem / rê chuột / thư mục mở / đang chọn</span>
 <div style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid transparent"><span style="width: 16px; height: 16px; border-radius: 4px; background: #2E9F6B; flex: none"></span><span style="flex: 1">Supabase</span><span style="font-size: 11px; color: #666B7A">supabase.com</span></div>
 <div style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 8px; background: #FFFFFF; border: 1px solid #E4E6EC; box-shadow: 0 1px 2px rgba(16,18,24,.06)"><span style="width: 16px; height: 16px; border-radius: 4px; background: #3A3D47; flex: none"></span><span style="flex: 1">Vercel – Dashboard</span></div>
 <div style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 8px; background: #F6F7F9; border: 1px solid #E4E6EC"><span style="width: 16px; height: 16px; border-radius: 4px; background: #EA4B71; flex: none"></span><span style="flex: 1">n8n workflows</span><span style="display: flex; gap: 2px; color: #666B7A"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin: 5px"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin: 5px"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></svg></span></div>
+<div style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 8px; background: #ECEEF2"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#666B7A" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex: none; transform: rotate(90deg)"><path d="m9 6 6 6-6 6"></path></svg><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#666B7A" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span style="flex: 1; font-weight: 500">PunkgaMe</span><span style="font-size: 11px; color: #666B7A">48</span></div>
+<div style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 26px; border-radius: 8px; position: relative"><span aria-hidden="true" style="position: absolute; left: 13.5px; top: -6px; bottom: 0; width: 1px; background: #E4E6EC"></span><span style="width: 16px; height: 16px; border-radius: 4px; background: #3A6FE0; flex: none"></span><span style="flex: 1">Aura Network</span><span style="font-size: 11px; color: #666B7A">aura.network</span></div>
+<div style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 8px; background: rgba(91,91,214,.10); color: #5B5BD6"><span style="width: 16px; height: 16px; border-radius: 4px; background: #1A73E8; flex: none"></span><span style="flex: 1">Chrome Web Store</span><span style="font-size: 11px">chrome.google.com</span></div>
+<span style="font-size: 11px; color: #666B7A">Thư mục mở: nền hover + chữ 500 + vạch nhánh 1px (line). Đang chọn: accent-soft, chữ accent.</span>
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 6px">
@@ -131,27 +135,74 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 <span style="font-size: 11px; font-weight: 600; color: #666B7A">THÔNG BÁO · có Hoàn tác</span>
 <div role="status" style="align-self: flex-start; display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 8px; background: #17181C; color: #FFFFFF; font-size: 12px"><span>Đã xoá thư mục và mọi thứ bên trong</span><button style="color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px">Hoàn tác</button></div>
 <div role="status" style="align-self: flex-start; padding: 7px 12px; border-radius: 8px; background: #17181C; color: #FFFFFF; font-size: 12px">Đã ghim lên Favorites</div>
-<span style="font-size: 11px; font-weight: 600; color: #666B7A; margin-top: 4px">PHÍM TẮT</span>
-<div style="display: flex; gap: 6px; align-items: center; font-size: 12px; color: #666B7A">
-<span style="font-size: 11px; color: #17181C; border: 1px solid #E4E6EC; background: #FFFFFF; border-radius: 5px; padding: 1px 6px">⌘K</span> tìm
-<span style="font-size: 11px; color: #17181C; border: 1px solid #E4E6EC; background: #FFFFFF; border-radius: 5px; padding: 1px 6px; margin-left: 10px">⌘⇧S</span> hiện / ẩn sidebar
+<div role="status" style="align-self: flex-start; padding: 7px 12px; border-radius: 8px; background: #17181C; color: #FFFFFF; font-size: 12px">Đã chuyển 3 mục</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 11px; font-weight: 600; color: #666B7A">CHỌN NHIỀU · v1.3.7</span>
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="padding: 4px 10px; border-radius: 999px; background: #5B5BD6; color: #FFFFFF; font-size: 12px; font-weight: 600">3 mục</span>
+<span style="font-size: 11px; color: #666B7A">Nhãn khi kéo nhiều mục; các dòng được kéo mờ 40%</span>
+</div>
+<div role="menu" style="width: 220px; padding: 4px; background: #FFFFFF; border: 1px solid #E4E6EC; border-radius: 12px; box-shadow: 0 12px 32px rgba(16,18,24,.18); display: flex; flex-direction: column">
+<sc-for list="{{selMenu}}" as="mi" hint-placeholder-count="3">
+<sc-if value="{{mi.sep}}" hint-placeholder-val="{{ false }}"><div style="height: 1px; background: #E4E6EC; margin: 4px 6px"></div></sc-if>
+<sc-if value="{{mi.item}}" hint-placeholder-val="{{ true }}">
+<button role="menuitem" style="{{mi.style}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: {{mi.ic}}"><path d="{{mi.d}}"></path></svg><span>{{mi.label}}</span></button>
+</sc-if>
+</sc-for>
+</div>
+<div role="status" style="align-self: flex-start; padding: 7px 12px; border-radius: 8px; background: #17181C; color: #FFFFFF; font-size: 12px">Đã chọn 3 · kéo để di chuyển, Delete để xóa</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 11px; font-weight: 600; color: #666B7A">NÚT HEADER + HƯỚNG DẪN · v1.3.5</span>
+<div style="display: flex; align-items: center; gap: 8px">
+<button aria-label="Chuyển Side3 sang trái" title="Chuyển Side3 sang trái" style="width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #666B7A; background: #F6F7F9"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path></svg></button>
+<button aria-label="Đang mở hướng dẫn" title="Đang mở hướng dẫn" style="width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #5B5BD6; background: rgba(91,91,214,.10)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path></svg></button>
+<span style="font-size: 11px; color: #666B7A">30 px, cạnh ô tìm · thường / đang mở</span>
+</div>
+<div style="align-self: flex-start; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; background: rgba(91,91,214,.10); color: #5B5BD6; font-size: 12px; font-weight: 500"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>Side3 đang ở bên trái</div>
+<div style="display: flex; gap: 8px; font-size: 12px; line-height: 1.45"><span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: rgba(91,91,214,.10); color: #5B5BD6; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">1</span><span>Bước đánh số trong popover hướng dẫn</span></div>
+<button style="align-self: flex-start; height: 32px; padding: 0 14px; border-radius: 8px; background: #5B5BD6; color: #FFFFFF; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg>Mở cài đặt Giao diện</button>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 11px; font-weight: 600; color: #666B7A">ICON ỨNG DỤNG · v1.3.6 “Split Window”</span>
+<div style="display: flex; align-items: flex-end; gap: 14px">
+<sc-for list="{{iconSizes}}" as="sz" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+<svg width="{{sz.px}}" height="{{sz.px}}" viewBox="16 16 96 96" role="img" aria-label="Icon Side3 {{sz.label}}"><rect x="16" y="16" width="96" height="96" rx="24" fill="#FFFFFF"></rect><path d="M40 16h20v96H40a24 24 0 0 1-24-24V40a24 24 0 0 1 24-24z" fill="#5B5BD6"></path><rect x="16.5" y="16.5" width="95" height="95" rx="23.5" fill="none" stroke="#17181C" stroke-opacity=".10"></rect><rect x="26" y="36" width="24" height="9" rx="4.5" fill="#FFFFFF"></rect><rect x="26" y="54" width="24" height="9" rx="4.5" fill="#FFFFFF" fill-opacity=".62"></rect><rect x="26" y="72" width="18" height="9" rx="4.5" fill="#FFFFFF" fill-opacity=".62"></rect><rect x="70" y="36" width="28" height="9" rx="4.5" fill="#17181C"></rect><rect x="70" y="54" width="22" height="9" rx="4.5" fill="#C9CBD3"></rect><rect x="70" y="72" width="26" height="9" rx="4.5" fill="#C9CBD3"></rect></svg>
+<span style="font-size: 10px; color: #666B7A">{{sz.label}}</span>
+</div>
+</sc-for>
+</div>
+<span style="font-size: 11px; color: #666B7A">Cửa sổ trình duyệt với panel indigo bên trái. Store: 128 px, hình 96 px, lề trong suốt 16 px.</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 11px; font-weight: 600; color: #666B7A">PHÍM TẮT &amp; THAO TÁC</span>
+<div style="display: grid; grid-template-columns: auto 1fr; column-gap: 10px; row-gap: 6px; align-items: center; font-size: 12px; color: #666B7A">
+<sc-for list="{{keys}}" as="k" hint-placeholder-count="7">
+<span style="justify-self: start; font-size: 11px; color: #17181C; border: 1px solid #E4E6EC; background: #FFFFFF; border-radius: 5px; padding: 1px 6px">{{k.k}}</span><span>{{k.d}}</span>
+</sc-for>
 </div>
 </div>
 
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":880,"height":1160}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":880,"height":1720}}'>
 class Component extends DCLogic {
   renderVals() {
     const sw = (list) => list.map(([n, v, hex]) => ({ n, v, hex: hex || v }));
     const themes = [
       { name: 'Sáng', bg: '#FFFFFF', border: '#E4E6EC', ink: '#17181C', muted: '#666B7A', sw: sw([
         ['bg', '#F3F4F7'], ['card', '#FFFFFF'], ['line', '#E4E6EC'], ['ink', '#17181C'],
-        ['muted', '#666B7A'], ['accent', '#5B5BD6'], ['accent-soft', 'rgba(91,91,214,.10)', 'accent 10%'], ['danger', '#C9373C']]) },
+        ['muted', '#666B7A'], ['hover', '#ECEEF2'], ['hover-soft', '#F6F7F9'], ['accent', '#5B5BD6'], ['accent-soft', 'rgba(91,91,214,.10)', 'accent 10%'], ['danger', '#C9373C']]) },
       { name: 'Tối', bg: '#1C1D22', border: '#2A2C33', ink: '#ECEDF1', muted: '#9A9EAD', sw: sw([
         ['bg', '#131418'], ['card', '#1C1D22'], ['line', '#2A2C33'], ['ink', '#ECEDF1'],
-        ['muted', '#9A9EAD'], ['accent', '#8B8BF0'], ['accent-soft', 'rgba(139,139,240,.18)', 'accent 18%'], ['danger', '#F2777B']]) }
+        ['muted', '#9A9EAD'], ['hover', '#24262E'], ['hover-soft', '#202228'], ['accent', '#8B8BF0'], ['accent-soft', 'rgba(139,139,240,.18)', 'accent 18%'], ['danger', '#F2777B']]) }
     ];
     const type = [
       { tok: '14 / 600', sample: 'Tiêu đề hộp sửa', style: 'font-size: 14px; font-weight: 600' },
@@ -172,7 +223,12 @@ class Component extends DCLogic {
     const mi = (label, d, danger, hover) => ({ item: true, sep: false, label, d, ic: danger ? '#C9373C' : '#666B7A',
       style: 'width: 100%; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 8px; font-size: 12px; text-align: left; color: ' + (danger ? '#C9373C' : '#17181C') + (hover ? '; background: #F6F7F9' : '') });
     const menu = [mi('Mở', P.arrow, false, true), mi('Mở trong tab nền', P.arrow), mi('Thư mục mới', P.folderAdd), { sep: true, item: false }, mi('Xoá', P.trash, true)];
-    return { themes, type, radii, icons, menu };
+    const selMenu = [mi('Mở 3 trang ở tab nền', P.arrow, false, true), { sep: true, item: false }, mi('Xóa 3 mục', P.trash, true)];
+    const iconSizes = [[64, '128 px · ½'], [48, '48 px'], [32, '32 px'], [16, '16 px']].map(([px, label]) => ({ px, label }));
+    const keys = [['⌘K', 'tìm tab, bookmark, URL'], ['⌘⇧S', 'hiện / ẩn sidebar'], ['⌘ + click', 'chọn / bỏ chọn một mục'],
+      ['Shift + click', 'chọn liền một dải'], ['Delete', 'xóa các mục đang chọn (có Hoàn tác)'], ['Esc', 'bỏ chọn, đóng menu'],
+      ['Click giữa', 'mở trong tab nền']].map(([k, d]) => ({ k, d }));
+    return { themes, type, radii, icons, menu, selMenu, iconSizes, keys };
   }
 }
 </script>

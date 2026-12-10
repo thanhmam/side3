@@ -22,6 +22,7 @@
   </header>
 
   <main id="main">
+    <section id="intro" hidden></section>
     <section class="sec" id="favSec">
       <div class="sec-h"><span data-i18n="favorites">Favorites</span><span id="favCount"></span></div>
       <div id="favs" class="favs"></div>
@@ -38,7 +39,7 @@
     <section id="space" class="card tree"></section>
 
     <section class="sec">
-      <div class="sec-h"><span><span data-i18n="openTabs"></span> · <span id="tabCount"></span></span><button id="newTab" class="link-btn muted" data-i18n="newTab" data-i18n-title="newTabTitle"></button></div>
+      <div class="sec-h"><span><span data-i18n="openTabs"></span> · <span id="tabCount"></span></span><span class="sec-acts"><button id="dupBtn" class="link-btn" hidden></button><button id="newTab" class="link-btn muted" data-i18n="newTab" data-i18n-title="newTabTitle"></button><button id="tabsMore" class="btn-ic sm" data-i18n-title="tabsMore" data-i18n-aria="tabsMore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></span></div>
       <div id="pinned" class="pinned"></div>
       <div id="tabs" class="tabs"></div>
     </section>
