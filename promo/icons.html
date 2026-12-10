@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Side3 icon options</title>
+<!-- Store icon options. ?only=a|b|c renders one 128x128 icon at the top-left (transparent page) for export.
+     Chrome Web Store: 128x128 PNG, 96x96 artwork, 16px transparent padding. -->
+<link rel="stylesheet" href="../extension/fonts.css">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: #17181C; background: #F3F4F7; }
+body.only { background: transparent; }
+.sheet { width: 1800px; padding: 56px 64px; }
+h1 { margin: 0; font-size: 34px; font-weight: 600; letter-spacing: -.02em; }
+.lead { margin: 8px 0 36px; color: #666B7A; font-size: 17px; }
+.cols { display: flex; gap: 28px; }
+.opt { flex: 1; background: #fff; border: 1px solid #E4E6EC; border-radius: 14px; padding: 28px; }
+.hero { height: 300px; display: grid; place-items: center; border-radius: 12px; background: #F3F4F7; }
+.opt h2 { margin: 24px 0 4px; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+.opt h2 span { color: #5B5BD6; margin-right: 8px; }
+.opt p { margin: 0 0 20px; color: #666B7A; font-size: 15px; line-height: 1.5; min-height: 68px; }
+.sizes { display: flex; align-items: flex-end; gap: 22px; padding: 18px 20px; border-radius: 10px; }
+.sizes.light { background: #F3F4F7; } .sizes.dark { background: #131418; margin-top: 10px; }
+.sizes figure { margin: 0; text-align: center; font-size: 11px; color: #8A8EA0; }
+.sizes figure svg { display: block; margin: 0 auto 6px; }
+.ctx { margin-top: 10px; display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid #E4E6EC; font-size: 13px; }
+.ctx .t { font-weight: 600; } .ctx .s { color: #666B7A; font-size: 12px; }
+</style>
+</head>
+<body>
+<script>
+/* Every icon is drawn on a 128 grid; artwork stays inside 16..112. */
+const ICONS = {
+  a: {
+    name: 'Indigo Panel', note: 'The current mark, refined: tighter grid, a softer indigo gradient and rows that fade like a tab list. Safest continuity.',
+    svg: `<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A7AF2"/><stop offset="1" stop-color="#5151CF"/></linearGradient></defs>
+      <rect x="16" y="16" width="96" height="96" rx="24" fill="url(#ga)"/>
+      <rect x="16.5" y="16.5" width="95" height="95" rx="23.5" fill="none" stroke="#fff" stroke-opacity=".14"/>
+      <rect x="31" y="33" width="21" height="62" rx="8" fill="#fff"/>
+      <rect x="60" y="37" width="37" height="10" rx="5" fill="#fff"/>
+      <rect x="60" y="59" width="29" height="10" rx="5" fill="#fff" fill-opacity=".72"/>
+      <rect x="60" y="81" width="33" height="10" rx="5" fill="#fff" fill-opacity=".48"/>`,
+  },
+  b: {
+    name: 'Split Window', note: 'A browser window with Side3 docked on the left: an indigo panel next to a white page. Reads as “sidebar” at any size and works on light and dark.',
+    svg: `<defs><clipPath id="cb"><rect x="16" y="16" width="96" height="96" rx="24"/></clipPath></defs>
+      <g clip-path="url(#cb)"><rect x="16" y="16" width="96" height="96" fill="#FFFFFF"/><rect x="16" y="16" width="44" height="96" fill="#5B5BD6"/></g>
+      <rect x="16.5" y="16.5" width="95" height="95" rx="23.5" fill="none" stroke="#17181C" stroke-opacity=".10"/>
+      <rect x="26" y="36" width="24" height="9" rx="4.5" fill="#fff"/>
+      <rect x="26" y="54" width="24" height="9" rx="4.5" fill="#fff" fill-opacity=".62"/>
+      <rect x="26" y="72" width="18" height="9" rx="4.5" fill="#fff" fill-opacity=".62"/>
+      <rect x="70" y="36" width="28" height="9" rx="4.5" fill="#17181C"/>
+      <rect x="70" y="54" width="22" height="9" rx="4.5" fill="#C9CBD3"/>
+      <rect x="70" y="72" width="26" height="9" rx="4.5" fill="#C9CBD3"/>`,
+  },
+  c: {
+    name: 'Graphite 3', note: 'Graphite ground, an indigo side panel and a bold “3”, as in “side-ba”. The most distinctive on the Store shelf; ties the mark to the name.',
+    svg: `<rect x="16" y="16" width="96" height="96" rx="24" fill="#17181C"/>
+      <rect x="16.5" y="16.5" width="95" height="95" rx="23.5" fill="none" stroke="#fff" stroke-opacity=".18"/>
+      <rect x="30" y="31" width="18" height="66" rx="7" fill="#8B8BF0"/>
+      <text x="80" y="88" text-anchor="middle" font-family="Inter" font-weight="600" font-size="68" letter-spacing="-2" fill="#FFFFFF">3</text>`,
+  },
+};
+const icon = (k, size) => `<svg width="${size}" height="${size}" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">${ICONS[k].svg.replace(/id="(\w+)"/g, `id="$1${size}"`).replace(/url\(#(\w+)\)/g, `url(#$1${size})`)}</svg>`;
+
+const only = new URLSearchParams(location.search).get('only');
+if (only) {
+  // ?only=b&size=16&bleed → toolbar sizes fill the whole square (no Store padding)
+  const qs = new URLSearchParams(location.search), size = +(qs.get('size') || 128);
+  document.body.className = 'only';
+  document.body.innerHTML = icon(only, size);
+  if (qs.has('bleed')) document.body.firstElementChild.setAttribute('viewBox', '16 16 96 96');
+  document.body.firstElementChild.style.cssText = 'position:absolute;left:0;top:0';
+} else {
+  const sizes = (cls) => `<div class="sizes ${cls}">${[128, 48, 32, 16].map((s) => `<figure>${icon(k, s)}${s}px</figure>`).join('')}</div>`;
+  let k;
+  document.body.innerHTML = `<div class="sheet"><h1>Side3 · Store icon options</h1><div class="lead">Graphite + Indigo design system · 128×128 PNG with 96×96 artwork and 16px transparent padding · checked at 16–128px on light and dark</div>
+    <div class="cols">${Object.keys(ICONS).map((key, i) => { k = key; return `<div class="opt"><div class="hero">${icon(key, 256)}</div>
+      <h2><span>${String.fromCharCode(65 + i)}</span>${ICONS[key].name}</h2><p>${ICONS[key].note}</p>${sizes('light')}${sizes('dark')}
+      <div class="ctx">${icon(key, 40)}<div><div class="t">Side3</div><div class="s">Vertical tabs, Favorites & Collections</div></div></div></div>`; }).join('')}</div></div>`;
+}
+</script>
+</body>
+</html>

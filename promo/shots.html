@@ -38,13 +38,13 @@ body.dark { background: linear-gradient(160deg, #2E3040, #24252F); }
 .ln { height: 8px; border-radius: 4px; background: #EEEFF2; margin-top: 10px; }
 .dark .ln { background: #2C2E35; }
 /* promo tile 352x224 → 440x280 */
-.tile { position: absolute; left: 0; top: 0; width: 352px; height: 224px; background: linear-gradient(135deg, #7D6EF7 0%, #5B5BD6 55%, #4B47C4 100%); display: flex; align-items: center; gap: 22px; padding: 0 28px; color: #fff; overflow: hidden; }
-.tile::before { content: ""; position: absolute; width: 320px; height: 320px; left: -110px; top: -140px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0)); }
-.tile img { width: 92px; height: 92px; flex: none; position: relative; filter: drop-shadow(0 10px 18px rgba(30, 20, 120, .35)); }
+.tile { position: absolute; left: 0; top: 0; width: 352px; height: 224px; background: radial-gradient(circle at 22% 50%, rgba(91, 91, 214, .55), rgba(91, 91, 214, 0) 58%), linear-gradient(135deg, #24252E 0%, #17181C 100%); display: flex; align-items: center; gap: 22px; padding: 0 28px; color: #fff; overflow: hidden; }
+.tile::before { content: ""; position: absolute; width: 320px; height: 320px; left: -110px; top: -140px; border-radius: 50%; background: radial-gradient(closest-side, rgba(139, 139, 240, .18), rgba(139, 139, 240, 0)); }
+.tile img { width: 118px; height: 118px; margin: 0 -12px; flex: none; position: relative; filter: drop-shadow(0 12px 22px rgba(0, 0, 0, .45)); }
 .tile b { display: block; font-size: 38px; font-weight: 600; letter-spacing: -.03em; line-height: 1.05; }
-.tile span { display: block; font-size: 13.5px; line-height: 1.4; margin-top: 8px; color: rgba(255, 255, 255, .88); font-weight: 500; }
+.tile span { display: block; font-size: 13.5px; line-height: 1.4; margin-top: 8px; color: #B9BCCB; font-weight: 500; }
 .tile .t { position: relative; }
-.tile .pill { display: inline-block; margin-top: 12px; font-size: 10.5px; font-weight: 600; letter-spacing: .04em; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .16); color: #fff; }
+.tile .pill { display: inline-block; margin-top: 12px; font-size: 10.5px; font-weight: 600; letter-spacing: .04em; padding: 4px 9px; border-radius: 999px; background: rgba(139, 139, 240, .22); color: #C9C9FF; }
 </style>
 </head>
 <body>
