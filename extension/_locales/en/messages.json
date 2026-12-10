@@ -356,9 +356,6 @@
  "resHistory": {
   "message": "History"
  },
- "resHistoryOffer": {
-  "message": "Also search your browsing history…"
- },
  "introTitle": {
   "message": "Side3 works with your bookmarks"
  },
@@ -421,5 +418,53 @@
  },
  "asleep": {
   "message": "Asleep: memory freed, reloads when you click"
+ },
+ "histToggle": {
+  "message": "Search browsing history too"
+ },
+ "histTitle": {
+  "message": "Search browsing history"
+ },
+ "histSubOff": {
+  "message": "Off · find pages you visited but didn't bookmark"
+ },
+ "histSubOn": {
+  "message": "On · pages from your history show in search"
+ },
+ "histIsOn": {
+  "message": "History search is on"
+ },
+ "histStep1": {
+  "message": "Click Allow. Chrome asks once if Side3 may read your history."
+ },
+ "histStep2": {
+  "message": "Search then also shows pages you visited in the last 90 days, under History."
+ },
+ "histStep3": {
+  "message": "Your history stays in your browser: Side3 never stores or sends it."
+ },
+ "histOn1": {
+  "message": "Turn off to stop: Side3 gives the permission back to Chrome right away."
+ },
+ "histOn2": {
+  "message": "You can also see and remove it in Side3's settings in Chrome."
+ },
+ "histAllow": {
+  "message": "Allow"
+ },
+ "histTurnOff": {
+  "message": "Turn off"
+ },
+ "histSettings": {
+  "message": "Open Side3's settings in Chrome"
+ },
+ "histHelp": {
+  "message": "You can change this anytime from the switch at the bottom of search results."
+ },
+ "histToastOn": {
+  "message": "History search is on"
+ },
+ "histToastOff": {
+  "message": "History search is off"
  }
 }

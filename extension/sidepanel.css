@@ -279,8 +279,15 @@ main::-webkit-scrollbar-thumb, .results::-webkit-scrollbar-thumb { background: v
 
 /* ---------- search: matched words, history offer (1.6.0) ---------- */
 .results mark { background: var(--accent-soft); color: var(--accent); border-radius: 3px; font-weight: 500; }
-.results .hist-offer { color: var(--muted); margin-top: 6px; }
-.results .hist-offer .t { font-size: var(--fs-sm); }
+.results .hist-toggle { margin-top: 10px; border-top: 1px solid var(--line); border-radius: 0 0 var(--r) var(--r); color: var(--muted); cursor: pointer; }
+.results .hist-toggle .t { font-size: var(--fs-sm); }
+/* on/off switch */
+.switch { flex: none; width: 28px; height: 16px; border-radius: 999px; background: var(--line); position: relative; transition: background .15s; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .15s; }
+.switch.on { background: var(--accent); }
+.switch.on::after { transform: translateX(12px); }
+.guide .g-btns { display: flex; flex-direction: column; gap: 6px; }
+.guide .g-btns .btn { justify-content: center; }
 
 /* ---------- first run (1.6.0) ---------- */
 .intro { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
@@ -309,3 +316,4 @@ main::-webkit-scrollbar-thumb, .results::-webkit-scrollbar-thumb { background: v
 .pk-row.sel .ic { color: var(--accent); }
 .pk-row .sub { max-width: 50%; }
 .pk-row:hover .sub { display: block; }
+#histGuide .ed-title span { white-space: normal; }

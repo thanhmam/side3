@@ -356,9 +356,6 @@
  "resHistory": {
   "message": "Lịch sử"
  },
- "resHistoryOffer": {
-  "message": "Tìm cả trong lịch sử duyệt web…"
- },
  "introTitle": {
   "message": "Side3 dùng bookmark của bạn"
  },
@@ -421,5 +418,53 @@
  },
  "asleep": {
   "message": "Đang ngủ: đã giải phóng bộ nhớ, bấm để tải lại"
+ },
+ "histToggle": {
+  "message": "Tìm cả trong lịch sử duyệt web"
+ },
+ "histTitle": {
+  "message": "Tìm trong lịch sử duyệt web"
+ },
+ "histSubOff": {
+  "message": "Đang tắt · tìm lại trang đã xem mà chưa bookmark"
+ },
+ "histSubOn": {
+  "message": "Đang bật · trang trong lịch sử hiện trong kết quả tìm kiếm"
+ },
+ "histIsOn": {
+  "message": "Đang tìm cả trong lịch sử"
+ },
+ "histStep1": {
+  "message": "Bấm Cho phép. Chrome sẽ hỏi một lần để Side3 được đọc lịch sử."
+ },
+ "histStep2": {
+  "message": "Khi tìm kiếm, mục Lịch sử sẽ có các trang bạn đã xem trong 90 ngày qua."
+ },
+ "histStep3": {
+  "message": "Lịch sử vẫn nằm trong trình duyệt: Side3 không lưu và không gửi đi đâu."
+ },
+ "histOn1": {
+  "message": "Bấm Tắt để dừng: Side3 trả lại quyền cho Chrome ngay."
+ },
+ "histOn2": {
+  "message": "Bạn cũng có thể xem và gỡ quyền này trong cài đặt của Side3 trên Chrome."
+ },
+ "histAllow": {
+  "message": "Cho phép"
+ },
+ "histTurnOff": {
+  "message": "Tắt"
+ },
+ "histSettings": {
+  "message": "Mở cài đặt của Side3 trên Chrome"
+ },
+ "histHelp": {
+  "message": "Bạn có thể đổi lại bất cứ lúc nào bằng công tắc ở cuối kết quả tìm kiếm."
+ },
+ "histToastOn": {
+  "message": "Đã bật tìm trong lịch sử"
+ },
+ "histToastOff": {
+  "message": "Đã tắt tìm trong lịch sử"
  }
 }

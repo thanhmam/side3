@@ -1136,18 +1136,59 @@ async function search(q) {
   box.append(el('h4', null, T(looksUrl ? 'resOpenUrl' : 'resWeb')));
   const r = el('div', 'row'); r.append(ico(looksUrl ? 'arrow' : 'search', 'ic'), el('span', 't', looksUrl ? goUrl : T('resSearchGoogle', q)));
   add(r, () => { openUrl(goUrl); clearSearch(); });
-  if (!histOn && chrome.permissions) { // offer history once asked; Chrome shows its own permission prompt
-    const hr = el('div', 'row hist-offer'); hr.append(ico('history', 'ic'), el('span', 't', T('resHistoryOffer')));
-    add(hr, async () => {
-      let granted = false;
-      try { granted = await chrome.permissions.request({ permissions: ['history'] }); } catch {}
-      histOK = granted; if (granted) search($('#q').value); $('#q').focus();
-    });
+  if (chrome.permissions) { // on/off switch for history search, always last
+    const hr = el('div', 'row hist-toggle'); hr.setAttribute('role', 'switch'); hr.setAttribute('aria-checked', String(histOn));
+    hr.append(ico('history', 'ic'), el('span', 't', T('histToggle')), el('span', 'switch' + (histOn ? ' on' : '')));
+    add(hr, () => toggleHistGuide(hr));
   }
   highlight();
 }
 function highlight() { items.forEach((it, i) => it.row.classList.toggle('sel', i === sel)); items[sel]?.row.scrollIntoView({ block: 'nearest' }); }
-function clearSearch() { const q = $('#q'); q.value = ''; search(''); q.blur(); }
+function clearSearch() { closeHistGuide(); const q = $('#q'); q.value = ''; search(''); q.blur(); }
+
+/* ---------- History search: a switch with a short guide ----------
+   Chrome only grants the optional "history" permission after its own prompt, so the switch opens
+   a guide first: what it does, Allow (or Turn off), and a link to Side3's settings in Chrome. */
+const EXT_SETTINGS_URL = () => 'chrome://extensions/?id=' + chrome.runtime.id;
+function closeHistGuide() { $('#histGuide')?.remove(); }
+async function toggleHistGuide(anchor) {
+  if ($('#histGuide')) { closeHistGuide(); return; }
+  const on = await historyAllowed();
+  const g = el('div', 'guide'); g.id = 'histGuide'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-label', T('histTitle'));
+  const head = el('div', 'ed-head');
+  const icon = el('span', 'ed-ico'); icon.append(ico('history'));
+  const tt = el('div', 'ed-title'); tt.append(el('b', null, T('histTitle')), el('span', null, T(on ? 'histSubOn' : 'histSubOff')));
+  const x = iconBtn('close', T('close')); x.type = 'button'; x.addEventListener('click', closeHistGuide);
+  head.append(icon, tt, x);
+  g.append(head);
+  if (on) { const okr = el('div', 'g-ok'); okr.append(ico('check'), el('span', null, T('histIsOn'))); g.append(okr); }
+  const steps = el('ol', 'g-steps');
+  for (const k of on ? ['histOn1', 'histOn2'] : ['histStep1', 'histStep2', 'histStep3']) steps.append(el('li', null, T(k)));
+  const go = el('button', on ? 'btn danger' : 'btn primary'); go.type = 'button';
+  go.append(ico(on ? 'close' : 'check'), document.createTextNode(T(on ? 'histTurnOff' : 'histAllow')));
+  go.addEventListener('click', async () => {
+    let now = on;
+    try {
+      if (on) { await chrome.permissions.remove({ permissions: ['history'] }); now = false; }
+      else now = await chrome.permissions.request({ permissions: ['history'] }); // Chrome shows its own prompt
+    } catch (err) { console.warn(err); }
+    histOK = now; histCache = null; closeHistGuide();
+    if (now !== on) toast(T(now ? 'histToastOn' : 'histToastOff'));
+    search($('#q').value); $('#q').focus();
+  });
+  const link = el('button', 'btn secondary'); link.type = 'button';
+  link.append(ico('arrow'), document.createTextNode(T('histSettings')));
+  link.addEventListener('click', () => { closeHistGuide(); openUrl(EXT_SETTINGS_URL()); });
+  const btns = el('div', 'g-btns'); btns.append(go, link);
+  g.append(steps, btns, el('div', 'ed-help', T('histHelp')));
+  g.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); closeHistGuide(); $('#q').focus(); } });
+  document.body.append(g);
+  // above the switch when there's no room below
+  const r = anchor.getBoundingClientRect(), h = g.getBoundingClientRect().height;
+  g.style.right = '12px';
+  g.style.top = (r.bottom + 6 + h <= innerHeight - 8 ? r.bottom + 6 : r.top - 6 - h >= 8 ? r.top - 6 - h : Math.max(8, innerHeight - 8 - h)) + 'px';
+  go.focus();
+}
 
 /* ---------- Side panel position guide ----------
    Chrome has no API to move the side panel, so the header button shows how to do it in Settings. */
@@ -1240,6 +1281,7 @@ async function init() {
   for (const ev of ['onCreated', 'onRemoved', 'onUpdated', 'onActivated', 'onMoved', 'onAttached', 'onDetached']) chrome.tabs[ev].addListener(refreshTabs);
   for (const ev of ['onCreated', 'onRemoved', 'onUpdated', 'onMoved']) chrome.tabGroups[ev].addListener(refreshTabs);
   for (const ev of ['onCreated', 'onRemoved', 'onChanged', 'onMoved', 'onChildrenReordered']) chrome.bookmarks[ev].addListener(refresh);
+  for (const ev of ['onAdded', 'onRemoved']) chrome.permissions?.[ev]?.addListener(() => { histOK = null; histCache = null; if ($('#q').value) search($('#q').value); });
 
   // Drop on empty space: end of Favorites, or end of the current Collection.
   dropTarget($('#favs'), { accepts: (d) => d.kind === 'tab' || !d.folder, mode: () => 'into', onDrop: (d) => placeAt(d, BAR_ID, lastFavIndex() + 1, true) });
@@ -1266,6 +1308,7 @@ async function init() {
   document.addEventListener('mousedown', (e) => {
     if (!e.target.closest('#ctxmenu')) closeMenu();
     if (!e.target.closest('#guide, #sideBtn')) closeGuide();
+    if (!e.target.closest('#histGuide, .hist-toggle')) closeHistGuide();
     // a click anywhere but a Collection item (or the menu / Undo toast) ends the selection
     if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.target.closest('#space [data-id], #ctxmenu, .toast')) clearSelection();
     if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.target.closest('#tabs .row, #ctxmenu, .toast')) clearTabSel();
@@ -1279,7 +1322,7 @@ async function init() {
       e.preventDefault(); deleteManyWithUndo(selected.size ? selectedTop() : [focusRow.dataset.id]);
     }
   });
-  window.addEventListener('blur', () => { closeMenu(); closeGuide(); });
+  window.addEventListener('blur', () => { closeMenu(); closeGuide(); closeHistGuide(); });
   $('#main').addEventListener('scroll', closeMenu, { passive: true });
   const mac = /Mac/i.test(navigator.platform || navigator.userAgent);
   $('#kbd').textContent = mac ? '⌘K' : 'Ctrl K';
