@@ -162,6 +162,15 @@ main::-webkit-scrollbar-thumb, .results::-webkit-scrollbar-thumb { background: v
 .group .row:hover { background: var(--hover); border-color: transparent; }
 .group .row.active { background: var(--hover); border-color: transparent; box-shadow: none; font-weight: 500; }
 
+/* multi-select in a Collection: ⌘/Ctrl+click, Shift+click */
+#space .row { user-select: none; }
+#space .row.selected, #space .row.selected:hover { background: var(--accent-soft); color: var(--accent); }
+#space .row.selected .ic, #space .row.selected .sub { color: var(--accent); }
+.drag-badge {
+  position: fixed; top: -100px; left: 0; padding: 4px 10px; border-radius: 999px;
+  background: var(--accent); color: #fff; font-size: var(--fs-sm); font-weight: 600; white-space: nowrap;
+}
+
 .dragging { opacity: .4; }
 /* drop markers: a line before/after the target, or a ring when dropping inside */
 .drop-before { box-shadow: inset 0 2px 0 var(--accent) !important; }

@@ -250,5 +250,23 @@
  },
  "sideGuideBack": {
   "message": "To move it back, choose Right in the same setting."
+ },
+ "selCount": {
+  "message": "$1 selected · drag to move them, Delete to remove"
+ },
+ "nItems": {
+  "message": "$1 items"
+ },
+ "toastMovedN": {
+  "message": "Moved $1 items"
+ },
+ "toastDeletedN": {
+  "message": "Deleted $1 items"
+ },
+ "menuOpenNBg": {
+  "message": "Open $1 in background tabs"
+ },
+ "menuDeleteN": {
+  "message": "Delete $1 items"
  }
 }

@@ -11,7 +11,9 @@ let state = { space: null, open: {} }; // persisted: selected space id + expande
 let barNodes = [];
 let openUrls = new Set();
 let openHosts = new Set();
-let drag = null; // what is being dragged: { kind: 'tab'|'bm', id, folder, parentId }
+let drag = null; // what is being dragged: { kind: 'tab'|'bm', id, folder, parentId, ids?, blocked? }
+let selected = new Set(); // selected bookmark/folder ids in the current Collection
+let anchor = null;        // last ⌘-clicked item, start of a Shift+click range
 
 /* Stroke icons (static markup, never user data). */
 const ICONS = {
@@ -82,12 +84,20 @@ const clickOpen = (url) => (e) => {
 };
 
 /* ---------- Bookmarks: favorites + spaces ---------- */
+/* Fetch everything first, build off-screen, then swap in one go: emptying the list while waiting
+   for Chrome made the panel flash and jump back to the top. */
 async function renderBookmarks() {
   barNodes = await chrome.bookmarks.getChildren(BAR_ID);
   const favs = barNodes.filter((n) => n.url);
   const spaces = barNodes.filter((n) => !n.url);
+  const barTree = (await chrome.bookmarks.getSubTree(BAR_ID))[0];
+  if (!spaces.find((s) => s.id === state.space)) {
+    state.space = (spaces.find((s) => /WIP/i.test(s.title)) || spaces[0] || {}).id || null;
+  }
+  let sub = null;
+  if (state.space) { try { [sub] = await chrome.bookmarks.getSubTree(state.space); } catch {} }
 
-  const fv = $('#favs'); fv.replaceChildren();
+  const fv = document.createDocumentFragment();
   for (const b of favs) {
     const t = el('button', 'fav-tile' + (favOpen(b.url) ? ' open' : ''));
     t.title = T('favTileTip', b.title || host(b.url)); t.setAttribute('aria-label', b.title || host(b.url));
@@ -100,13 +110,8 @@ async function renderBookmarks() {
     fv.append(t);
   }
 
-  $('#favCount').textContent = favs.length || '';
-  const barTree = (await chrome.bookmarks.getSubTree(BAR_ID))[0];
   const counts = Object.fromEntries((barTree.children || []).filter((n) => !n.url).map((n) => [n.id, countLinks(n)]));
-  if (!spaces.find((s) => s.id === state.space)) {
-    state.space = (spaces.find((s) => /WIP/i.test(s.title)) || spaces[0] || {}).id || null;
-  }
-  const nav = $('#spaces'); nav.replaceChildren();
+  const nav = document.createDocumentFragment();
   for (const s of spaces) {
     const c = el('button', 'chip' + (s.id === state.space ? ' on' : ''), s.title);
     c.append(el('span', 'n', String(counts[s.id] ?? '')));
@@ -119,32 +124,87 @@ async function renderBookmarks() {
       onDrop: (d, z) => (z === 'into' ? placeAt(d, s.id) : placeAt(d, BAR_ID, posOf(s, z))) });
     nav.append(c);
   }
-  const box = $('#space'); box.replaceChildren();
-  if (!state.space) return;
-  const [sub] = await chrome.bookmarks.getSubTree(state.space);
-  if (!sub.children?.length) { box.append(el('div', 'empty', T('emptyCollection'))); return; }
-  for (const n of sub.children) box.append(bmNode(n));
+  const box = document.createDocumentFragment();
+  if (sub && !sub.children?.length) box.append(el('div', 'empty', T('emptyCollection')));
+  for (const n of sub?.children || []) box.append(bmNode(n));
+
+  // swap in synchronously: no empty frame, so nothing flashes and the scroll position holds
+  $('#favs').replaceChildren(fv); $('#favCount').textContent = favs.length || '';
+  $('#spaces').replaceChildren(nav); $('#space').replaceChildren(box);
+  paintSelection();
 }
+
+/* ---------- Multi-select (bookmarks and folders in the current Collection) ----------
+   ⌘/Ctrl+click toggles an item, Shift+click selects a range, a plain click opens as usual.
+   Dragging a selected item moves the whole selection; Delete removes it (with Undo). */
+const visibleItems = () => [...document.querySelectorAll('#space [data-id]')].filter((x) => x.offsetParent !== null);
+const itemBox = (node) => (node.matches('.folder > .row') ? node.parentElement : node); // a folder's head stands for the whole folder
+function paintSelection() {
+  const vis = new Set(visibleItems().map((x) => x.dataset.id));
+  for (const id of selected) if (!vis.has(id)) selected.delete(id); // gone, or hidden in a collapsed folder
+  if (anchor && !vis.has(anchor)) anchor = null;
+  document.querySelectorAll('#space [data-id]').forEach((x) => x.classList.toggle('selected', selected.has(x.dataset.id)));
+}
+function clearSelection() { if (!selected.size && !anchor) return; selected.clear(); anchor = null; paintSelection(); }
+/* Selected items in on-screen order, without those already inside a selected folder (they move with it). */
+function selectedTop() {
+  return visibleItems().filter((x) => {
+    if (!selected.has(x.dataset.id)) return false;
+    for (let f = itemBox(x).parentElement?.closest('.folder'); f; f = f.parentElement?.closest('.folder')) if (selected.has(f.dataset.fid)) return false;
+    return true;
+  }).map((x) => x.dataset.id);
+}
+function selectable(node, n) {
+  node.dataset.id = n.id;
+  node.addEventListener('click', (e) => {
+    const toggle = e.metaKey || e.ctrlKey;
+    if (!toggle && !e.shiftKey) { clearSelection(); return; } // plain click: open / expand as usual
+    e.preventDefault(); e.stopImmediatePropagation();
+    const ids = visibleItems().map((x) => x.dataset.id);
+    if (e.shiftKey && anchor && ids.includes(anchor)) {
+      const a = ids.indexOf(anchor), b = ids.indexOf(n.id);
+      if (!toggle) selected.clear();
+      for (let i = Math.min(a, b); i <= Math.max(a, b); i++) selected.add(ids[i]);
+    } else {
+      if (selected.has(n.id)) selected.delete(n.id); else selected.add(n.id);
+      anchor = n.id;
+    }
+    paintSelection();
+    if (selected.size > 1) toast(T('selCount', selected.size));
+  });
+}
+/* What a bookmark drag carries: the whole selection when dragging a selected item, else just this one. */
+const bmDrag = (n, folder) => () => {
+  if (!selected.has(n.id)) clearSelection();
+  const ids = selected.size > 1 ? selectedTop() : [n.id];
+  const blocked = new Set(ids); // can't drop onto the dragged items or inside them
+  for (const id of ids) document.querySelector(`#space .folder[data-fid="${id}"]`)?.querySelectorAll('[data-id]').forEach((x) => blocked.add(x.dataset.id));
+  const anyFolder = ids.some((id) => document.querySelector(`#space .folder[data-fid="${id}"]`));
+  return { kind: 'bm', id: n.id, ids, blocked, folder: folder || anyFolder, parentId: n.parentId };
+};
+const notDragged = (n) => (d) => d.id !== n.id && !d.blocked?.has(n.id);
 
 function bmNode(n) {
   if (n.url) {
     const r = el('div', 'row' + (openUrls.has(norm(n.url)) ? ' open-dot' : ''));
     r.title = n.url;
     r.append(img(favicon(n.url)), el('span', 't', n.title || host(n.url)), el('span', 'sub', host(n.url)), editActs(n));
+    selectable(r, n);
     r.addEventListener('click', clickOpen(n.url)); r.addEventListener('auxclick', clickOpen(n.url));
     onEdit(r, n);
-    dragSource(r, () => ({ kind: 'bm', id: n.id, folder: false, parentId: n.parentId }));
-    dropTarget(r, { accepts: (d) => d.id !== n.id, mode: () => 'order', onDrop: (d, z) => placeAt(d, n.parentId, posOf(n, z)) });
+    dragSource(r, bmDrag(n, false));
+    dropTarget(r, { accepts: notDragged(n), mode: () => 'order', onDrop: (d, z) => placeAt(d, n.parentId, posOf(n, z)) });
     return r;
   }
-  const f = el('div', 'folder' + (state.open[n.id] ? ' open' : ''));
+  const f = el('div', 'folder' + (state.open[n.id] ? ' open' : '')); f.dataset.fid = n.id;
   const head = el('div', 'row');
   const count = countLinks(n);
   head.append(ico('caret', 'caret'), ico('folder', 'ic'), el('span', 't', n.title), el('span', 'sub', String(count)), editActs(n));
   onEdit(head, n);
-  head.addEventListener('click', () => { state.open[n.id] = !state.open[n.id]; if (!state.open[n.id]) delete state.open[n.id]; f.classList.toggle('open'); save(); });
-  dragSource(head, () => ({ kind: 'bm', id: n.id, folder: true, parentId: n.parentId }));
-  dropTarget(head, { accepts: (d) => d.id !== n.id, mode: () => 'orderInto',
+  selectable(head, n);
+  head.addEventListener('click', () => { state.open[n.id] = !state.open[n.id]; if (!state.open[n.id]) delete state.open[n.id]; f.classList.toggle('open'); save(); paintSelection(); });
+  dragSource(head, bmDrag(n, true));
+  dropTarget(head, { accepts: notDragged(n), mode: () => 'orderInto',
     onDrop: async (d, z) => {
       if (z !== 'into') return placeAt(d, n.parentId, posOf(n, z));
       await placeAt(d, n.id); state.open[n.id] = true; save();
@@ -163,19 +223,35 @@ function editActs(n) {
   d.addEventListener('click', (e) => { e.stopPropagation(); deleteWithUndo(n); });
   acts.append(b, d); return acts;
 }
+/* Recreate a deleted bookmark subtree in place (for Undo). */
+async function restoreTree(node, parentId, index) {
+  const made = await chrome.bookmarks.create({ parentId, index, title: node.title, ...(node.url ? { url: node.url } : {}) });
+  for (const c of node.children || []) await restoreTree(c, made.id);
+  return made;
+}
+/* Delete several bookmarks/folders at once, with one Undo that puts them all back where they were. */
+async function deleteManyWithUndo(ids) {
+  if (ids.length === 1) { const [n] = await chrome.bookmarks.get(ids[0]); clearSelection(); return deleteWithUndo(n); }
+  const snaps = [];
+  for (const id of ids) { try { snaps.push((await chrome.bookmarks.getSubTree(id))[0]); } catch {} }
+  await batch(async () => { for (const s of snaps) { try { if (s.url) await chrome.bookmarks.remove(s.id); else await chrome.bookmarks.removeTree(s.id); } catch {} } });
+  clearSelection();
+  toast(T('toastDeletedN', snaps.length), { label: T('undo'), fn: async () => {
+    try {
+      // lowest original index first, so every later index is right again
+      await batch(async () => { for (const s of [...snaps].sort((a, b) => a.index - b.index)) await restoreTree(s, s.parentId, s.index); });
+      toast(T('toastRestored'));
+    } catch (err) { console.warn(err); toast(T('toastCantMove')); }
+  } });
+}
 /* Delete a bookmark, folder or Collection, with Undo (recreates the whole subtree in place). */
 async function deleteWithUndo(n) {
   const [snap] = await chrome.bookmarks.getSubTree(n.id);
   if (snap.url) await chrome.bookmarks.remove(n.id); else await chrome.bookmarks.removeTree(n.id);
   const msg = T(snap.url ? 'toastDeleted' : 'toastFolderDeleted');
   toast(msg, { label: T('undo'), fn: async () => {
-    const restore = async (node, parentId, index) => {
-      const made = await chrome.bookmarks.create({ parentId, index, title: node.title, ...(node.url ? { url: node.url } : {}) });
-      for (const c of node.children || []) await restore(c, made.id);
-      return made;
-    };
     try {
-      const made = await restore(snap, snap.parentId, snap.index);
+      const made = await batch(() => restoreTree(snap, snap.parentId, snap.index));
       if (!snap.url && snap.parentId === BAR_ID) { state.space = made.id; save(); }
       toast(T('toastRestored'));
     } catch (err) { console.warn(err); toast(T('toastCantMove')); }
@@ -227,7 +303,21 @@ function menuFor(n) {
     : { icon: 'trash', label: T('delete'), danger: true, fn: () => deleteWithUndo(n) });
   return items;
 }
-function onEdit(node, n) { node.addEventListener('contextmenu', (e) => showMenu(e, menuFor(n))); }
+/* Right-click on a selected item when several are selected: act on all of them. */
+function menuForSelection() {
+  const ids = selectedTop();
+  const urls = [...document.querySelectorAll('#space .row[data-id]')].filter((x) => ids.includes(x.dataset.id) && !x.matches('.folder > .row')).map((x) => x.title);
+  const items = [];
+  if (urls.length) items.push({ icon: 'arrow', label: T('menuOpenNBg', urls.length), fn: async () => { for (const u of urls) await openUrl(u, { background: true }); } }, '-');
+  items.push({ icon: 'trash', label: T('menuDeleteN', ids.length), danger: true, fn: () => deleteManyWithUndo(ids) });
+  return items;
+}
+function onEdit(node, n) {
+  node.addEventListener('contextmenu', (e) => {
+    if (selected.size > 1 && selected.has(n.id)) return showMenu(e, menuForSelection());
+    clearSelection(); showMenu(e, menuFor(n));
+  });
+}
 
 function fixUrl(u) {
   u = u.trim(); if (!u) return null;
@@ -320,8 +410,16 @@ function dragSource(node, info) {
   node.addEventListener('dragstart', (e) => {
     e.stopPropagation(); drag = info(); node.classList.add('dragging');
     e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', '');
+    if (drag.ids?.length > 1) { // several items: dim them all and drag a "N items" badge
+      document.querySelectorAll('#space .selected').forEach((x) => x.classList.add('dragging'));
+      const b = el('div', 'drag-badge', T('nItems', drag.ids.length)); document.body.append(b);
+      e.dataTransfer.setDragImage(b, 14, 14); setTimeout(() => b.remove());
+    }
   });
-  node.addEventListener('dragend', () => { node.classList.remove('dragging'); clearDropMarks(); setTimeout(() => (drag = null), 50); });
+  node.addEventListener('dragend', () => {
+    document.querySelectorAll('.dragging').forEach((x) => x.classList.remove('dragging'));
+    clearDropMarks(); setTimeout(() => (drag = null), 50);
+  });
 }
 /* mode: 'order' = before/after, 'into' = inside, 'orderInto' = before / inside / after */
 function zoneOf(e, node, axis, mode) {
@@ -353,7 +451,20 @@ const posOf = (n, z) => (z === 'after' ? n.index + 1 : n.index);
    A bookmark is moved; a tab is saved as a new bookmark (a Favorite when asFav). */
 async function placeAt(d, parentId, index, asFav = false) {
   const where = index == null ? { parentId } : { parentId, index };
-  if (d.kind === 'bm') { if (d.id !== parentId) await chrome.bookmarks.move(d.id, where); return; }
+  if (d.kind === 'bm') {
+    // Several items: the first goes to the drop spot, each next one right after the one before, keeping their order.
+    const ids = (d.ids || [d.id]).filter((id) => id !== parentId);
+    await batch(async () => {
+      let prev = null;
+      for (const id of ids) {
+        if (prev == null) await chrome.bookmarks.move(id, where);
+        else { const [p] = await chrome.bookmarks.get(prev); await chrome.bookmarks.move(id, { parentId, index: p.index + 1 }); }
+        prev = id;
+      }
+    });
+    if (ids.length > 1) toast(T('toastMovedN', ids.length));
+    return;
+  }
   const t = await chrome.tabs.get(d.id);
   let title = t.title;
   if (asFav) {
@@ -575,7 +686,18 @@ function toggleGuide() {
 
 /* ---------- Wiring ---------- */
 let pend = null;
-const refresh = () => { clearTimeout(pend); pend = setTimeout(async () => { await renderTabs(); await renderBookmarks(); }, 60); };
+let quiet = 0; // > 0 while a batch of bookmark changes runs: render once at the end, not after every step
+async function render() {
+  const m = $('#main'), top = m.scrollTop;
+  await renderTabs(); await renderBookmarks();
+  m.scrollTop = top; // keep the user where they were editing
+}
+const refresh = () => { clearTimeout(pend); if (quiet) return; pend = setTimeout(render, 60); };
+/* Run several bookmark changes as one: a single render afterwards. */
+async function batch(fn) {
+  quiet++;
+  try { return await fn(); } finally { if (--quiet === 0) refresh(); }
+}
 
 function applyI18n() {
   document.documentElement.lang = chrome.i18n.getUILanguage().startsWith('vi') ? 'vi' : 'en';
@@ -621,8 +743,14 @@ async function init() {
   document.addEventListener('mousedown', (e) => {
     if (!e.target.closest('#ctxmenu')) closeMenu();
     if (!e.target.closest('#guide, #sideBtn')) closeGuide();
+    // a click anywhere but a Collection item (or the menu / Undo toast) ends the selection
+    if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.target.closest('#space [data-id], #ctxmenu, .toast')) clearSelection();
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeMenu(); if (!$('#editor')) clearSelection(); }
+    const typing = e.target.closest?.('input, textarea, [contenteditable]') || $('#editor');
+    if ((e.key === 'Delete' || e.key === 'Backspace') && selected.size && !typing) { e.preventDefault(); deleteManyWithUndo(selectedTop()); }
+  });
   window.addEventListener('blur', () => { closeMenu(); closeGuide(); });
   $('#main').addEventListener('scroll', closeMenu, { passive: true });
   const mac = /Mac/i.test(navigator.platform || navigator.userAgent);

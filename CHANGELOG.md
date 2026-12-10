@@ -1,5 +1,6 @@
 # Changelog
 
+- 1.3.7 — Select several bookmarks and folders in a Collection: ⌘+click (Ctrl+click on Windows) to pick items, Shift+click for a range. Drag any selected item to move them all into a folder, a Collection or Favorites, in the same order. Right-click for Open all in background tabs or Delete (with Undo), or press Delete. Esc or a click elsewhere clears the selection. Middle-click still opens a link in the background.
 - 1.3.6 — New icon: Side3 docked on the left of a browser window, in the Graphite + Indigo colors.
 - 1.3.5 — The extension is now named simply "Side3", matching the GitHub project. New button next to search: a short guide to moving Side3 to the left (Settings › Appearance › Side panel position), with a one-click link to that setting. It shows a check when Side3 is already on the left.
 - 1.3.4 — Fix: right-clicking a bookmark or Favorite no longer opens it; it only shows the menu. New "Open" item at the top of the menu.
