@@ -250,5 +250,23 @@
  },
  "sideGuideBack": {
   "message": "Muốn chuyển lại, chọn bên phải ở cùng mục đó."
+ },
+ "selCount": {
+  "message": "Đã chọn $1 · kéo để di chuyển, Delete để xóa"
+ },
+ "nItems": {
+  "message": "$1 mục"
+ },
+ "toastMovedN": {
+  "message": "Đã chuyển $1 mục"
+ },
+ "toastDeletedN": {
+  "message": "Đã xóa $1 mục"
+ },
+ "menuOpenNBg": {
+  "message": "Mở $1 trang ở tab nền"
+ },
+ "menuDeleteN": {
+  "message": "Xóa $1 mục"
  }
 }
