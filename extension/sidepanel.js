@@ -27,6 +27,8 @@ const ICONS = {
   arrow: '<path d="M7 17 17 7M9 7h8v8"/>',
   folderAdd: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/>',
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
+  panelLeft: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+  check: '<path d="m5 12 5 5 9-10"/>',
 };
 function ico(name, cls, filled) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -537,6 +539,40 @@ async function folderPaths(bms) {
 function highlight() { items.forEach((it, i) => it.row.classList.toggle('sel', i === sel)); items[sel]?.row.scrollIntoView({ block: 'nearest' }); }
 function clearSearch() { const q = $('#q'); q.value = ''; search(''); q.blur(); }
 
+/* ---------- Side panel position guide ----------
+   Chrome has no API to move the side panel, so the header button shows how to do it in Settings. */
+const APPEARANCE_URL = 'chrome://settings/appearance';
+async function panelSide() {
+  try { return (await chrome.sidePanel.getLayout()).side; } catch { return null; } // getLayout: Chrome 140+
+}
+function closeGuide() { $('#guide')?.remove(); $('#sideBtn').setAttribute('aria-expanded', 'false'); }
+function toggleGuide() {
+  if ($('#guide')) { closeGuide(); return; }
+  closeMenu();
+  const g = el('div', 'guide'); g.id = 'guide'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-label', T('sideGuideTitle'));
+  const head = el('div', 'ed-head');
+  const icon = el('span', 'ed-ico'); icon.append(ico('panelLeft'));
+  const tt = el('div', 'ed-title'); tt.append(el('b', null, T('sideGuideTitle')), el('span', null, T('sideGuideSub')));
+  const x = iconBtn('close', T('close')); x.type = 'button'; x.addEventListener('click', closeGuide);
+  head.append(icon, tt, x);
+  const steps = el('ol', 'g-steps');
+  for (const k of ['sideGuideStep1', 'sideGuideStep2']) steps.append(el('li', null, T(k)));
+  const go = el('button', 'btn primary'); go.type = 'button';
+  go.append(ico('arrow'), document.createTextNode(T('sideGuideOpen')));
+  go.addEventListener('click', () => { closeGuide(); openUrl(APPEARANCE_URL); });
+  g.append(head, steps, go, el('div', 'ed-help', T('sideGuideBack')));
+  g.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); closeGuide(); $('#sideBtn').focus(); } });
+
+  const b = $('#sideBtn'), r = b.getBoundingClientRect();
+  g.style.top = r.bottom + 6 + 'px'; g.style.right = Math.max(12, innerWidth - r.right) + 'px';
+  b.setAttribute('aria-expanded', 'true');
+  document.body.append(g); go.focus();
+  panelSide().then((side) => {
+    if (side !== 'left' || !g.isConnected) return;
+    const ok = el('div', 'g-ok'); ok.append(ico('check'), el('span', null, T('sideGuideDone'))); head.after(ok);
+  });
+}
+
 /* ---------- Wiring ---------- */
 let pend = null;
 const refresh = () => { clearTimeout(pend); pend = setTimeout(async () => { await renderTabs(); await renderBookmarks(); }, 60); };
@@ -581,9 +617,13 @@ async function init() {
     showMenu(e, [{ icon: 'folderAdd', label: T('newFolder'), fn: () => newFolder(state.space) }]);
   });
   $('#spaces').addEventListener('contextmenu', (e) => showMenu(e, [{ icon: 'folderAdd', label: T('newCollectionName'), fn: newCollection }]));
-  document.addEventListener('mousedown', (e) => { if (!e.target.closest('#ctxmenu')) closeMenu(); });
+  $('#sideBtn').addEventListener('click', toggleGuide);
+  document.addEventListener('mousedown', (e) => {
+    if (!e.target.closest('#ctxmenu')) closeMenu();
+    if (!e.target.closest('#guide, #sideBtn')) closeGuide();
+  });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
-  window.addEventListener('blur', closeMenu);
+  window.addEventListener('blur', () => { closeMenu(); closeGuide(); });
   $('#main').addEventListener('scroll', closeMenu, { passive: true });
   const mac = /Mac/i.test(navigator.platform || navigator.userAgent);
   $('#kbd').textContent = mac ? '⌘K' : 'Ctrl K';

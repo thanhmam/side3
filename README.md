@@ -35,7 +35,7 @@ Works with the tabs and bookmarks you already have. No account, no tracking.</p>
 | Today tabs | Open tabs |
 | Spaces | Chrome profiles (one profile per Space) |
 
-Tip: to put the side panel on the left like Arc, open `chrome://settings/appearance` and set **Side panel** to **Show on left**.
+Tip: to put the side panel on the left like Arc, click the panel button next to the search box in Side3, or open `chrome://settings/appearance` and set **Side panel position** to **Left**.
 
 ## Install
 
