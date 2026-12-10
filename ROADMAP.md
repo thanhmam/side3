@@ -1,0 +1,45 @@
+# Side3 roadmap
+
+From the December 2026 review: what to build next, in order. Each phase ships as its own version.
+Status: ✅ done · 🔨 in progress · ⏳ next · 💭 still being decided.
+
+## 1.3.9 — Faster with big Collections ✅
+
+A tab event (a page loading, a title changing) rebuilt the whole bookmark tree, and every folder's contents were built even while closed. With Collections of hundreds of bookmarks that is hundreds of rows rebuilt on every page load.
+
+- Tab events only refresh the tab list and the "open" dots on bookmarks and Favorites; the tree is rebuilt only when bookmarks change.
+- A folder's contents are built the first time it is opened.
+
+## 1.4.0 — Drag and drop, and the keyboard 🔨
+
+- **Spring-loaded folders**: hold a drag over a closed folder for a moment and it opens, so you can drop deep inside.
+- **Undo for moves**: moving bookmarks to another folder, Collection or Favorites shows Undo, like delete already does.
+- **Keyboard in the tree**: ↑ ↓ to move, → ← to open and close folders, Enter to open (⌘Enter in the background), Space to select, Shift+↑ ↓ to extend, ⌘A to select all, F2 to rename, Delete to delete. Rows get tree roles for screen readers, and keyboard focus survives a re-render.
+
+## 1.5.0 — Tabs catch up with bookmarks ⏳
+
+- Select several tabs (⌘/Shift+click) and drag them into a folder, close them or group them.
+- Duplicate tabs: a hint and one click to close the extras.
+- Let idle tabs sleep (`chrome.tabs.discard`) after a time you choose.
+- "Save and close" a tab group into a Collection folder.
+
+## 1.6.0 — First run and search ⏳
+
+- A welcome card when the Bookmarks Bar has no folders: what Collections are, and "Make a Collection from my open tabs".
+- Fuzzy search (typos, word order).
+- Optional: search history too. Needs the `history` permission, which Chrome asks users to approve again on update. **Decision needed.**
+
+## AI 💭 still being decided
+
+On-device only (Chrome's built-in Gemini Nano through the Prompt and Summarizer APIs): no key, no cost, nothing leaves the computer, so the privacy policy stays true. It only runs on capable machines, so every AI feature must be optional.
+
+Ideas, most useful first:
+
+1. **Tidy a Collection**: select bookmarks, get suggested folders and names, preview, apply, Undo.
+2. **Save to the right folder**: ＋ on a tab suggests the best folder instead of the Collection's top level.
+3. **Search by meaning**: "the Punkga marketing doc from last week".
+4. **Short titles**: "Log In ‹ Davidress — WordPress" → "Davidress admin" (asks first).
+5. **Quick summary** of a tab from its right-click menu.
+6. **Group tabs**: suggested tab groups (Chrome's own "Organize tabs" already does this, so last).
+
+Open questions: which one first, how many users have hardware that runs it, and how to word it on the Store listing.

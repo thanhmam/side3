@@ -1,5 +1,6 @@
 # Changelog
 
+- 1.3.9 — Faster with big Collections: loading pages and switching tabs no longer rebuild the bookmark tree, only the tab list and the "open" dots. A folder's contents are built the first time you open it.
 - 1.3.8 — An open folder keeps its row highlighted, with a faint line down its branch, so it is easy to see which branch you are in.
 - 1.3.7 — Select several bookmarks and folders in a Collection: ⌘+click (Ctrl+click on Windows) to pick items, Shift+click for a range. Drag any selected item to move them all into a folder, a Collection or Favorites, in the same order. Right-click for Open all in background tabs or Delete (with Undo), or press Delete. Esc or a click elsewhere clears the selection. Middle-click still opens a link in the background.
 - 1.3.6 — New icon: Side3 docked on the left of a browser window, in the Graphite + Indigo colors.

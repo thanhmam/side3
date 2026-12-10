@@ -99,7 +99,7 @@ async function renderBookmarks() {
 
   const fv = document.createDocumentFragment();
   for (const b of favs) {
-    const t = el('button', 'fav-tile' + (favOpen(b.url) ? ' open' : ''));
+    const t = el('button', 'fav-tile' + (favOpen(b.url) ? ' open' : '')); t.dataset.url = b.url;
     t.title = T('favTileTip', b.title || host(b.url)); t.setAttribute('aria-label', b.title || host(b.url));
     const i = el('img'); i.src = favicon(b.url, 64); i.alt = ''; t.append(i, el('span', 'dot'));
     t.addEventListener('click', clickOpen(b.url)); t.addEventListener('auxclick', clickOpen(b.url));
@@ -187,7 +187,7 @@ const notDragged = (n) => (d) => d.id !== n.id && !d.blocked?.has(n.id);
 function bmNode(n) {
   if (n.url) {
     const r = el('div', 'row' + (openUrls.has(norm(n.url)) ? ' open-dot' : ''));
-    r.title = n.url;
+    r.title = n.url; r.dataset.url = n.url;
     r.append(img(favicon(n.url)), el('span', 't', n.title || host(n.url)), el('span', 'sub', host(n.url)), editActs(n));
     selectable(r, n);
     r.addEventListener('click', clickOpen(n.url)); r.addEventListener('auxclick', clickOpen(n.url));
@@ -202,15 +202,22 @@ function bmNode(n) {
   head.append(ico('caret', 'caret'), ico('folder', 'ic'), el('span', 't', n.title), el('span', 'sub', String(count)), editActs(n));
   onEdit(head, n);
   selectable(head, n);
-  head.addEventListener('click', () => { state.open[n.id] = !state.open[n.id]; if (!state.open[n.id]) delete state.open[n.id]; f.classList.toggle('open'); save(); paintSelection(); });
+  head.addEventListener('click', () => setOpen(!f.classList.contains('open')));
   dragSource(head, bmDrag(n, true));
   dropTarget(head, { accepts: notDragged(n), mode: () => 'orderInto',
     onDrop: async (d, z) => {
       if (z !== 'into') return placeAt(d, n.parentId, posOf(n, z));
       await placeAt(d, n.id); state.open[n.id] = true; save();
     } });
+  // A folder's contents are built the first time it is opened, not while it stays closed.
   const kids = el('div', 'kids');
-  for (const c of n.children || []) kids.append(bmNode(c));
+  const build = () => { if (kids.dataset.built) return; kids.dataset.built = '1'; for (const c of n.children || []) kids.append(bmNode(c)); };
+  function setOpen(open) {
+    if (open) { build(); state.open[n.id] = true; } else delete state.open[n.id];
+    f.classList.toggle('open', open); save(); paintSelection();
+  }
+  f._setOpen = setOpen;
+  if (state.open[n.id]) build();
   f.append(head, kids);
   return f;
 }
@@ -687,12 +694,24 @@ function toggleGuide() {
 /* ---------- Wiring ---------- */
 let pend = null;
 let quiet = 0; // > 0 while a batch of bookmark changes runs: render once at the end, not after every step
+let pendFull = false; // a bookmark change is waiting: rebuild the tree too, not just the tabs
 async function render() {
+  const full = pendFull; pendFull = false;
   const m = $('#main'), top = m.scrollTop;
-  await renderTabs(); await renderBookmarks();
+  await renderTabs();
+  if (full) await renderBookmarks(); else paintOpen();
   m.scrollTop = top; // keep the user where they were editing
 }
-const refresh = () => { clearTimeout(pend); if (quiet) return; pend = setTimeout(render, 60); };
+const schedule = () => { clearTimeout(pend); if (quiet) return; pend = setTimeout(render, 60); };
+/* Bookmarks changed (or the Collection switched): rebuild everything. */
+const refresh = () => { pendFull = true; schedule(); };
+/* Tabs changed: a page loading or a title changing must not rebuild the bookmark tree,
+   only the tab list and the "open" dots on bookmarks and Favorites. */
+const refreshTabs = () => schedule();
+function paintOpen() {
+  document.querySelectorAll('#space .row[data-url]').forEach((r) => r.classList.toggle('open-dot', openUrls.has(norm(r.dataset.url))));
+  document.querySelectorAll('#favs .fav-tile[data-url]').forEach((t) => t.classList.toggle('open', favOpen(t.dataset.url)));
+}
 /* Run several bookmark changes as one: a single render afterwards. */
 async function batch(fn) {
   quiet++;
@@ -723,8 +742,8 @@ async function init() {
   chrome.runtime.onMessage.addListener((m) => { if (m && m.type === 'close-panel' && m.windowId === winId) window.close(); });
   await renderTabs(); await renderBookmarks(); await renderTabs();
 
-  for (const ev of ['onCreated', 'onRemoved', 'onUpdated', 'onActivated', 'onMoved', 'onAttached', 'onDetached']) chrome.tabs[ev].addListener(refresh);
-  for (const ev of ['onCreated', 'onRemoved', 'onUpdated', 'onMoved']) chrome.tabGroups[ev].addListener(refresh);
+  for (const ev of ['onCreated', 'onRemoved', 'onUpdated', 'onActivated', 'onMoved', 'onAttached', 'onDetached']) chrome.tabs[ev].addListener(refreshTabs);
+  for (const ev of ['onCreated', 'onRemoved', 'onUpdated', 'onMoved']) chrome.tabGroups[ev].addListener(refreshTabs);
   for (const ev of ['onCreated', 'onRemoved', 'onChanged', 'onMoved', 'onChildrenReordered']) chrome.bookmarks[ev].addListener(refresh);
 
   // Drop on empty space: end of Favorites, or end of the current Collection.
