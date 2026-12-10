@@ -12,7 +12,7 @@ const { spawn } = require('child_process');
 const HERE = __dirname;
 const ROOT = path.resolve(HERE, '..');
 const OUT = path.join(HERE, 'out');
-const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const CHROME = process.env.CHROME || (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'C:/Program Files/Google/Chrome/Application/chrome.exe');
 const FFMPEG = process.env.FFMPEG || 'ffmpeg';
 const arg = (name, def) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : def; };
 const FPS = +arg('--fps', 60);
@@ -27,7 +27,7 @@ function buildStage() {
   const html = fs.readFileSync(path.join(HERE, 'stage.html'), 'utf8').replace('/*__PANEL_CSS__*/', () => css);
   const file = path.join(HERE, 'stage.built.html');
   fs.writeFileSync(file, html);
-  return 'file:///' + file.replace(/\\/g, '/');
+  return require('url').pathToFileURL(file).href;
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

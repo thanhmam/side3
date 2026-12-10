@@ -42,7 +42,9 @@ html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; backgro
 .omni svg { width: 15px; height: 15px; color: #5F6368; flex: none; }
 .omni .u { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .omni .u i { font-style: normal; color: #70757A; }
-.tb.ext { background: #E6E6FA; border-radius: 9px; }
+.tb.ext { border-radius: 9px; }
+.tb.ext.on { background: #E6E6FA; }
+.tb.ext.hov { background: #EDEDF7; }
 .tb.ext img { width: 18px; height: 18px; }
 .avatar { width: 26px; height: 26px; border-radius: 50%; background: #5B5BD6; color: #fff; font-size: 12px; font-weight: 600; display: grid; place-items: center; margin: 0 4px; flex: none; }
 .wbody { position: absolute; left: 0; right: 0; top: 84px; bottom: 0; background: #EEF0F4; }
@@ -195,8 +197,13 @@ html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; backgro
 #intro img { width: 176px; height: 176px; margin: -20px 0; }
 #intro .wm { font-size: 140px; font-weight: 600; letter-spacing: -.045em; line-height: 1; }
 #intro .tg { font-size: 36px; color: #3D4154; font-weight: 500; letter-spacing: -.01em; }
+.ext-pill { display: inline-flex; align-items: center; gap: 12px; padding: 12px 24px 12px 18px; border-radius: 999px; background: #fff; border: 1px solid #D9DAE8;
+  box-shadow: 0 8px 24px rgba(70, 60, 160, .12); font-size: 26px; font-weight: 600; color: #5B5BD6; letter-spacing: -.005em; }
+.ext-pill svg { width: 28px; height: 28px; }
+#intro .ext-pill { margin: 8px 0 -4px; }
 #intro .tg2 { font-size: 18px; color: #8A8EA3; letter-spacing: .2em; text-transform: uppercase; font-weight: 600; margin-top: 6px; }
 #outro { left: 120px; top: 0; height: 1080px; width: 760px; display: flex; flex-direction: column; justify-content: center; gap: 30px; }
+#outro .ext-pill { align-self: flex-start; }
 #outro .r1 { display: flex; align-items: center; gap: 24px; }
 #outro img { width: 120px; height: 120px; margin: -14px; }
 #outro .wm { font-size: 116px; font-weight: 600; letter-spacing: -.045em; line-height: 1; }
@@ -255,19 +262,21 @@ html.v, html.v body, .v #stage { width: 1080px; height: 1920px; }
   <div id="caps"></div>
   <div class="abs" id="keys"></div>
   <div class="abs" id="prog"></div>
-  <div class="abs" id="brand"><img src="../extension/icons/128.png" alt="">Side3<span>for Google Chrome</span></div>
+  <div class="abs" id="brand"><img src="../extension/icons/128.png" alt="">Side3<span>Chrome extension</span></div>
 
   <div class="abs" id="intro">
     <img src="../extension/icons/128.png" alt="">
+    <div class="ext-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h4v3a2 2 0 1 0 4 0V4h3v6h-3a2 2 0 1 0 0 4h3v6h-6v-3a2 2 0 1 0-4 0v3H4v-6h3a2 2 0 1 0 0-4H4V4z"/></svg>Chrome Extension</div>
     <div class="wm">Side3</div>
-    <div class="tg">Arc-style vertical tabs for Chrome.</div>
-    <div class="tg2">Favorites · Collections · Instant search</div>
+    <div class="tg">An Arc-style sidebar for Google Chrome.</div>
+    <div class="tg2">Vertical tabs · Favorites · Collections · Search</div>
   </div>
 
   <div class="abs" id="outro">
     <div class="r1"><img src="../extension/icons/128.png" alt=""><div class="wm">Side3</div></div>
+    <div class="ext-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h4v3a2 2 0 1 0 4 0V4h3v6h-3a2 2 0 1 0 0 4h3v6h-6v-3a2 2 0 1 0-4 0v3H4v-6h3a2 2 0 1 0 0-4H4V4z"/></svg>Chrome Extension</div>
     <div class="tg">Vertical tabs, Favorites and Collections, right in Chrome’s side panel.</div>
-    <div class="pills"><span class="pill">Free &amp; open source</span><span class="pill">No account</span><span class="pill">No tracking</span></div>
+    <div class="pills"><span class="pill">Free &amp; open source</span><span class="pill">No account</span><span class="pill">No tracking</span><span class="pill">Works with your bookmarks</span></div>
     <div class="gh">github.com/thanhmam/side3 <span>· MIT</span></div>
   </div>
   <div class="abs" id="black"></div>
@@ -290,58 +299,82 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 /* ================= timeline (seconds) ================= */
 const T = {
-  clickApi: 4.45, clickFigma: 5.55, collapse: 6.65,
-  star: 9.85, tilePop: 10.3,
-  chipDesign: 13.35, dragDown: 14.55, drop: 15.8,
-  ctrlK: 18.7, keys: [19.2, 19.42, 19.64], down: 20.5, enter: 21.3,
-  rclick: 24.25, del: 25.25, undo: 26.35,
-  sideBtn: 29.55, guideClose: 31.5,
-  outro: 32.4, end: 37.4,
+  extClick: 4.7,                                            // 01 open Side3 from the toolbar
+  clickApi: 9.6, clickFigma: 10.6, collapse: 11.7,          // 02 vertical tabs
+  star: 14.6, tilePop: 15.05,                               // 03 Favorites
+  chipDesign: 18.2, dragDown: 19.4, drop: 20.65,            // 04 Collections
+  sel1: 23.6, sel2: 24.3, rclick: 25.2, miSave: 26.2, pick: 27.5, // 05 several tabs → Save to…
+  dupClose: 30.7, rclick2: 31.9, miSleep: 32.9,             // 06 duplicates + sleep
+  ctrlK: 36.5, keys: [37.0, 37.2, 37.4, 37.6, 37.8], enter: 39.0, // 07 search, with a typo
+  rclick3: 42.4, del: 43.4, undo: 44.5,                     // 08 edit + Undo
+  outro: 46.4, end: 51.6,
 };
 const SCENES = [
-  { t: [3.0, 8.4], cin: 3.55, n: '01', k: 'Vertical tabs', h: ['Every open tab,', 'in <em>one clean list.</em>'], s: 'Pinned tabs become icons. Tab groups get their own cards.' },
-  { t: [8.4, 12.6], n: '02', k: 'Favorites', h: ['Pin a site.', '<em>One click</em> away.'], s: 'Links on your Bookmarks Bar become tiles.' },
-  { t: [12.6, 18.0], n: '03', k: 'Collections', h: ['Bookmark folders', 'become <em>Collections.</em>'], s: 'Switch in one click. Drag a tab in to save it.' },
-  { t: [18.0, 23.4], n: '04', k: 'Instant search', h: ['Find <em>any tab</em>', 'or bookmark.'], s: 'Ctrl K, type a few letters, press Enter.' },
-  { t: [23.4, 28.4], n: '05', k: 'Edit in place', h: ['<em>Right-click</em> to edit,', 'move or delete.'], s: 'Every delete can be undone.' },
-  { t: [28.4, 32.4], n: '06', k: 'Left or right', h: ['Lives <em>on the left,</em>', 'like Arc.'], s: 'Prefer the right? It’s one Chrome setting, and Side3 shows you where.' },
+  { t: [3.0, 8.6], cin: 3.4, n: '01', k: 'Chrome extension', h: ['Click the icon.', 'Your <em>sidebar</em> opens.'], s: 'Side3 lives in Chrome’s side panel. Or press Ctrl Shift S.' },
+  { t: [8.6, 13.2], n: '02', k: 'Vertical tabs', h: ['Every open tab,', 'in <em>one clean list.</em>'], s: 'Pinned tabs become icons. Tab groups get their own cards.' },
+  { t: [13.2, 17.2], n: '03', k: 'Favorites', h: ['Pin a site.', '<em>One click</em> away.'], s: 'Links on your Bookmarks Bar become tiles.' },
+  { t: [17.2, 22.6], n: '04', k: 'Collections', h: ['Bookmark folders', 'become <em>Collections.</em>'], s: 'Switch in one click. Drag a tab in to save it.' },
+  { t: [22.6, 29.4], n: '05', k: 'Several tabs at once', h: ['Select tabs.', '<em>Save them</em> anywhere.'], s: 'Ctrl-click to select, then save, group, sleep or close them together.' },
+  { t: [29.4, 35.8], n: '06', k: 'Tidy tabs', h: ['Close duplicates.', 'Let tabs <em>sleep.</em>'], s: 'Free memory in one click. A sleeping tab wakes when you click it.' },
+  { t: [35.8, 41.4], n: '07', k: 'Instant search', h: ['Find anything,', '<em>even with typos.</em>'], s: 'Tabs and bookmarks, in any word order. Your history too, if you allow it.' },
+  { t: [41.4, 46.4], n: '08', k: 'Edit in place', h: ['Right-click to edit.', '<em>Undo</em> anything.'], s: 'Rename, move or delete bookmarks, folders and Collections.' },
 ];
 const MOVES = [
-  { t: [3.6, 4.3], to: { k: 'tab-api', ax: .35 } },
-  { t: [4.9, 5.4], to: { k: 'tab-figma', ax: .35 } },
-  { t: [5.95, 6.5], to: { k: 'grp-res', ax: .3 } },
-  { t: [8.5, 9.1], to: { k: 'tab-figma', ax: .5 } },
-  { t: [9.3, 9.7], to: { k: 'tab-figma-star' } },
-  { t: [10.6, 11.2], to: { k: 'fav-figma' } },
-  { t: [12.7, 13.2], to: { k: 'chip-design' } },
-  { t: [13.8, 14.4], to: { k: 'tab-figma', ax: .3 } },
-  { t: [14.6, 15.6], to: { k: 'space', ax: .45, ay: .72 } },
-  { t: [17.9, 18.5], to: { x: 560, y: 470 } },
-  { t: [23.5, 24.1], to: { k: 'bm-type', ax: .35 } },
-  { t: [24.6, 25.1], to: { k: 'mi-delete', ax: .3 } },
-  { t: [25.6, 26.2], to: { k: 'toast-undo' } },
-  { t: [28.6, 29.4], to: { k: 'side-btn' } },
-  { t: [30.8, 31.3], to: { k: 'guide-x' } },
+  { t: [3.7, 4.55], to: { k: 'ext-icon' } },
+  { t: [5.6, 6.3], to: { x: 560, y: 470 } },
+  { t: [8.8, 9.45], to: { k: 'tab-api', ax: .35 } },
+  { t: [9.9, 10.45], to: { k: 'tab-figma', ax: .35 } },
+  { t: [10.95, 11.55], to: { k: 'grp-res', ax: .3 } },
+  { t: [13.4, 14.0], to: { k: 'tab-figma', ax: .5 } },
+  { t: [14.1, 14.45], to: { k: 'tab-figma-star' } },
+  { t: [15.5, 16.1], to: { k: 'fav-figma' } },
+  { t: [17.4, 18.05], to: { k: 'chip-design' } },
+  { t: [18.6, 19.25], to: { k: 'tab-figma', ax: .3 } },
+  { t: [19.45, 20.5], to: { k: 'space', ax: .45, ay: .8 } },
+  { t: [22.8, 23.45], to: { k: 'tab-yt', ax: .4 } },
+  { t: [23.75, 24.15], to: { k: 'tab-art', ax: .4 } },
+  { t: [24.5, 24.95], to: { k: 'tab-art', ax: .55 } },
+  { t: [25.5, 26.05], to: { k: 'mi-save', ax: .35 } },
+  { t: [26.6, 27.3], to: { k: 'pk-reading', ax: .3 } },
+  { t: [29.6, 30.5], to: { k: 'dup-btn' } },
+  { t: [31.0, 31.7], to: { k: 'tab-yt', ax: .4 } },
+  { t: [32.15, 32.7], to: { k: 'mi-sleep', ax: .35 } },
+  { t: [33.4, 34.2], to: { x: 560, y: 470 } },
+  { t: [41.5, 42.2], to: { k: 'bm-type', ax: .35 } },
+  { t: [42.7, 43.2], to: { k: 'mi-delete', ax: .3 } },
+  { t: [43.7, 44.3], to: { k: 'toast-undo' } },
 ];
-const CURSOR0 = { x: 520, y: 430 };
-const CLICKS = [T.clickApi, T.clickFigma, T.collapse, T.star, T.chipDesign, T.dragDown, T.rclick, T.del, T.undo, T.sideBtn, T.guideClose];
+const CURSOR0 = { x: 760, y: 430 };
+const CLICKS = [T.extClick, T.clickApi, T.clickFigma, T.collapse, T.star, T.chipDesign, T.dragDown, T.sel1, T.sel2, T.rclick, T.miSave, T.pick,
+  T.dupClose, T.rclick2, T.miSleep, T.rclick3, T.del, T.undo];
+const RCLICKS = [T.rclick, T.rclick2, T.rclick3];
+/* Camera: s = scale, f = point of the window (1240 x 800) to show at c on the 1920 x 1080 stage.
+   The panel is x 8–360, y 84–792 in the window. Close-ups at 1.6×, following the action. */
 const CAM = V ? [
   { t: [0, 0], s: .74, f: [620, 400], c: [530, 1010] },
-  { t: [3.0, 3.9], s: 1.3, f: [184, 440], c: [72 + 176 * 1.3, 1023] },
+  { t: [3.0, 3.9], s: .82, f: [620, 400], c: [540, 1080] },
+  { t: [5.5, 6.5], s: 1.7, f: [184, 400], c: [72 + 176 * 1.7, 1060] },
   { t: [T.outro, T.outro + 1.2], s: .7, f: [620, 400], c: [530, 1110] },
 ] : [
   { t: [0, 0], s: .9, f: [620, 400], c: [1280, 560] },
-  { t: [3.0, 3.9], s: 1.32, f: [184, 440], c: [1040, 540] },
-  { t: [28.5, 29.3], s: 1.3, f: [184, 330], c: [1040, 520] },
+  { t: [3.0, 3.9], s: .98, f: [700, 330], c: [1280, 520] },   // the whole window, toolbar in view
+  { t: [5.5, 6.6], s: 1.6, f: [184, 420], c: [1110, 540] },   // close on the panel
+  { t: [8.6, 9.3], s: 1.6, f: [184, 520], c: [1110, 540] },   // tabs
+  { t: [13.2, 13.8], s: 1.6, f: [184, 470], c: [1110, 540] }, // tabs + Favorites
+  { t: [22.6, 23.3], s: 1.6, f: [184, 470], c: [1110, 540] }, // tabs + picker
+  { t: [29.4, 30.0], s: 1.6, f: [184, 520], c: [1110, 540] }, // tabs
+  { t: [31.0, 31.7], s: 1.6, f: [184, 600], c: [1110, 540] }, // lower: the tabs that go to sleep
+  { t: [35.8, 36.4], s: 1.6, f: [184, 380], c: [1110, 540] }, // search results
+  { t: [41.4, 42.0], s: 1.6, f: [184, 520], c: [1110, 540] }, // tree + the Undo toast
   { t: [T.outro, T.outro + 1.2], s: .78, f: [620, 400], c: [1420, 560] },
 ];
 /* Sounds for render.js: clicks, key presses, scene whooshes, pops. */
 window.SFX = {
-  click: CLICKS.filter((c) => c !== T.rclick).concat([T.drop]),
-  rclick: [T.rclick],
-  key: [T.ctrlK, ...T.keys, T.down, T.enter],
+  click: CLICKS.filter((c) => !RCLICKS.includes(c)).concat([T.drop]),
+  rclick: RCLICKS,
+  key: [T.ctrlK, ...T.keys, T.enter],
   whoosh: [2.35, ...SCENES.map((s) => s.t[0]).slice(1), T.outro],
-  pop: [0.2, T.tilePop, T.drop + 0.05, T.undo + 0.05],
+  pop: [0.2, T.extClick + .1, T.tilePop, T.drop + 0.05, T.pick + .05, T.undo + 0.05],
   end: T.end,
 };
 
@@ -349,7 +382,7 @@ window.SFX = {
 const SITES = {
   github: ['G', '#24292F'], gmail: ['M', '#E5484D'], cal: ['31', '#3E7BFA'], youtube: ['Y', '#F04438'], chrome: ['C', '#3E7BFA'],
   figma: ['F', '#9B6BF2'], linear: ['L', '#5E6AD2'], notion: ['N', '#E5579B'], docs: ['D', '#2D9CDB'], lucide: ['I', '#F2994A'],
-  type: ['T', '#12B5A6'], settings: ['⚙', '#5F6368'],
+  type: ['T', '#12B5A6'], settings: ['⚙', '#5F6368'], medium: ['A', '#F2994A'], book: ['R', '#12B5A6'],
 };
 const fi = (site, extra = '') => { const [l, c] = SITES[site]; return `<span class="fi ${extra}" style="background:${c}${l.length > 1 ? ';font-size:8px' : ''}">${l}</span>`; };
 const TABS = {
@@ -359,11 +392,12 @@ const TABS = {
   api: { site: 'chrome', title: 'chrome.sidePanel | API reference', url: 'developer.chrome.com/docs/extensions/reference/api/sidePanel', group: 1, page: 'api' },
   mv3: { site: 'chrome', title: 'What is Manifest V3?', url: 'developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3', group: 1, page: 'api' },
   figma: { site: 'figma', title: 'Side3 UI kit – Figma', url: 'figma.com/design/side3-ui-kit', page: 'kit' },
-  yt: { site: 'youtube', title: 'Lo-fi beats to code to', url: 'youtube.com/watch?v=lofi-code', page: 'repo' },
+  yt: { site: 'youtube', title: 'Lo-fi beats to code to', url: 'youtube.com/watch?v=lofi-code', page: 'repo', audible: true },
+  art: { site: 'medium', title: 'Why vertical tabs win', url: 'uxdesign.cc/why-vertical-tabs-win', page: 'repo' },
+  gh2: { site: 'github', title: 'thanhmam/side3: Arc-style vertical tabs', url: 'github.com/thanhmam/side3', page: 'repo' },
   ds: { site: 'figma', title: 'Design system – Figma', url: 'figma.com/design/design-system', page: 'ds' },
-  set: { site: 'settings', title: 'Settings – Appearance', url: 'chrome://settings/appearance', page: 'settings' },
 };
-const BASE_TABS = ['gmail', 'cal', 'gh', 'api', 'mv3', 'figma', 'yt'];
+const BASE_TABS = ['gmail', 'cal', 'gh', 'api', 'mv3', 'figma', 'yt', 'art', 'gh2'];
 const WORK = [
   { f: 'Sprint 24', k: 'sprint', kids: [
     { t: 'Roadmap', site: 'linear', url: 'linear.app/side3/roadmap' },
@@ -378,9 +412,18 @@ const DESIGN = [
     { t: 'Arc screenshots', site: 'notion', url: 'notion.so/arc-screens' }] },
   { t: 'Design system', k: 'ds', site: 'figma', url: 'figma.com/design/design-system' },
   { t: 'Icon set', k: 'icons', site: 'lucide', url: 'lucide.dev/icons' },
+];
+const READING = [
+  { f: 'Articles', k: 'articles', kids: [
+    { t: 'The browser is the OS', site: 'medium', url: 'uxdesign.cc/browser-os' },
+    { t: 'Calm technology', site: 'notion', url: 'calmtech.com' },
+    { t: 'Local-first software', site: 'docs', url: 'inkandswitch.com/local-first' },
+    { t: 'Inbox zero, revisited', site: 'medium', url: 'uxdesign.cc/inbox-zero' }] },
+  { t: 'Refactoring UI', k: 'rui', site: 'book', url: 'refactoringui.com' },
   { t: 'Type scale', k: 'type', site: 'type', url: 'typescale.com' },
 ];
 const SAVED = { t: 'Side3 UI kit – Figma', k: 'saved', site: 'figma', url: 'figma.com/design/side3-ui-kit' };
+const SAVED2 = [{ t: 'Lo-fi beats to code to', k: 's-yt', site: 'youtube', url: 'youtube.com/watch?v=lofi-code' }, { t: 'Why vertical tabs win', k: 's-art', site: 'medium', url: 'uxdesign.cc/why-vertical-tabs-win' }];
 const hostOf = (u) => u.split('/')[0].replace(/^www\./, '');
 const countLinks = (nodes) => nodes.reduce((s, n) => s + (n.kids ? n.kids.length : 1), 0);
 
@@ -405,6 +448,12 @@ const ICONS = {
   puzzle: '<path d="M9 4h4v3a2 2 0 1 0 4 0V4h3v6h-3a2 2 0 1 0 0 4h3v6h-6v-3a2 2 0 1 0-4 0v3H4v-6h3a2 2 0 1 0 0-4H4V4z"/>',
   chev: '<path d="m6 9 6 6 6-6"/>',
   check: '<path d="m5 12 5 5 9-10"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+  save: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+  group: '<rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+  more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
 };
 const svg = (name, cls = '', filled = false) => `<svg class="${cls}" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 const btnIc = (name, k, { on = false, filled = false } = {}) => `<button class="btn-ic${on ? ' on' : ''}"${k ? ` data-k="${k}"` : ''}>${svg(name, '', filled)}</button>`;
@@ -412,22 +461,28 @@ const btnIc = (name, k, { on = false, filled = false } = {}) => `<button class="
 /* ================= state at time t ================= */
 function stateAt(t) {
   const S = { t };
-  S.tabs = [...BASE_TABS]; if (t >= T.enter) S.tabs.push('ds');
+  S.tabs = [...BASE_TABS];
+  if (t >= T.dupClose + .3) S.tabs = S.tabs.filter((id) => id !== 'gh2');
+  if (t >= T.enter) S.tabs.push('ds');
   const changes = [[0, 'gh'], [T.clickApi, 'api'], [T.clickFigma, 'figma'], [T.enter, 'ds']].filter((c) => c[0] <= t);
   [S.since, S.active] = changes[changes.length - 1];
+  S.open = E.io(prog(t, T.extClick + .05, T.extClick + .6)); // the side panel slides in
   S.collapsed = t >= T.collapse;
   S.favs = ['github', 'gmail', 'cal', 'youtube']; if (t >= T.star) S.favs.push('figma');
   S.figmaFav = t >= T.star;
-  S.space = t >= T.chipDesign ? 'design' : 'work';
+  S.space = t >= T.pick ? 'reading' : t >= T.chipDesign ? 'design' : 'work';
   S.saved = t >= T.drop;
+  S.saved2 = t >= T.pick;
   S.dragging = t >= T.dragDown + .05 && t < T.drop;
+  S.selTabs = t >= T.pick ? [] : t >= T.sel2 ? ['yt', 'art'] : t >= T.sel1 ? ['yt'] : [];
+  S.asleep = t >= T.miSleep ? ['gh', 'api', 'mv3', 'art'] : [];
   S.typed = T.keys.filter((k) => k <= t).length;
   S.focus = t >= T.ctrlK && t < T.enter;
-  S.query = S.focus ? 'fig'.slice(0, S.typed) : '';
-  S.sel = t >= T.down ? 1 : 0;
-  S.menu = t >= T.rclick && t < T.del;
-  S.guide = t >= T.sideBtn && t < T.guideClose;
-  S.slide = 1; // Side3 sits on the left the whole time
+  S.query = S.focus ? 'desgn'.slice(0, S.typed) : '';
+  S.sel = 0;
+  S.menu = t >= T.rclick && t < T.miSave ? 'tabs' : t >= T.rclick2 && t < T.miSleep ? 'tab' : t >= T.rclick3 && t < T.del ? 'bm' : null;
+  S.menuAt = S.menu === 'tabs' ? T.rclick : S.menu === 'tab' ? T.rclick2 : T.rclick3;
+  S.picker = t >= T.miSave && t < T.pick;
   return S;
 }
 
@@ -452,7 +507,7 @@ function renderChrome(S) {
   const u = url.startsWith('chrome://') ? `chrome://settings<i>/appearance</i>` : `${esc(url.slice(0, cut))}<i>${esc(url.slice(cut))}</i>`;
   const tbh = `<span class="tb">${svg('back')}</span><span class="tb" style="opacity:.45">${svg('fwd')}</span><span class="tb">${svg('reload')}</span>
     <div class="omni">${svg('tune')}<span class="u">${u}</span></div>
-    <span class="tb">${svg('star')}</span><span class="tb">${svg('puzzle')}</span><span class="tb ext"><img src="../extension/icons/32.png" alt=""></span><span class="avatar">T</span>`;
+    <span class="tb">${svg('star')}</span><span class="tb">${svg('puzzle')}</span><span class="tb ext${S.open > .5 ? ' on' : ''}" data-k="ext-icon"><img src="../extension/icons/32.png" alt=""></span><span class="avatar">T</span>`;
   if (tbh !== lastToolbar) { $('#toolbar').innerHTML = tbh; lastToolbar = tbh; }
 }
 
@@ -547,19 +602,25 @@ const root = host.attachShadow({ mode: 'open' });
     .fav-tile .fi { width: 20px; height: 20px; border-radius: 5px; font-size: 11px; }
     .qv { flex: 1; min-width: 0; color: var(--ink); white-space: nowrap; display: flex; align-items: center; height: 100%; }
     .qv.ph { color: var(--muted); }
-    .qv .caret { display: inline-block; width: 1.5px; height: 17px; background: var(--accent); margin-left: 1px; }`;
+    .qv .caret { display: inline-block; width: 1.5px; height: 17px; background: var(--accent); margin-left: 1px; }
+    .row.asleep .fi, .row.asleep .t { opacity: calc(1 - .5 * var(--zz, 1)); }
+    .row.asleep .zz { opacity: var(--zz, 1); }
+    .pk-filter { display: flex; align-items: center; color: var(--muted); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+    .editor-wrap { padding-top: 64px; }`;
   root.innerHTML = `<style>${css}</style><div class="body" id="pb"></div>`;
 }
 const pb = root.getElementById('pb');
 
 function treeHTML(S) {
   const t = S.t;
-  let nodes = S.space === 'design' ? [...DESIGN] : [...WORK];
+  let nodes = S.space === 'reading' ? [...READING] : S.space === 'design' ? [...DESIGN] : [...WORK];
   if (S.space === 'design' && S.saved) nodes.push(SAVED);
-  const sw = S.space === 'design' ? T.chipDesign : -9;
+  if (S.space === 'reading' && S.saved2) nodes.push(...SAVED2);
+  const sw = S.space === 'reading' ? T.pick : S.space === 'design' ? T.chipDesign : -9;
+  const grow = (at) => { const p = E.out(prog(t, at, at + .25)), f = 1 - prog(t, at + .2, at + 1.4); return `height:${(32 * p).toFixed(1)}px;overflow:hidden;background:rgba(91,91,214,${(.16 * f).toFixed(3)});`; };
   return nodes.map((n, i) => {
     const pin = E.out(prog(t, sw + i * .05, sw + i * .05 + .28));
-    let st = t < sw + 1 ? `opacity:${pin.toFixed(3)};transform:translateY(${((1 - pin) * 10).toFixed(1)}px);` : '';
+    let st = t < sw + 1 && !/^s-/.test(n.k) ? `opacity:${pin.toFixed(3)};transform:translateY(${((1 - pin) * 10).toFixed(1)}px);` : '';
     if (n.f) {
       return `<div class="folder" style="${st}"><div class="row" data-k="bm-${n.k}">${svg('caret', 'caret')}${svg('folder', 'ic')}<span class="t">${n.f}</span><span class="sub">${n.kids.length}</span><span class="acts">${btnIc('edit')}${btnIc('trash')}</span></div><div class="kids"></div></div>`;
     }
@@ -567,39 +628,43 @@ function treeHTML(S) {
       if (t >= T.del && t < T.undo) { // collapse away, then gone until Undo
         const p = E.io(prog(t, T.del, T.del + .22)); if (p >= 1) return '';
         st += `height:${(32 * (1 - p)).toFixed(1)}px;opacity:${(1 - p).toFixed(3)};overflow:hidden;`;
-      } else if (t >= T.undo) {
-        const p = E.out(prog(t, T.undo, T.undo + .25)), f = 1 - prog(t, T.undo + .1, T.undo + 1.1);
-        st += `height:${(32 * p).toFixed(1)}px;overflow:hidden;background:rgba(91,91,214,${(.16 * f).toFixed(3)});`;
-      }
+      } else if (t >= T.undo) st += grow(T.undo);
     }
-    if (n.k === 'saved') {
-      const p = E.out(prog(t, T.drop, T.drop + .25)), f = 1 - prog(t, T.drop + .2, T.drop + 1.3);
-      st += `height:${(32 * p).toFixed(1)}px;overflow:hidden;background:rgba(91,91,214,${(.16 * f).toFixed(3)});`;
-    }
+    if (n.k === 'saved') st += grow(T.drop);
+    if (/^s-/.test(n.k)) st += grow(T.pick + .1);
     const open = S.tabs.some((id) => TABS[id].url === n.url) ? ' open-dot' : '';
     return `<div class="row${open}" data-k="bm-${n.k}" style="${st}">${fi(n.site)}<span class="t">${esc(n.t)}</span><span class="sub">${hostOf(n.url)}</span><span class="acts">${btnIc('edit')}${btnIc('trash')}</span></div>`;
   }).join('');
 }
 
 function tabRow(id, S) {
-  const tb = TABS[id];
-  const fav = id === 'figma' ? S.figmaFav : id === 'gh' || id === 'yt';
+  const tb = TABS[id], t = S.t;
+  const fav = id === 'figma' ? S.figmaFav : id === 'gh' || id === 'gh2' || id === 'yt';
   const inCol = S.space === 'design' && id === 'figma' && S.saved;
-  const cls = `row${S.active === id ? ' active' : ''}${fav || inCol ? ' is-pinned' : ''}${S.dragging && id === 'figma' ? ' dragging' : ''}`;
-  return `<div class="${cls}" data-k="tab-${id}">${fi(tb.site)}<span class="t">${esc(tb.title)}</span><span class="acts">${btnIc(inCol ? 'colOn' : 'colAdd', '', { on: inCol })}${btnIc('star', `tab-${id}-star`, { on: fav, filled: fav })}${btnIc('close')}</span></div>`;
+  const sel = S.selTabs.includes(id), asleep = S.asleep.includes(id);
+  const dup = (id === 'gh' || id === 'gh2') && S.tabs.includes('gh2');
+  let st = '';
+  if (id === 'gh2' && t >= T.dupClose) { const p = E.io(prog(t, T.dupClose, T.dupClose + .3)); st = `height:${(32 * (1 - p)).toFixed(1)}px;opacity:${(1 - p).toFixed(3)};overflow:hidden;`; }
+  if (asleep) { const p = prog(t, T.miSleep + .05 + S.asleep.indexOf(id) * .07, T.miSleep + .35 + S.asleep.indexOf(id) * .07); st += `--zz:${p.toFixed(3)};`; }
+  const cls = `row${S.active === id ? ' active' : ''}${fav || inCol ? ' is-pinned' : ''}${S.dragging && id === 'figma' ? ' dragging' : ''}${sel ? ' selected' : ''}${asleep ? ' asleep' : ''}`;
+  return `<div class="${cls}" data-k="tab-${id}" style="${st}">${fi(tb.site)}<span class="t">${esc(tb.title)}</span>${asleep ? `<span class="zz">${svg('moon')}</span>` : ''}${dup ? '<span class="dup">×2</span>' : ''}<span class="acts">${btnIc(inCol ? 'colOn' : 'colAdd', '', { on: inCol })}${btnIc('star', `tab-${id}-star`, { on: fav, filled: fav })}${btnIc('close')}</span></div>`;
 }
 
+/* Fuzzy like the real search: letters in order ("desgn" finds "Design"); the matched word is marked. */
+const fuzzy = (q, s) => { let i = 0; for (const c of s.toLowerCase()) if (c === q[i]) i++; return i === q.length; };
+const markWord = (title, q) => (q.length >= 3 ? esc(title).replace(/^(\w+)/, '<mark>$1</mark>') : esc(title));
 function resultsHTML(S) {
   const q = S.query.toLowerCase();
-  const tabs = S.tabs.filter((id) => (TABS[id].title + ' ' + TABS[id].url).toLowerCase().includes(q)).slice(0, 8);
-  const all = [{ ...DESIGN[1], p: 'Design' }, ...(S.saved ? [{ ...SAVED, p: 'Design' }] : []), { ...DESIGN[0].kids[0], p: 'Design › Moodboard' },
-    ...WORK[0].kids.map((b) => ({ ...b, p: 'Work › Sprint 24' })), { ...WORK[1], p: 'Work' }, { ...WORK[2], p: 'Work' }, { ...DESIGN[2], p: 'Design' }, { ...DESIGN[3], p: 'Design' }];
-  const bms = all.filter((b) => (b.t + ' ' + b.url).toLowerCase().includes(q)).slice(0, 4);
+  const tabs = S.tabs.filter((id) => fuzzy(q, TABS[id].title)).slice(0, 4);
+  const all = [{ ...DESIGN[1], p: 'Design' }, { ...SAVED, p: 'Design' }, { ...DESIGN[0].kids[0], p: 'Design › Moodboard' },
+    ...WORK[0].kids.map((b) => ({ ...b, p: 'Work › Sprint 24' })), { ...WORK[1], p: 'Work' }, { ...DESIGN[2], p: 'Design' }, { ...READING[2], p: 'Reading' }];
+  const bms = all.filter((b) => fuzzy(q, b.t)).slice(0, 4);
   let i = 0, h = '';
   const row = (cls, inner) => `<div class="row ${cls}${i++ === S.sel ? ' sel' : ''}">${inner}</div>`;
-  if (tabs.length) { h += '<h4>Open tabs</h4>'; for (const id of tabs) h += row('', `${fi(TABS[id].site)}<span class="t">${esc(TABS[id].title)}</span><span class="sub">switch</span>`); }
-  if (bms.length) { h += '<h4>Bookmarks</h4>'; for (const b of bms) h += row('two', `${fi(b.site)}<span class="t">${esc(b.t)}<div class="path">${esc(b.p)}</div></span>`); }
+  if (tabs.length && q.length < 3) { h += '<h4>Open tabs</h4>'; for (const id of tabs) h += row('', `${fi(TABS[id].site)}<span class="t">${esc(TABS[id].title)}</span><span class="sub">switch</span>`); }
+  if (bms.length) { h += '<h4>Bookmarks</h4>'; for (const b of bms) h += row('two', `${fi(b.site)}<span class="t">${markWord(b.t, q)}<div class="path">${esc(b.p)}</div></span>`); }
   h += '<h4>Web</h4>' + row('', `${svg('search', 'ic')}<span class="t">Search Google: “${esc(S.query)}”</span>`);
+  h += `<div class="row hist-toggle">${svg('history', 'ic')}<span class="t">Search browsing history too</span><span class="switch"></span></div>`;
   return `<section id="results" class="results">${h}</section>`;
 }
 
@@ -607,13 +672,28 @@ function toastHTML(t) {
   const list = [
     { a: T.star, b: T.star + 1.7, m: 'Pinned to Favorites' },
     { a: T.drop, b: T.drop + 1.7, m: 'Saved to bookmarks' },
-    { a: T.del, b: T.undo, m: 'Bookmark deleted', act: 'Undo' },
+    { a: T.sel2, b: T.rclick - .1, m: '2 tabs selected · drag to save, Delete to close' },
+    { a: T.pick + .1, b: T.pick + 1.9, m: 'Saved 2 tabs', act: 'Undo' },
+    { a: T.miSleep + .1, b: T.miSleep + 2.0, m: '4 tabs asleep · memory freed' },
+    { a: T.del, b: T.undo, m: 'Bookmark deleted', act: 'Undo', k: 'toast-undo' },
     { a: T.undo, b: T.undo + 1.5, m: 'Restored' },
   ];
   const x = list.filter((o) => t >= o.a && t < o.b + .2).pop();
   if (!x) return '';
   const op = Math.min(prog(t, x.a, x.a + .15), 1 - prog(t, x.b, x.b + .2));
-  return `<div class="toast show${x.act ? ' has-act' : ''}" style="opacity:${op.toFixed(3)}"><span>${x.m}</span>${x.act ? `<button class="toast-act" data-k="toast-undo">${x.act}</button>` : ''}</div>`;
+  return `<div class="toast show${x.act ? ' has-act' : ''}" style="opacity:${op.toFixed(3)}"><span>${x.m}</span>${x.act ? `<button class="toast-act"${x.k ? ` data-k="${x.k}"` : ''}>${x.act}</button>` : ''}</div>`;
+}
+
+function pickerHTML(S) {
+  const p = E.out(prog(S.t, T.miSave, T.miSave + .2));
+  const opts = [['fav', 'star', 'Favorites', 0], ['work', 'folder', 'Work', 0], ['sprint', 'folder', 'Sprint 24', 1], ['design', 'folder', 'Design', 0], ['mood', 'folder', 'Moodboard', 1],
+    ['reading', 'folder', 'Reading', 0], ['articles', 'folder', 'Articles', 1], ['new', 'folderAdd', 'New Collection', 0]];
+  const over = S.t >= T.pick - .35 ? 'reading' : 'design'; // preselected: the current Collection, then where the pointer is
+  return `<div class="editor-wrap" style="opacity:${p.toFixed(3)}"><div class="editor picker" style="transform:translateY(${((1 - p) * 8).toFixed(1)}px)">
+    <div class="ed-head"><span class="ed-ico">${svg('save')}</span><div class="ed-title"><b>Save to…</b><span>2 tabs</span></div>${btnIc('close')}</div>
+    <div class="pk-filter">Find a Collection or folder</div>
+    <div class="pk-list">${opts.map(([k, ic, n, d]) => `<div class="row pk-row${k === over ? ' sel' : ''}" data-k="pk-${k}" style="padding-left:${8 + d * 16}px">${svg(ic, 'ic')}<span class="t">${n}</span></div>`).join('')}</div>
+    <div class="ed-foot"><span>↑↓ choose · Enter save</span><span>Esc to cancel</span></div></div></div>`;
 }
 
 function panelHTML(S) {
@@ -623,8 +703,8 @@ function panelHTML(S) {
     if (s === 'figma') { const p = prog(t, T.tilePop, T.tilePop + .38); st = t < T.tilePop ? 'opacity:0' : `transform:scale(${lerp(.4, 1, E.back(p)).toFixed(3)})`; }
     return `<button class="fav-tile open" data-k="fav-${s}" style="${st}">${fi(s)}<span class="dot"></span></button>`;
   }).join('');
-  const workN = countLinks(WORK), designN = countLinks(DESIGN) + (S.saved ? 1 : 0);
-  const chips = [['work', 'Work', workN], ['design', 'Design', designN], ['reading', 'Reading', 8]]
+  const workN = countLinks(WORK), designN = countLinks(DESIGN) + (S.saved ? 1 : 0), readN = countLinks(READING) + (S.saved2 ? 2 : 0);
+  const chips = [['work', 'Work', workN], ['design', 'Design', designN], ['reading', 'Reading', readN]]
     .map(([k, n, c]) => `<button class="chip${S.space === k ? ' on' : ''}" data-k="chip-${k}">${n}<span class="n">${c}</span></button>`).join('');
   const pins = S.tabs.filter((id) => TABS[id].pinned).map((id) => `<button class="pin">${fi(TABS[id].site)}</button>`).join('');
   let rows = '', grp = false;
@@ -641,27 +721,23 @@ function panelHTML(S) {
   const q = S.query;
   const caret = S.focus && (S.typed > 0 && t - T.keys[S.typed - 1] < .5 || Math.floor(t * 2.2) % 2 === 0) ? '<span class="caret"></span>' : '';
   const search = `<label class="search${S.focus ? ' focus' : ''}" data-k="search">${svg('search')}<span class="qv${q ? '' : ' ph'}">${q ? esc(q) + caret : (S.focus ? caret : '') + (S.focus ? '' : 'Search tabs, bookmarks or URL')}</span><kbd>Ctrl K</kbd></label>`;
-  let h = `<header class="top"><div class="top-row">${search}<button class="btn-ic top-btn" data-k="side-btn" aria-expanded="${S.guide}">${svg('panelLeft')}</button></div></header>`;
+  let h = `<header class="top"><div class="top-row">${search}<button class="btn-ic top-btn" data-k="side-btn">${svg('panelLeft')}</button></div></header>`;
+  const dupBtn = S.tabs.includes('gh2') ? '<button class="link-btn" data-k="dup-btn">Close duplicates (1)</button>' : '';
   if (q) h += resultsHTML(S);
   else h += `<main id="main">
     <section class="sec" id="favSec"><div class="sec-h"><span>Favorites</span><span>${S.favs.length}</span></div><div class="favs">${favs}</div></section>
     <section class="sec"><div class="sec-h"><span><span>Collections</span> <span class="hint">ⓘ</span></span><button class="link-btn">＋ New</button></div><nav class="chips">${chips}</nav></section>
     <section id="space" class="card tree${dropInto ? ' drop-into' : ''}" data-k="space">${treeHTML(S)}</section>
-    <section class="sec"><div class="sec-h"><span><span>Open tabs</span> · <span>${S.tabs.length}</span></span><button class="link-btn muted">＋ New tab</button></div><div class="pinned">${pins}</div><div class="tabs">${rows}</div></section>
+    <section class="sec"><div class="sec-h"><span><span>Open tabs</span> · <span>${S.tabs.length}</span></span><span class="sec-acts">${dupBtn}<button class="link-btn muted">＋ New tab</button><button class="btn-ic sm">${svg('more')}</button></span></div><div class="pinned">${pins}</div><div class="tabs" id="tabs">${rows}</div></section>
   </main>`;
   if (S.menu) {
-    const items = [['arrow', 'Open'], ['arrow', 'Open in background tab'], ['edit', 'Edit name / link'], ['folderAdd', 'New folder'], '-', ['trash', 'Delete', 'danger']];
-    h += `<div class="ctxmenu" id="ctxmenu">${items.map((it) => it === '-' ? '<div class="sep"></div>' : `<button class="mi${it[2] ? ' danger' : ''}"${it[1] === 'Delete' ? ' data-k="mi-delete"' : ''}>${svg(it[0])}<span>${it[1]}</span></button>`).join('')}</div>`;
+    const items = S.menu === 'tabs' ? [['save', 'Save 2 tabs to…', '', 'mi-save'], ['group', 'Group 2 tabs'], ['moon', 'Sleep 2 tabs'], '-', ['close', 'Close 2 tabs', 'danger']]
+      : S.menu === 'tab' ? [['save', 'Save to…'], ['moon', 'Sleep this tab'], ['moon', 'Sleep other tabs', '', 'mi-sleep'], ['copy', 'Close duplicates (1)'], '-', ['close', 'Close tab', 'danger']]
+      : [['arrow', 'Open'], ['arrow', 'Open in background tab'], ['edit', 'Edit name / link'], ['folderAdd', 'New folder'], '-', ['trash', 'Delete', 'danger', 'mi-delete']];
+    const p = E.out(prog(t, S.menuAt, S.menuAt + .12));
+    h += `<div class="ctxmenu" id="ctxmenu" style="opacity:${p.toFixed(3)}">${items.map((it) => it === '-' ? '<div class="sep"></div>' : `<button class="mi${it[2] ? ' danger' : ''}"${it[3] ? ` data-k="${it[3]}"` : ''}>${svg(it[0])}<span>${it[1]}</span></button>`).join('')}</div>`;
   }
-  if (S.guide) {
-    const p = E.out(prog(t, T.sideBtn, T.sideBtn + .22));
-    h += `<div class="guide" style="top:56px;right:12px;opacity:${p.toFixed(3)};transform:translateY(${((1 - p) * -6).toFixed(1)}px)">
-      <div class="ed-head"><span class="ed-ico">${svg('panelLeft')}</span><div class="ed-title"><b>Move Side3 to the left</b><span>Like Arc: sidebar on the left</span></div>${btnIc('close', 'guide-x')}</div>
-      <div class="g-ok">${svg('check')}<span>Side3 is on the left</span></div>
-      <ol class="g-steps"><li>Open Chrome Settings › Appearance.</li><li>Set “Side panel position” to Left. It applies right away.</li></ol>
-      <button class="btn primary" data-k="guide-go">${svg('arrow')}Open Appearance settings</button>
-      <div class="ed-help">To move it back, choose Right in the same setting.</div></div>`;
-  }
+  if (S.picker) h += pickerHTML(S);
   h += toastHTML(t);
   return h;
 }
@@ -727,9 +803,10 @@ $('#caps').innerHTML = SCENES.map((sc, i) => `<div class="cap" id="cap${i}"><div
   <div class="hl">${sc.h.map((l) => `<span class="ln"><span>${l}</span></span>`).join('')}</div><div class="sub">${sc.s}</div></div>`).join('');
 $('#prog').innerHTML = SCENES.map(() => '<div class="seg"><i></i></div>').join('');
 const KEYSETS = [
-  { a: T.ctrlK - .25, b: T.keys[0] - .15, keys: [['Ctrl', T.ctrlK], ['K', T.ctrlK]] },
-  { a: T.keys[0] - .08, b: T.down - .2, keys: [['F', T.keys[0]], ['I', T.keys[1]], ['G', T.keys[2]]] },
-  { a: T.down - .15, b: T.enter - .2, keys: [['↓', T.down]] },
+  { a: 6.5, b: 8.2, combo: true, keys: [['Ctrl', 6.75], ['Shift', 6.75], ['S', 6.75]] },
+  { a: T.sel1 - .3, b: T.sel2 + .45, combo: true, keys: [['Ctrl', T.sel1], ['Click', T.sel1]] },
+  { a: T.ctrlK - .25, b: T.keys[0] - .15, combo: true, keys: [['Ctrl', T.ctrlK], ['K', T.ctrlK]] },
+  { a: T.keys[0] - .08, b: T.enter - .2, keys: 'DESGN'.split('').map((c, i) => [c, T.keys[i]]) },
   { a: T.enter - .15, b: T.enter + .8, keys: [['Enter', T.enter]] },
 ];
 function renderText(t) {
@@ -753,10 +830,10 @@ function renderText(t) {
     const op = Math.min(E.out(prog(t, ks.a, ks.a + .12)), 1 - prog(t, ks.b - .15, ks.b));
     kel.style.opacity = op.toFixed(3);
     kel.innerHTML = ks.keys.map(([lbl, at], i) => {
-      if (t < at - .12 && ks.keys.length > 2) return '';
+      if (t < at - .12 && !ks.combo) return '';
       const down = t >= at && t < at + .14;
       const p = E.back(prog(t, at - .12, at + .1));
-      return `${i && ks.keys.length === 2 ? '<span class="plus">+</span>' : ''}<span class="key${down ? ' down' : ''}" style="transform:translateY(${down ? 3 : 0}px) scale(${lerp(.7, 1, p).toFixed(3)})">${lbl}</span>`;
+      return `${i && ks.combo ? '<span class="plus">+</span>' : ''}<span class="key${down ? ' down' : ''}" style="transform:translateY(${down ? 3 : 0}px) scale(${lerp(.7, 1, p).toFixed(3)})">${lbl}</span>`;
     }).join('');
   }
   // progress + brand
@@ -764,12 +841,12 @@ function renderText(t) {
   $('#prog').querySelectorAll('.seg i').forEach((n, i) => { n.style.width = (prog(t, SCENES[i].t[0], SCENES[i].t[1]) * 100).toFixed(1) + '%'; });
   $('#brand').style.opacity = (E.out(prog(t, 2.9, 3.4)) * (1 - prog(t, T.outro, T.outro + .4))).toFixed(3);
   // intro
-  const io = 1 - E.io(prog(t, 2.2, 2.75));
+  const io = 1 - E.io(prog(t, 2.25, 2.8));
   const intro = $('#intro'); intro.style.display = t < 2.8 ? 'flex' : 'none';
   intro.style.opacity = io.toFixed(3); intro.style.transform = `translateY(${((1 - io) * -26).toFixed(1)}px) scale(${lerp(.97, 1, io).toFixed(4)})`;
   const ic = E.back(prog(t, .15, .75));
   intro.children[0].style.cssText = `opacity:${prog(t, .15, .4).toFixed(3)};transform:scale(${lerp(.55, 1, ic).toFixed(3)}) rotate(${((1 - ic) * -10).toFixed(2)}deg)`;
-  [[1, .45, 1.0], [2, .75, 1.3], [3, 1.0, 1.5]].forEach(([i, a, b]) => { const p = E.out(prog(t, a, b)); intro.children[i].style.cssText = `opacity:${p.toFixed(3)};transform:translateY(${((1 - p) * 26).toFixed(1)}px)`; });
+  [[1, .35, .85], [2, .5, 1.05], [3, .8, 1.35], [4, 1.05, 1.55]].forEach(([i, a, b]) => { const p = E.out(prog(t, a, b)); intro.children[i].style.cssText = `opacity:${p.toFixed(3)};transform:translateY(${((1 - p) * 26).toFixed(1)}px)`; });
   // outro
   const ou = $('#outro'); ou.style.display = t >= T.outro + .2 ? 'flex' : 'none';
   [...ou.children].forEach((c, i) => { const p = E.out(prog(t, T.outro + .3 + i * .14, T.outro + .9 + i * .14)); c.style.cssText = `opacity:${p.toFixed(3)};transform:translateY(${((1 - p) * 30).toFixed(1)}px)`; });
@@ -784,9 +861,9 @@ let lastCursor = { ...CURSOR0 };
 const clickPos = {};
 window.renderAt = function renderAt(t) {
   const S = stateAt(t);
-  // where is the panel? (right → left during the slide)
-  const px = lerp(880, 8, S.slide), pgx = lerp(0, 368, S.slide);
-  $('#sp').style.left = px + 'px'; $('#page').style.left = pgx + 'px';
+  // the side panel: hidden until the toolbar icon is clicked, then it slides in on the left
+  const px = lerp(-370, 8, S.open), pgx = lerp(0, 368, S.open);
+  $('#sp').style.left = px + 'px'; $('#page').style.left = pgx + 'px'; $('#page').style.width = (1240 - pgx) + 'px';
   renderChrome(S);
   renderPage(S);
   // drop-into ring uses last frame's pointer (the pointer moves smoothly, so this is exact enough)
@@ -804,7 +881,7 @@ window.renderAt = function renderAt(t) {
   // context menu at the pointer, kept inside the panel like the real one
   const menu = root.getElementById('ctxmenu');
   if (menu) {
-    const p = clickPos[T.rclick] || lastCursor, body = rectWin(pb), mr = rectWin(menu);
+    const p = clickPos[S.menuAt] || lastCursor, body = rectWin(pb), mr = rectWin(menu);
     menu.style.left = clamp(p.x - body.x, 4, body.w - mr.w - 4) + 'px';
     menu.style.top = clamp(p.y - body.y, 4, body.h - mr.h - 4) + 'px';
   }
@@ -824,7 +901,7 @@ window.renderAt = function renderAt(t) {
   const rip = $('#rip'), last = CLICKS.filter((ct) => t >= ct && t < ct + .5).pop();
   if (last != null && clickPos[last]) {
     const p = E.out(prog(t, last, last + .5)), r = lerp(4, 26, p), q = clickPos[last];
-    rip.style.cssText = `display:block;left:${(q.x - r).toFixed(1)}px;top:${(q.y - r).toFixed(1)}px;width:${2 * r}px;height:${2 * r}px;opacity:${(1 - p).toFixed(3)};${last === T.rclick ? 'border-color:#F2A23B' : ''}`;
+    rip.style.cssText = `display:block;left:${(q.x - r).toFixed(1)}px;top:${(q.y - r).toFixed(1)}px;width:${2 * r}px;height:${2 * r}px;opacity:${(1 - p).toFixed(3)};${RCLICKS.includes(last) ? 'border-color:#F2A23B' : ''}`;
   } else rip.style.display = 'none';
   // drag image follows the pointer
   const gh = $('#ghost');
