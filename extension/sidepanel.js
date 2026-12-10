@@ -745,19 +745,18 @@ async function groupTabs(tabs) {
   const gid = await chrome.tabs.group({ tabIds: tabs.map((t) => t.id), createProperties: { windowId: winId } });
   await chrome.tabGroups.update(gid, { collapsed: false });
 }
-/* Save a tab group as a folder (in the current Collection, else as a new Collection), then close it.
+/* Save a tab group as a folder inside the picked folder (or as a new Collection), then close it.
    Undo reopens the group and removes the folder. */
-async function saveAndCloseGroup(g) {
+async function saveAndCloseGroup(g, target) {
   const tabs = tabsNow.filter((t) => t.groupId === g.id);
-  const name = g.title || T('unnamedGroup');
-  const parentId = state.space || BAR_ID;
+  const name = target.kind === 'new' && target.title ? target.title : g.title || T('unnamedGroup');
+  const parentId = target.kind === 'new' ? BAR_ID : target.id;
   const folder = await batch(async () => {
     const f = await chrome.bookmarks.create({ parentId, title: name });
     for (const t of tabs) if (savable(t.url)) await chrome.bookmarks.create({ parentId: f.id, title: t.title, url: t.url });
     return f;
   });
-  if (parentId === BAR_ID) state.space = folder.id; else state.open[folder.id] = true;
-  save();
+  state.open[folder.id] = true; save(); revealFolder(folder.id);
   const snap = tabs.map((t) => ({ url: t.url || t.pendingUrl, index: t.index, groupId: -1, pinned: false }));
   await chrome.tabs.remove(tabs.map((t) => t.id));
   toast(T('toastGroupSaved', name), { label: T('undo'), fn: async () => {
@@ -765,6 +764,99 @@ async function saveAndCloseGroup(g) {
     try { await chrome.bookmarks.removeTree(folder.id); } catch {}
   } });
 }
+/* ---------- "Save to…": choose where tabs or a tab group go ----------
+   A Collection or any folder inside one, Favorites (tabs only), or a new Collection.
+   The current Collection is preselected, so Enter saves there right away. Type to filter;
+   typing a name that matches nothing offers a new Collection with that name. */
+function pickFolder({ heading, sub, favorites, onPick }) {
+  closeEditor(); closeMenu();
+  const wrap = el('div', 'editor-wrap'); wrap.id = 'editor';
+  const card = el('div', 'editor picker'); card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-label', heading);
+  const head = el('div', 'ed-head');
+  const icon = el('span', 'ed-ico'); icon.append(ico('save'));
+  const tt = el('div', 'ed-title'); tt.append(el('b', null, heading), el('span', null, sub));
+  const x = iconBtn('close', T('close')); x.type = 'button'; x.addEventListener('click', closeEditor);
+  head.append(icon, tt, x);
+  const filter = el('input', 'pk-filter'); filter.placeholder = T('pickFilter'); filter.spellcheck = false; filter.setAttribute('aria-label', T('pickFilter'));
+  const list = el('div', 'pk-list'); list.setAttribute('role', 'listbox');
+  const foot = el('div', 'ed-foot'); foot.append(el('span', null, T('pickKeys')), el('span', null, T('footEsc')));
+  card.append(head, filter, list, foot); wrap.append(card); document.body.append(wrap);
+
+  let all = [], rows = [], cur = 0;
+  const done = (target) => { closeEditor(); state.lastSaveTo = target.id || null; save(); onPick(target); };
+  const go = (i) => { cur = Math.max(0, Math.min(i, rows.length - 1)); rows.forEach((r, k) => { r.classList.toggle('sel', k === cur); r.setAttribute('aria-selected', String(k === cur)); }); rows[cur]?.scrollIntoView({ block: 'nearest' }); };
+  function draw() {
+    const words = fold(filter.value).split(/\s+/).filter(Boolean);
+    const shown = words.length ? all.filter((o) => o.kind !== 'new' && score(words, [[fold(o.path), 1, 0]]).total > 0) : all;
+    list.replaceChildren(); rows = [];
+    const name = filter.value.trim();
+    const opts = [...shown];
+    if (name && !all.some((o) => o.kind === 'folder' && fold(o.title) === fold(name))) opts.push({ kind: 'new', title: name, label: T('pickNewNamed', name) });
+    for (const o of opts) {
+      const r = el('div', 'row pk-row' + (o.depth ? ' sub' : '')); r.setAttribute('role', 'option');
+      r.style.paddingLeft = 8 + (words.length ? 0 : o.depth || 0) * 16 + 'px';
+      r.append(ico(o.kind === 'fav' ? 'star' : o.kind === 'new' ? 'folderAdd' : 'folder', 'ic'), el('span', 't', o.label || o.title));
+      if (words.length && o.depth) r.append(el('span', 'sub', o.path.split(' › ').slice(0, -1).join(' › ')));
+      r.addEventListener('click', () => done(o));
+      r.addEventListener('mousemove', () => { if (rows[cur] !== r) go(rows.indexOf(r)); });
+      list.append(r); rows.push(r);
+    }
+    if (!rows.length) list.append(el('div', 'empty', T('pickNone')));
+    const pre = words.length ? 0 : Math.max(0, opts.findIndex((o) => o.id && o.id === (state.lastSaveTo || state.space)));
+    go(pre);
+  }
+  chrome.bookmarks.getSubTree(BAR_ID).then(([bar]) => {
+    if (favorites) all.push({ kind: 'fav', id: BAR_ID, title: T('favorites'), path: T('favorites'), depth: 0 });
+    const walk = (n, depth, path) => {
+      for (const c of n.children || []) {
+        if (c.url) continue;
+        const p = [...path, c.title];
+        all.push({ kind: 'folder', id: c.id, title: c.title, path: p.join(' › '), depth });
+        walk(c, depth + 1, p);
+      }
+    };
+    walk(bar, 0, []);
+    all.push({ kind: 'new', label: T('pickNew') });
+    draw();
+  });
+  filter.addEventListener('input', draw);
+  card.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); go(cur + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Enter') { e.preventDefault(); rows[cur]?.click(); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeEditor(); }
+  });
+  wrap.addEventListener('mousedown', (e) => { if (e.target === wrap) closeEditor(); });
+  filter.focus();
+}
+/* Save tabs where the user picked: a folder, Favorites, or a new Collection. */
+async function saveTabsTo(tabs, target) {
+  const ids = tabs.map((t) => t.id);
+  if (target.kind === 'fav') return placeAt({ kind: 'tab', ids }, BAR_ID, lastFavIndex() + 1, true);
+  let parentId = target.id;
+  if (target.kind === 'new') {
+    const f = await chrome.bookmarks.create({ parentId: BAR_ID, title: target.title || T('newCollectionName') });
+    parentId = f.id; state.space = f.id; save();
+  }
+  await placeAt({ kind: 'tab', ids }, parentId);
+  revealFolder(parentId);
+}
+/* Show where things were saved: open the folder (and its parents) in its Collection. */
+async function revealFolder(id) {
+  try {
+    let [n] = await chrome.bookmarks.get(id);
+    if (n.parentId === BAR_ID) { state.space = n.id; save(); refresh(); return; }
+    while (n.parentId && n.parentId !== BAR_ID) { state.open[n.id] = true; [n] = await chrome.bookmarks.get(n.parentId); }
+    state.space = n.id; save(); refresh();
+  } catch {}
+}
+function saveTabsPicker(tabs) {
+  pickFolder({
+    heading: T('pickSaveTabs'), sub: tabs.length > 1 ? T('nTabs', tabs.length) : tabs[0].title, favorites: true,
+    onPick: (target) => { clearTabSel(); saveTabsTo(tabs, target); },
+  });
+}
+
 /* All open tabs as a new Collection. */
 async function tabsToCollection() {
   const tabs = tabsNow.filter((t) => !t.pinned && savable(t.url));
@@ -781,14 +873,14 @@ async function tabsToCollection() {
 function menuForTab(t) {
   if (tabSel.size > 1 && tabSel.has(t.id)) {
     const tabs = selTabs(), n = tabs.length, items = [];
-    if (state.space) items.push({ icon: 'colAdd', label: T('menuSaveNTo', n, spaceName), fn: () => placeAt({ kind: 'tab', ids: tabs.map((x) => x.id) }, state.space) });
+    items.push({ icon: 'save', label: T('menuSaveNTo', n), fn: () => saveTabsPicker(tabs) });
     items.push({ icon: 'group', label: T('menuGroupN', n), fn: () => groupTabs(tabs) });
     items.push({ icon: 'moon', label: T('menuSleepN', n), fn: () => sleepTabs(tabs) });
     items.push('-', { icon: 'close', label: T('menuCloseN', n), danger: true, fn: () => closeTabsWithUndo(tabs) });
     return items;
   }
   clearTabSel();
-  const items = [];
+  const items = [{ icon: 'save', label: T('menuSaveTo'), fn: () => saveTabsPicker([t]) }];
   if (!t.active && !t.discarded) items.push({ icon: 'moon', label: T('menuSleep'), fn: () => sleepTabs([t]) });
   items.push({ icon: 'moon', label: T('menuSleepOthers'), fn: sleepOthers });
   if (dupExtra.length) items.push({ icon: 'copy', label: T('closeDupsN', dupExtra.length), fn: () => closeTabsWithUndo(dupExtra) });
@@ -798,7 +890,7 @@ function menuForTab(t) {
 function menuForGroup(g) {
   const tabs = () => tabsNow.filter((t) => t.groupId === g.id);
   return [
-    { icon: 'save', label: T(state.space ? 'menuSaveGroupTo' : 'menuSaveGroupNew', spaceName), fn: () => saveAndCloseGroup(g) },
+    { icon: 'save', label: T('menuSaveGroupTo'), fn: () => pickFolder({ heading: T('pickSaveGroup'), sub: T('pickGroupSub', g.title || T('unnamedGroup'), tabs().length), onPick: (target) => saveAndCloseGroup(g, target) }) },
     { icon: 'moon', label: T('menuSleepGroup'), fn: () => sleepTabs(tabs()) },
     { icon: 'group', label: T('menuUngroup'), fn: () => chrome.tabs.ungroup(tabs().map((t) => t.id)) },
     '-',
@@ -873,6 +965,7 @@ function tabRow(t, dups) {
   r.dataset.tid = t.id;
   r.title = t.discarded ? T('asleepTip', t.url) : t.url;
   r.append(img(t.favIconUrl || favicon(t.url)), el('span', 't', t.title || host(t.url)));
+  if (t.discarded) { const z = el('span', 'zz'); z.append(ico('moon')); z.title = T('asleep'); r.append(z); }
   if (dups) { const b = el('span', 'dup', '×' + dups); b.title = T('dupTip', dups); r.append(b); }
   const acts = el('span', 'acts');
   const sp = iconBtn(inSpace ? 'colOn' : 'colAdd', T(inSpace ? 'removeFromCol' : 'saveToCol', spaceName), { on: inSpace });
@@ -1137,7 +1230,7 @@ function connectPanel() {
 async function init() {
   applyI18n();
   const stored = (await chrome.storage.local.get('sidebar')).sidebar;
-  if (stored) state = { space: stored.space || null, open: stored.open || {} };
+  if (stored) state = { space: stored.space || null, open: stored.open || {}, lastSaveTo: stored.lastSaveTo || null };
   introSeen = !!(await chrome.storage.local.get('introSeen')).introSeen;
   winId = (await chrome.windows.getCurrent()).id;
   connectPanel();

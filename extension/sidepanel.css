@@ -290,3 +290,22 @@ main::-webkit-scrollbar-thumb, .results::-webkit-scrollbar-thumb { background: v
 .intro-btns { display: flex; flex-direction: column; gap: 6px; }
 .intro-btns .btn { justify-content: center; }
 .intro .ed-btns { padding-top: 0; }
+
+/* sleeping tab: a small moon after the title */
+.row .zz { flex: none; display: grid; place-items: center; color: var(--muted); }
+.row .zz svg { width: 13px; height: 13px; }
+.row:hover .zz { display: none; }
+
+/* ---------- "Save to…" picker (1.6.1) ---------- */
+.picker { gap: 10px; }
+.pk-filter {
+  height: 36px; padding: 0 10px; border-radius: var(--r); border: 1px solid var(--line); background: var(--card);
+  outline: 0; font: 400 var(--fs) Inter, sans-serif; color: var(--ink);
+}
+.pk-filter:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+.pk-list { max-height: min(340px, 50vh); overflow-y: auto; margin: 0 -6px; padding: 0 6px; display: flex; flex-direction: column; gap: 1px; }
+.pk-row { flex: none; cursor: pointer; }
+.pk-row.sel, .pk-row.sel:hover { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+.pk-row.sel .ic { color: var(--accent); }
+.pk-row .sub { max-width: 50%; }
+.pk-row:hover .sub { display: block; }

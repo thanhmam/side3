@@ -309,7 +309,7 @@
   "message": "Tabs · $1"
  },
  "menuSaveNTo": {
-  "message": "Save $1 tabs to $2"
+  "message": "Save $1 tabs to…"
  },
  "menuGroupN": {
   "message": "Group $1 tabs"
@@ -327,10 +327,7 @@
   "message": "Sleep other tabs"
  },
  "menuSaveGroupTo": {
-  "message": "Save to $1 and close"
- },
- "menuSaveGroupNew": {
-  "message": "Save as a Collection and close"
+  "message": "Save to… and close"
  },
  "menuSleepGroup": {
   "message": "Sleep this group"
@@ -394,5 +391,35 @@
  },
  "welcomeHelp": {
   "message": "You can rename it, add folders and drag tabs in anytime."
+ },
+ "menuSaveTo": {
+  "message": "Save to…"
+ },
+ "pickSaveTabs": {
+  "message": "Save to…"
+ },
+ "pickSaveGroup": {
+  "message": "Save group to… and close"
+ },
+ "pickGroupSub": {
+  "message": "“$1” · $2 tabs, saved as a folder"
+ },
+ "pickFilter": {
+  "message": "Find a Collection or folder"
+ },
+ "pickKeys": {
+  "message": "↑↓ choose · Enter save"
+ },
+ "pickNew": {
+  "message": "New Collection"
+ },
+ "pickNewNamed": {
+  "message": "New Collection “$1”"
+ },
+ "pickNone": {
+  "message": "No folder matches"
+ },
+ "asleep": {
+  "message": "Asleep: memory freed, reloads when you click"
  }
 }

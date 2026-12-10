@@ -309,7 +309,7 @@
   "message": "Tab · $1"
  },
  "menuSaveNTo": {
-  "message": "Lưu $1 tab vào $2"
+  "message": "Lưu $1 tab vào…"
  },
  "menuGroupN": {
   "message": "Gom $1 tab thành nhóm"
@@ -327,10 +327,7 @@
   "message": "Cho các tab khác ngủ"
  },
  "menuSaveGroupTo": {
-  "message": "Lưu vào $1 rồi đóng"
- },
- "menuSaveGroupNew": {
-  "message": "Lưu thành Collection rồi đóng"
+  "message": "Lưu vào… rồi đóng"
  },
  "menuSleepGroup": {
   "message": "Cho cả nhóm ngủ"
@@ -394,5 +391,35 @@
  },
  "welcomeHelp": {
   "message": "Bạn có thể đổi tên, thêm thư mục và kéo tab vào bất cứ lúc nào."
+ },
+ "menuSaveTo": {
+  "message": "Lưu vào…"
+ },
+ "pickSaveTabs": {
+  "message": "Lưu vào…"
+ },
+ "pickSaveGroup": {
+  "message": "Lưu nhóm vào… rồi đóng"
+ },
+ "pickGroupSub": {
+  "message": "“$1” · $2 tab, lưu thành một thư mục"
+ },
+ "pickFilter": {
+  "message": "Tìm Collection hoặc thư mục"
+ },
+ "pickKeys": {
+  "message": "↑↓ chọn · Enter lưu"
+ },
+ "pickNew": {
+  "message": "Collection mới"
+ },
+ "pickNewNamed": {
+  "message": "Collection mới “$1”"
+ },
+ "pickNone": {
+  "message": "Không có thư mục nào khớp"
+ },
+ "asleep": {
+  "message": "Đang ngủ: đã giải phóng bộ nhớ, bấm để tải lại"
  }
 }
