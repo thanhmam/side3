@@ -126,7 +126,7 @@ async function renderBookmarks() {
   }
   const box = document.createDocumentFragment();
   if (sub && !sub.children?.length) box.append(el('div', 'empty', T('emptyCollection')));
-  for (const n of sub?.children || []) box.append(bmNode(n));
+  for (const n of sub?.children || []) box.append(bmNode(n, 1));
 
   // swap in synchronously: no empty frame, so nothing flashes and the scroll position holds
   $('#favs').replaceChildren(fv); $('#favCount').textContent = favs.length || '';
@@ -143,7 +143,9 @@ function paintSelection() {
   const vis = new Set(visibleItems().map((x) => x.dataset.id));
   for (const id of selected) if (!vis.has(id)) selected.delete(id); // gone, or hidden in a collapsed folder
   if (anchor && !vis.has(anchor)) anchor = null;
-  document.querySelectorAll('#space [data-id]').forEach((x) => x.classList.toggle('selected', selected.has(x.dataset.id)));
+  document.querySelectorAll('#space [data-id]').forEach((x) => {
+    const on = selected.has(x.dataset.id); x.classList.toggle('selected', on); x.setAttribute('aria-selected', String(on));
+  });
 }
 function clearSelection() { if (!selected.size && !anchor) return; selected.clear(); anchor = null; paintSelection(); }
 /* Selected items in on-screen order, without those already inside a selected folder (they move with it). */
@@ -155,7 +157,7 @@ function selectedTop() {
   }).map((x) => x.dataset.id);
 }
 function selectable(node, n) {
-  node.dataset.id = n.id;
+  node.dataset.id = n.id; node.tabIndex = -1; node.setAttribute('role', 'treeitem');
   node.addEventListener('click', (e) => {
     const toggle = e.metaKey || e.ctrlKey;
     if (!toggle && !e.shiftKey) { clearSelection(); return; } // plain click: open / expand as usual
@@ -173,6 +175,56 @@ function selectable(node, n) {
     if (selected.size > 1) toast(T('selCount', selected.size));
   });
 }
+/* Keyboard in the Collection tree: ↑↓ Home End move, → ← open / close / go in and out, Enter opens
+   (⌘/Ctrl+Enter in the background), Space selects, Shift+↑↓ extends, ⌘/Ctrl+A selects all, F2 renames. */
+let lastFocus = null;
+function treeKeys(e) {
+  const row = e.target.closest?.('#space [data-id]');
+  const list = visibleItems();
+  if (!row) { // focus is on the tree itself
+    if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) { e.preventDefault(); list[e.key === 'ArrowUp' || e.key === 'End' ? list.length - 1 : 0]?.focus(); }
+    return;
+  }
+  const i = list.indexOf(row), id = row.dataset.id, box = itemBox(row), isFolder = box !== row;
+  const mod = e.metaKey || e.ctrlKey;
+  const go = (to) => {
+    if (!to) return;
+    if (e.shiftKey) { // extend the selection from the anchor
+      if (!anchor) anchor = id;
+      const ids = list.map((x) => x.dataset.id), a = ids.indexOf(anchor), b = ids.indexOf(to.dataset.id);
+      selected = new Set(ids.slice(Math.min(a, b), Math.max(a, b) + 1)); paintSelection();
+    }
+    to.focus(); to.scrollIntoView({ block: 'nearest' });
+  };
+  const handled = () => { e.preventDefault(); e.stopPropagation(); };
+  switch (e.key) {
+    case 'ArrowDown': handled(); go(list[i + 1]); break;
+    case 'ArrowUp': handled(); go(list[i - 1]); break;
+    case 'Home': handled(); go(list[0]); break;
+    case 'End': handled(); go(list[list.length - 1]); break;
+    case 'ArrowRight': handled();
+      if (isFolder && !box.classList.contains('open')) box._setOpen(true);
+      else if (isFolder) go(box.querySelector(':scope > .kids [data-id]'));
+      break;
+    case 'ArrowLeft': handled();
+      if (isFolder && box.classList.contains('open')) box._setOpen(false);
+      else go(box.parentElement?.closest('.folder')?.querySelector(':scope > .row'));
+      break;
+    case 'Enter': handled();
+      if (isFolder) box._setOpen(!box.classList.contains('open')); else openUrl(row.dataset.url, { background: mod });
+      break;
+    case ' ': handled();
+      if (selected.has(id)) selected.delete(id); else selected.add(id);
+      anchor = id; paintSelection(); if (selected.size > 1) toast(T('selCount', selected.size));
+      break;
+    case 'F2': handled(); chrome.bookmarks.get(id).then(([n]) => openEditor(n)); break;
+    case 'a': case 'A': if (!mod) break; handled();
+      selected = new Set(list.map((x) => x.dataset.id)); anchor = list[0]?.dataset.id || null; paintSelection();
+      if (selected.size > 1) toast(T('selCount', selected.size));
+      break;
+  }
+}
+
 /* What a bookmark drag carries: the whole selection when dragging a selected item, else just this one. */
 const bmDrag = (n, folder) => () => {
   if (!selected.has(n.id)) clearSelection();
@@ -184,12 +236,12 @@ const bmDrag = (n, folder) => () => {
 };
 const notDragged = (n) => (d) => d.id !== n.id && !d.blocked?.has(n.id);
 
-function bmNode(n) {
+function bmNode(n, depth = 1) {
   if (n.url) {
     const r = el('div', 'row' + (openUrls.has(norm(n.url)) ? ' open-dot' : ''));
     r.title = n.url; r.dataset.url = n.url;
     r.append(img(favicon(n.url)), el('span', 't', n.title || host(n.url)), el('span', 'sub', host(n.url)), editActs(n));
-    selectable(r, n);
+    selectable(r, n); r.setAttribute('aria-level', depth);
     r.addEventListener('click', clickOpen(n.url)); r.addEventListener('auxclick', clickOpen(n.url));
     onEdit(r, n);
     dragSource(r, bmDrag(n, false));
@@ -201,7 +253,7 @@ function bmNode(n) {
   const count = countLinks(n);
   head.append(ico('caret', 'caret'), ico('folder', 'ic'), el('span', 't', n.title), el('span', 'sub', String(count)), editActs(n));
   onEdit(head, n);
-  selectable(head, n);
+  selectable(head, n); head.setAttribute('aria-level', depth); head.setAttribute('aria-expanded', String(!!state.open[n.id]));
   head.addEventListener('click', () => setOpen(!f.classList.contains('open')));
   dragSource(head, bmDrag(n, true));
   dropTarget(head, { accepts: notDragged(n), mode: () => 'orderInto',
@@ -210,12 +262,21 @@ function bmNode(n) {
       await placeAt(d, n.id); state.open[n.id] = true; save();
     } });
   // A folder's contents are built the first time it is opened, not while it stays closed.
-  const kids = el('div', 'kids');
-  const build = () => { if (kids.dataset.built) return; kids.dataset.built = '1'; for (const c of n.children || []) kids.append(bmNode(c)); };
+  const kids = el('div', 'kids'); kids.setAttribute('role', 'group');
+  const build = () => { if (kids.dataset.built) return; kids.dataset.built = '1'; for (const c of n.children || []) kids.append(bmNode(c, depth + 1)); };
   function setOpen(open) {
     if (open) { build(); state.open[n.id] = true; } else delete state.open[n.id];
-    f.classList.toggle('open', open); save(); paintSelection();
+    f.classList.toggle('open', open); head.setAttribute('aria-expanded', String(open)); save(); paintSelection();
   }
+  // Spring-loaded folder: hold a drag over a closed folder and it opens, so you can drop deeper inside.
+  let spring = null;
+  const unspring = () => { clearTimeout(spring); spring = null; };
+  head.addEventListener('dragover', () => {
+    if (spring || f.classList.contains('open') || !drag || !notDragged(n)(drag)) return;
+    spring = setTimeout(() => { spring = null; if (drag) setOpen(true); }, 700);
+  });
+  head.addEventListener('dragleave', (e) => { if (!head.contains(e.relatedTarget)) unspring(); });
+  head.addEventListener('drop', unspring); head.addEventListener('dragend', unspring);
   f._setOpen = setOpen;
   if (state.open[n.id]) build();
   f.append(head, kids);
@@ -454,6 +515,27 @@ function dropTarget(node, { axis = 'y', accepts, mode, onDrop }) {
   });
 }
 const posOf = (n, z) => (z === 'after' ? n.index + 1 : n.index);
+/* Before a move: each source folder's children, in order, so Undo can put them back exactly. */
+async function snapshotParents(ids) {
+  const parents = new Map();
+  for (const id of ids) {
+    try { const [n] = await chrome.bookmarks.get(id); if (!parents.has(n.parentId)) parents.set(n.parentId, (await chrome.bookmarks.getChildren(n.parentId)).map((c) => c.id)); } catch {}
+  }
+  return parents;
+}
+/* Undo a move: put each source folder back in its old order, the moved items included. */
+async function restoreOrder(parents, ids) {
+  try {
+    await batch(async () => {
+      for (const [pid, order] of parents) {
+        const here = new Set((await chrome.bookmarks.getChildren(pid)).map((c) => c.id));
+        const want = order.filter((id) => here.has(id) || ids.includes(id));
+        for (let i = 0; i < want.length; i++) await chrome.bookmarks.move(want[i], { parentId: pid, index: i });
+      }
+    });
+    toast(T('toastRestored'));
+  } catch (err) { console.warn(err); toast(T('toastCantMove')); }
+}
 /* Put the dragged item into parentId at index (end when index is undefined).
    A bookmark is moved; a tab is saved as a new bookmark (a Favorite when asFav). */
 async function placeAt(d, parentId, index, asFav = false) {
@@ -461,6 +543,7 @@ async function placeAt(d, parentId, index, asFav = false) {
   if (d.kind === 'bm') {
     // Several items: the first goes to the drop spot, each next one right after the one before, keeping their order.
     const ids = (d.ids || [d.id]).filter((id) => id !== parentId);
+    const before = await snapshotParents(ids);
     await batch(async () => {
       let prev = null;
       for (const id of ids) {
@@ -469,7 +552,10 @@ async function placeAt(d, parentId, index, asFav = false) {
         prev = id;
       }
     });
-    if (ids.length > 1) toast(T('toastMovedN', ids.length));
+    // Undo when something left its folder, or several items moved; a plain reorder in place needs none.
+    if (ids.length > 1 || [...before.keys()].some((pid) => pid !== parentId)) {
+      toast(T(ids.length > 1 ? 'toastMovedN' : 'toastMoved', ids.length), { label: T('undo'), fn: () => restoreOrder(before, ids) });
+    }
     return;
   }
   const t = await chrome.tabs.get(d.id);
@@ -698,8 +784,10 @@ let pendFull = false; // a bookmark change is waiting: rebuild the tree too, not
 async function render() {
   const full = pendFull; pendFull = false;
   const m = $('#main'), top = m.scrollTop;
+  const fid = document.activeElement?.closest?.('#space [data-id]')?.dataset.id; // keyboard focus survives the rebuild
   await renderTabs();
   if (full) await renderBookmarks(); else paintOpen();
+  if (fid) document.querySelector(`#space [data-id="${fid}"]`)?.focus({ preventScroll: true });
   m.scrollTop = top; // keep the user where they were editing
 }
 const schedule = () => { clearTimeout(pend); if (quiet) return; pend = setTimeout(render, 60); };
@@ -750,6 +838,13 @@ async function init() {
   dropTarget($('#favs'), { accepts: (d) => d.kind === 'tab' || !d.folder, mode: () => 'into', onDrop: (d) => placeAt(d, BAR_ID, lastFavIndex() + 1, true) });
   dropTarget($('#space'), { accepts: (d) => !!state.space && d.id !== state.space, mode: () => 'into', onDrop: (d) => placeAt(d, state.space) });
 
+  const tree = $('#space');
+  tree.tabIndex = 0; tree.setAttribute('role', 'tree'); tree.setAttribute('aria-label', T('treeLabel')); tree.setAttribute('aria-multiselectable', 'true');
+  tree.addEventListener('keydown', treeKeys);
+  tree.addEventListener('focusin', (e) => { if (e.target.dataset?.id) lastFocus = e.target.dataset.id; });
+  tree.addEventListener('focus', () => { // Tab into the tree: back to the last row, else the first
+    (lastFocus && document.querySelector(`#space [data-id="${lastFocus}"]`)?.offsetParent ? document.querySelector(`#space [data-id="${lastFocus}"]`) : visibleItems()[0])?.focus();
+  });
   $('#newTab').addEventListener('click', () => chrome.tabs.create({ windowId: winId }));
   $('#newCol').addEventListener('click', newCollection);
   // Right-click empty space: new folder in the current Collection, or a new Collection.
@@ -768,7 +863,10 @@ async function init() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { closeMenu(); if (!$('#editor')) clearSelection(); }
     const typing = e.target.closest?.('input, textarea, [contenteditable]') || $('#editor');
-    if ((e.key === 'Delete' || e.key === 'Backspace') && selected.size && !typing) { e.preventDefault(); deleteManyWithUndo(selectedTop()); }
+    const focusRow = e.target.closest?.('#space [data-id]');
+    if ((e.key === 'Delete' || e.key === 'Backspace') && !typing && (selected.size || focusRow)) {
+      e.preventDefault(); deleteManyWithUndo(selected.size ? selectedTop() : [focusRow.dataset.id]);
+    }
   });
   window.addEventListener('blur', () => { closeMenu(); closeGuide(); });
   $('#main').addEventListener('scroll', closeMenu, { passive: true });

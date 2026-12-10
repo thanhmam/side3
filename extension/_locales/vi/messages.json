@@ -268,5 +268,11 @@
  },
  "menuDeleteN": {
   "message": "Xóa $1 mục"
+ },
+ "toastMoved": {
+  "message": "Đã chuyển"
+ },
+ "treeLabel": {
+  "message": "Bookmark trong Collection này"
  }
 }

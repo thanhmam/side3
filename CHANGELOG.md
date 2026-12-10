@@ -1,5 +1,6 @@
 # Changelog
 
+- 1.4.0 — Drag and drop, and the keyboard. Hold a drag over a closed folder and it opens, so you can drop deep inside. Moving bookmarks out of a folder, or several at once, shows Undo. The Collection tree works from the keyboard: ↑ ↓ Home End to move, → ← to open, close and step in or out of folders, Enter to open (⌘/Ctrl+Enter in the background), Space to select, Shift+↑ ↓ to extend, ⌘/Ctrl+A to select all, F2 to rename, Delete to delete. Screen readers see it as a tree.
 - 1.3.9 — Faster with big Collections: loading pages and switching tabs no longer rebuild the bookmark tree, only the tab list and the "open" dots. A folder's contents are built the first time you open it.
 - 1.3.8 — An open folder keeps its row highlighted, with a faint line down its branch, so it is easy to see which branch you are in.
 - 1.3.7 — Select several bookmarks and folders in a Collection: ⌘+click (Ctrl+click on Windows) to pick items, Shift+click for a range. Drag any selected item to move them all into a folder, a Collection or Favorites, in the same order. Right-click for Open all in background tabs or Delete (with Undo), or press Delete. Esc or a click elsewhere clears the selection. Middle-click still opens a link in the background.

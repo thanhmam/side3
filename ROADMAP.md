@@ -10,7 +10,7 @@ A tab event (a page loading, a title changing) rebuilt the whole bookmark tree, 
 - Tab events only refresh the tab list and the "open" dots on bookmarks and Favorites; the tree is rebuilt only when bookmarks change.
 - A folder's contents are built the first time it is opened.
 
-## 1.4.0 — Drag and drop, and the keyboard 🔨
+## 1.4.0 — Drag and drop, and the keyboard ✅
 
 - **Spring-loaded folders**: hold a drag over a closed folder for a moment and it opens, so you can drop deep inside.
 - **Undo for moves**: moving bookmarks to another folder, Collection or Favorites shows Undo, like delete already does.

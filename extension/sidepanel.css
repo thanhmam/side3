@@ -168,6 +168,9 @@ main::-webkit-scrollbar-thumb, .results::-webkit-scrollbar-thumb { background: v
 
 /* multi-select in a Collection: ⌘/Ctrl+click, Shift+click */
 #space .row { user-select: none; }
+/* keyboard focus in the tree */
+#space:focus, #space .row:focus { outline: none; }
+#space .row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 #space .row.selected, #space .row.selected:hover { background: var(--accent-soft); color: var(--accent); }
 #space .row.selected .ic, #space .row.selected .sub { color: var(--accent); }
 .drag-badge {

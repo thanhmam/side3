@@ -268,5 +268,11 @@
  },
  "menuDeleteN": {
   "message": "Delete $1 items"
+ },
+ "toastMoved": {
+  "message": "Moved"
+ },
+ "treeLabel": {
+  "message": "Bookmarks in this Collection"
  }
 }
