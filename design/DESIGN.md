@@ -11,9 +11,10 @@ Cool grey ground, white cards, one indigo accent, Inter, thin stroke icons. Ligh
 | `--line` | `#E4E6EC` | `#2A2C33` | Borders, dividers |
 | `--ink` | `#17181C` | `#ECEDF1` | Main text |
 | `--muted` | `#666B7A` | `#9A9EAD` | Labels, counts, domains, icons |
-| `--hover` | `#ECEEF2` | `#24262E` | Hover rows |
-| `--accent` | `#5B5BD6` | `#8B8BF0` | Selected chip, pinned state, primary button, drop markers |
-| `--accent-soft` | accent 10% | accent 18% | Selected chip and "on" icon button background |
+| `--hover` | `#ECEEF2` | `#24262E` | Hover rows, open folder head |
+| `--hover-soft` | `#F6F7F9` | `#202228` | Hover on cards outside the tree |
+| `--accent` | `#5B5BD6` | `#8B8BF0` | Selected chip, pinned state, primary button, drop markers, drag badge |
+| `--accent-soft` | accent 10% | accent 18% | Selected chip, "on" icon button, selected rows (multi-select) |
 | `--danger` | `#C9373C` | `#F2777B` | Delete, Unpin |
 | `--tip` / `--tip-ink` | `#17181C` / `#FFF` | `#ECEDF1` / `#131418` | Tooltips, toasts |
 
@@ -38,12 +39,16 @@ Shadow: only the active tab row (`0 1px 2px`) and popovers (`0 12px 32px`).
 - **Icon buttons** 24–28 px: muted by default, accent on accent-soft when on (saved to Collection, pinned to Favorites).
 - **Collection chip**: card + line; selected = accent-soft background, accent text.
 - **Favorite tile**: 46 px tall, site icon, a small accent dot when the site is open.
-- **Row**: default, active tab (card + line + shadow), hover (shows Edit and Delete).
+- **Row**: default, active tab (card + line + shadow), hover (shows Edit and Delete), selected (accent-soft background, accent text).
+- **Open folder**: its head keeps the `--hover` background with a 500-weight name, and a 1 px `--line` rule runs down its branch (13.5 px in).
+- **Multi-select**: ⌘/Ctrl+click and Shift+click select rows in a Collection. Dragging them shows an accent "N items" pill; the right-click menu becomes Open N in background tabs / Delete N items.
+- **Header button**: 30 px icon button next to search; accent on accent-soft while its popover is open. The popover (300 px, 12 radius, pop shadow) has numbered steps (18 px accent-soft circles), a primary button and a "Side3 is on the left" accent-soft chip.
+- **App icon** ("Split Window"): a white browser window with an indigo panel docked left, 24 radius on a 96 grid; the Store PNG is 128 px with 16 px transparent padding, toolbar sizes fill the square.
 - **Tab group card**: bordered card, 13/600 header with color square and count.
-- **Right-click menu**: Open, Open in background tab, New folder, Rename, Delete (danger, after a divider).
+- **Right-click menu**: Open, Open in background tab, New folder, Rename, Delete (danger, after a divider). On a multi-selection: Open N in background tabs, Delete N items.
 - **Drop markers**: 2 px accent line above or below; ring + accent-soft when dropping into a folder.
 - **Toast**: dark pill at the bottom; Undo link after a delete.
 
 ## Design canvas
 
-[`canvas/`](canvas) holds the source of the Claude design canvas (artboards as `.dc.html` files, layout in `canvas.json`): light, dark, edit dialog, right-click menu, drag and drop with Undo, and the design-system sheet. The labels in the canvas are in Vietnamese.
+[`canvas/`](canvas) holds the source of the Claude design canvas (artboards as `.dc.html` files, layout in `canvas.json`): light, dark, edit dialog, right-click menu, drag and drop with Undo, multi-select, the move-to-the-left guide, and the design-system sheet (updated for 1.3.8). The labels in the canvas are in Vietnamese.

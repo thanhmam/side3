@@ -18,11 +18,33 @@ a{color:#5B5BD6}a:hover{color:#4747B8}
 </helmet>
 <div style="width: 380px; height: 1010px; box-sizing: border-box; padding: 14px 12px; display: flex; flex-direction: column; gap: 14px; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.35; background: {{t.bg}}; color: {{t.ink}}; overflow: hidden; position: relative">
 
-<label style="display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; border-radius: 10px; background: {{t.card}}; border: 1px solid {{t.line}}">
+<div style="display: flex; align-items: center; gap: 4px; position: relative">
+<label style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; border-radius: 10px; background: {{t.card}}; border: 1px solid {{t.line}}">
 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
 <input placeholder="Tìm tab, bookmark hoặc gõ URL" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; color: {{t.ink}}">
 <span style="font-size: 11px; color: {{t.muted}}; border: 1px solid {{t.line}}; border-radius: 5px; padding: 1px 5px">⌘K</span>
 </label>
+<button aria-label="Chuyển Side3 sang trái" title="Chuyển Side3 sang trái" aria-expanded="{{guide}}" style="{{sideBtn}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path></svg></button>
+<sc-if value="{{guide}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Chuyển Side3 sang trái" style="position: absolute; right: 0; top: 44px; z-index: 6; width: 300px; box-sizing: border-box; padding: 14px; background: {{t.card}}; border: 1px solid {{t.line}}; border-radius: 12px; box-shadow: {{t.pop}}; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 28px; height: 28px; border-radius: 8px; background: {{t.open}}; color: {{t.muted}}; display: flex; align-items: center; justify-content: center; flex: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path></svg></span>
+<div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+<span style="font-weight: 600; font-size: 14px">Chuyển Side3 sang trái</span>
+<span style="font-size: 11px; color: {{t.muted}}">Giống Arc: sidebar ở bên trái</span>
+</div>
+<button aria-label="Đóng" title="Đóng" style="margin-left: auto; width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: {{t.muted}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+</div>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{steps}}" as="st" hint-placeholder-count="2">
+<li style="display: flex; gap: 8px; font-size: 12px; line-height: 1.45"><span style="flex: none; width: 18px; height: 18px; border-radius: 50%; background: {{softAccent}}; color: {{accent}}; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{st.n}}</span><span>{{st.text}}</span></li>
+</sc-for>
+</ol>
+<button style="height: 32px; padding: 0 14px; border-radius: 8px; background: {{accent}}; color: #FFFFFF; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg>Mở cài đặt Giao diện</button>
+<span style="font-size: 11px; color: {{t.muted}}">Muốn chuyển lại, chọn bên phải ở cùng mục đó.</span>
+</div>
+</sc-if>
+</div>
 
 <div style="display: flex; flex-direction: column; gap: 8px">
 <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px; font-size: 11px; font-weight: 500; color: {{t.muted}}"><span>Favorites</span><span>9</span></div>
@@ -48,6 +70,7 @@ a{color:#5B5BD6}a:hover{color:#4747B8}
 <div style="background: {{t.card}}; border: 1px solid {{t.line}}; border-radius: 12px; padding: 6px">
 <sc-for list="{{tree}}" as="r" hint-placeholder-count="7">
 <div style="{{r.style}}; position: relative">
+<sc-if value="{{r.branch}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; left: {{r.lineX}}; top: 0; bottom: 0; width: 1px; background: {{t.line}}"></span></sc-if>
 <sc-if value="{{r.folder}}" hint-placeholder-val="{{ true }}">
 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex: none; {{r.caret}}"><path d="m9 6 6 6-6 6"></path></svg>
 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
@@ -55,9 +78,9 @@ a{color:#5B5BD6}a:hover{color:#4747B8}
 <sc-if value="{{r.link}}" hint-placeholder-val="{{ false }}">
 <span style="width: 16px; height: 16px; border-radius: 4px; background: {{r.c}}; color: #fff; font-size: 9px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex: none">{{r.l}}</span>
 </sc-if>
-<span style="flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis">{{r.name}}</span>
+<span style="flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: {{r.weight}}">{{r.name}}</span>
 <sc-if value="{{r.showMeta}}" hint-placeholder-val="{{ true }}">
-<span style="font-size: 11px; color: {{t.muted}}">{{r.meta}}</span>
+<span style="font-size: 11px; color: {{r.metaColor}}">{{r.meta}}</span>
 </sc-if>
 <sc-if value="{{r.acts}}" hint-placeholder-val="{{ false }}">
 <span style="display: flex; align-items: center; gap: 2px; flex: none">
@@ -128,13 +151,13 @@ a{color:#5B5BD6}a:hover{color:#4747B8}
 
 <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
 <div role="status" style="position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 8px; background: {{t.tip}}; color: {{t.tipInk}}; font-size: 12px; white-space: nowrap">
-<span>Đã xoá bookmark</span><button style="color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px">Hoàn tác</button>
+<span>{{toastText}}</span><sc-if value="{{toastUndo}}" hint-placeholder-val="{{ true }}"><button style="color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px">Hoàn tác</button></sc-if>
 </div>
 </sc-if>
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5B5BD6","options":["#5B5BD6","#0E9F6E","#E5484D","#1F2937"]},"dark":{"editor":"boolean","default":false},"menu":{"editor":"boolean","default":false},"drag":{"editor":"boolean","default":false},"toast":{"editor":"boolean","default":false},"$preview":{"width":380,"height":1010}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5B5BD6","options":["#5B5BD6","#0E9F6E","#E5484D","#1F2937"]},"dark":{"editor":"boolean","default":false},"menu":{"editor":"boolean","default":false},"drag":{"editor":"boolean","default":false},"toast":{"editor":"boolean","default":false},"select":{"editor":"boolean","default":false},"guide":{"editor":"boolean","default":false},"$preview":{"width":380,"height":1010}}'>
 class Component extends DCLogic {
   renderVals() {
     const dark = this.props.dark ?? false;
@@ -142,10 +165,12 @@ class Component extends DCLogic {
     const accent = dark && pick === '#5B5BD6' ? '#8B8BF0' : pick;
     const menuOn = this.props.menu ?? false;
     const drag = this.props.drag ?? false;
-    const toast = this.props.toast ?? false;
+    const select = this.props.select ?? false;
+    const guide = this.props.guide ?? false;
+    const toast = (this.props.toast ?? false) || select;
     const t = dark
-      ? { bg: '#131418', card: '#1C1D22', line: '#2A2C33', ink: '#ECEDF1', muted: '#9A9EAD', soft: '#262833', hover: '#24262E', tip: '#ECEDF1', tipInk: '#131418', danger: '#F2777B', pop: '0 12px 32px rgba(0,0,0,.5)' }
-      : { bg: '#F3F4F7', card: '#FFFFFF', line: '#E4E6EC', ink: '#17181C', muted: '#666B7A', soft: '#ECEDFB', hover: '#F6F7F9', tip: '#17181C', tipInk: '#FFFFFF', danger: '#C9373C', pop: '0 12px 32px rgba(16,18,24,.18)' };
+      ? { bg: '#131418', card: '#1C1D22', line: '#2A2C33', ink: '#ECEDF1', muted: '#9A9EAD', soft: '#262833', hover: '#24262E', open: '#24262E', tip: '#ECEDF1', tipInk: '#131418', danger: '#F2777B', pop: '0 12px 32px rgba(0,0,0,.5)' }
+      : { bg: '#F3F4F7', card: '#FFFFFF', line: '#E4E6EC', ink: '#17181C', muted: '#666B7A', soft: '#ECEDFB', hover: '#F6F7F9', open: '#ECEEF2', tip: '#17181C', tipInk: '#FFFFFF', danger: '#C9373C', pop: '0 12px 32px rgba(16,18,24,.18)' };
     const softAccent = dark ? 'rgba(139,139,240,.18)' : 'rgba(91,91,214,.10)';
     const favs = [
       ['Notion', 'N', '#2F3437', true], ['X', 'X', '#111111', true], ['Facebook', 'F', '#1877F2', false],
@@ -161,9 +186,9 @@ class Component extends DCLogic {
     const row = (indent, extra) => `display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 ${8 + indent * 18}px; border-radius: 8px; ${extra || ''}`;
     const tree = [
       { folder: true, name: 'Hạ tầng chung', meta: '8', indent: 0, open: true },
-      { link: true, name: 'Vercel', meta: 'vercel.com', l: 'V', c: '#000000', indent: 1, on: !menuOn && !drag, acts: !menuOn && !drag },
+      { link: true, name: 'Vercel', meta: 'vercel.com', l: 'V', c: '#000000', indent: 1, on: !menuOn && !drag && !select, acts: !menuOn && !drag && !select, sel: select },
       { link: true, name: 'Supabase', meta: 'supabase.com', l: 'S', c: '#2E9F6B', indent: 1, dropBefore: drag },
-      { link: true, name: 'n8n workflows', meta: 'thanhmam.com', l: 'N', c: '#EA4B71', indent: 1, dragging: drag },
+      { link: true, name: 'n8n workflows', meta: 'thanhmam.com', l: 'N', c: '#EA4B71', indent: 1, dragging: drag, sel: select, menu: select },
       { folder: true, name: 'LocalStudio', meta: '1', indent: 0, on: menuOn, menu: menuOn },
       { folder: true, name: 'Loop', meta: '0', indent: 0, into: drag },
       { folder: true, name: 'VIXEX - Vi-Vi', meta: '1', indent: 0 }
@@ -171,7 +196,12 @@ class Component extends DCLogic {
       ...r, folder: !!r.folder, link: !!r.link, acts: !!r.acts, showMeta: !r.acts, menu: !!r.menu,
       c: dark && r.c === '#000000' ? '#3A3D47' : r.c,
       caret: r.open ? 'transform: rotate(90deg)' : '',
-      style: row(r.indent, (r.on ? `background: ${t.hover};` : '') +
+      // v1.3.8: an open folder keeps its row highlighted, and a faint line runs down its branch
+      branch: r.indent > 0, lineX: ((r.indent - 1) * 18 + 13.5) + 'px',
+      weight: r.open ? 500 : 400,
+      metaColor: r.sel ? accent : t.muted,
+      // v1.3.7: ⌘+click / Shift+click selection
+      style: row(r.indent, (r.open && !r.into ? `background: ${t.open};` : '') + (r.sel ? `background: ${softAccent}; color: ${accent};` : '') + (r.on ? `background: ${t.hover};` : '') +
         (r.dropBefore ? ` box-shadow: inset 0 2px 0 ${accent};` : '') +
         (r.into ? ` box-shadow: 0 0 0 2px ${accent}; background: ${softAccent};` : '') +
         (r.dragging ? ' opacity: .4;' : ''))
@@ -210,8 +240,15 @@ class Component extends DCLogic {
     const mi = (label, d, danger, hover) => ({ item: true, sep: false, label, d,
       ic: danger ? t.danger : t.muted,
       style: `width: 100%; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 8px; font-size: 12px; text-align: left; color: ${danger ? t.danger : t.ink};` + (hover ? ` background: ${t.hover}` : '') });
-    const menu = [mi('Thư mục mới bên trong', P.folderAdd, false, true), mi('Đổi tên thư mục', P.edit), { sep: true, item: false }, mi('Xoá', P.trash, true)];
-    return { accent, t, favs, cols, tree, blocks, menu, toast };
+    const menu = select
+      ? [mi('Mở 2 trang ở tab nền', P.arrow, false, true), { sep: true, item: false }, mi('Xóa 2 mục', P.trash, true)]
+      : [mi('Thư mục mới bên trong', P.folderAdd, false, true), mi('Đổi tên thư mục', P.edit), { sep: true, item: false }, mi('Xoá', P.trash, true)];
+    const toastText = select ? 'Đã chọn 2 · kéo để di chuyển, Delete để xóa' : 'Đã xoá bookmark';
+    const toastUndo = !select;
+    const sideBtn = 'width: 30px; height: 30px; border-radius: 8px; flex: none; display: flex; align-items: center; justify-content: center; ' +
+      (guide ? `color: ${accent}; background: ${softAccent}` : `color: ${t.muted}`);
+    const steps = [{ n: '1', text: 'Mở Cài đặt Chrome › Giao diện.' }, { n: '2', text: 'Ở mục “Vị trí của bảng điều khiển bên”, chọn bên trái. Đổi xong có hiệu lực ngay.' }];
+    return { accent, softAccent, t, favs, cols, tree, blocks, menu, toast, toastText, toastUndo, guide, sideBtn, steps };
   }
 }
 </script>
