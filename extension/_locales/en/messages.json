@@ -1,6 +1,6 @@
 {
  "appName": {
-  "message": "Side3 – Vertical Tabs & Bookmarks"
+  "message": "Side3"
  },
  "appShort": {
   "message": "Side3"
@@ -226,5 +226,29 @@
  },
  "menuOpen": {
   "message": "Open"
+ },
+ "sideGuideBtn": {
+  "message": "Move Side3 to the left"
+ },
+ "sideGuideTitle": {
+  "message": "Move Side3 to the left"
+ },
+ "sideGuideSub": {
+  "message": "Like Arc: sidebar on the left"
+ },
+ "sideGuideStep1": {
+  "message": "Open Chrome Settings › Appearance."
+ },
+ "sideGuideStep2": {
+  "message": "Set “Side panel position” to Left. It applies right away."
+ },
+ "sideGuideOpen": {
+  "message": "Open Appearance settings"
+ },
+ "sideGuideDone": {
+  "message": "Side3 is on the left"
+ },
+ "sideGuideBack": {
+  "message": "To move it back, choose Right in the same setting."
  }
 }

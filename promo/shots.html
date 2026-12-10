@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Side3 store images</title>
+<!-- Chrome Web Store screenshots (?s=1..5) and the small promo tile (?tile).
+     shots.js inlines the real extension/sidepanel.css into #pcss and captures at 1.25x (1024x640 → 1280x800). -->
+<link rel="stylesheet" href="../extension/fonts.css">
+<style id="pcss" media="not all">/*__PANEL_CSS__*/</style>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1024px; height: 640px; overflow: hidden; font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { background: linear-gradient(160deg, #D3D5EA, #C2C5DE); }
+body.dark { background: linear-gradient(160deg, #2E3040, #24252F); }
+.win { position: absolute; left: 13px; top: 12px; right: 13px; bottom: 12px; border-radius: 12px; overflow: hidden; background: #E8EAF2;
+  box-shadow: 0 18px 50px rgba(40, 40, 90, .22), 0 0 0 1px rgba(30, 30, 80, .06); display: flex; flex-direction: column; }
+.dark .win { background: #1D1E24; box-shadow: 0 18px 50px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .06); }
+.bar { height: 46px; flex: none; display: flex; align-items: center; padding: 0 16px; gap: 7px; position: relative; }
+.bar i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+.url { position: absolute; left: 194px; width: 683px; top: 8px; height: 30px; border-radius: 8px; background: #fff; display: flex; align-items: center; padding: 0 13px; font-size: 13.5px; color: #4A4D57; }
+.dark .url { background: #111216; color: #A4A8B5; }
+.main { flex: 1; display: flex; min-height: 0; }
+.sp { width: 362px; flex: none; display: flex; flex-direction: column; border-right: 1px solid #E2E4EA; background: #F3F4F7; }
+.dark .sp { border-color: #2A2C33; background: #131418; }
+.sp-h { height: 37px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #fff; font-size: 13px; font-weight: 600; color: #17181C; }
+.dark .sp-h { background: #1C1D22; color: #ECEDF1; }
+.sp-h img { width: 16px; height: 16px; }
+.sp-h .x { margin-left: auto; color: #6B6F7B; font-size: 16px; font-weight: 400; }
+#s3 { flex: 1; min-height: 0; }
+.page { flex: 1; background: #FAFAFB; padding: 30px 36px; color: #111; }
+.dark .page { background: #19191D; color: #F2F2F4; }
+.page h1 { margin: 0; font-size: 23px; font-weight: 600; letter-spacing: -.01em; }
+.page p { margin: 4px 0 26px; font-size: 13.5px; color: #70737D; }
+.cards { display: flex; gap: 18px; }
+.card { flex: 1; height: 137px; border-radius: 12px; background: #fff; border: 1px solid #E8E9ED; padding: 18px; font-size: 13.5px; font-weight: 600; }
+.dark .card { background: #1F2025; border-color: #2D2F36; }
+.card.big { height: 234px; margin-top: 18px; }
+.ln { height: 8px; border-radius: 4px; background: #EEEFF2; margin-top: 10px; }
+.dark .ln { background: #2C2E35; }
+/* promo tile 352x224 → 440x280 */
+.tile { position: absolute; left: 0; top: 0; width: 352px; height: 224px; background: linear-gradient(135deg, #7D6EF7 0%, #5B5BD6 55%, #4B47C4 100%); display: flex; align-items: center; gap: 22px; padding: 0 28px; color: #fff; overflow: hidden; }
+.tile::before { content: ""; position: absolute; width: 320px; height: 320px; left: -110px; top: -140px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0)); }
+.tile img { width: 92px; height: 92px; flex: none; position: relative; filter: drop-shadow(0 10px 18px rgba(30, 20, 120, .35)); }
+.tile b { display: block; font-size: 38px; font-weight: 600; letter-spacing: -.03em; line-height: 1.05; }
+.tile span { display: block; font-size: 13.5px; line-height: 1.4; margin-top: 8px; color: rgba(255, 255, 255, .88); font-weight: 500; }
+.tile .t { position: relative; }
+.tile .pill { display: inline-block; margin-top: 12px; font-size: 10.5px; font-weight: 600; letter-spacing: .04em; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .16); color: #fff; }
+</style>
+</head>
+<body>
+<script>
+const q = new URLSearchParams(location.search);
+const SHOT = +(q.get('s') || 1);
+const fi = (l, c) => `<span class="fi" style="background:${c}">${l}</span>`;
+const C = { pink: '#E5579B', purple: '#9B6BF2', teal: '#12B5A6', blue: '#3E7BFA', orange: '#F2994A', green: '#3DAA6B', red: '#E5484D' };
+const ICONS = {
+  caret: '<path d="m9 6 6 6-6 6"/>', folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  colAdd: '<path d="M6 3h12v18l-6-4-6 4z"/><path d="M12 7v6M9 10h6"/>', colOn: '<path d="M6 3h12v18l-6-4-6 4z"/><path d="m9 10 2 2 4-4"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  unstar: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/><path d="M4 4l16 16"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', arrow: '<path d="M7 17 17 7M9 7h8v8"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
+  panelLeft: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>', check: '<path d="m5 12 5 5 9-10"/>',
+};
+const svg = (n, cls = '', filled = false) => `<svg class="${cls}" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`;
+const btn = (n, on, filled) => `<button class="btn-ic${on ? ' on' : ''}">${svg(n, '', filled)}</button>`;
+const acts = (...b) => `<span class="acts">${b.join('')}</span>`;
+
+if (q.has('tile')) {
+  document.body.style.background = '#fff';
+  document.body.innerHTML = `<div class="tile"><img src="../extension/icons/128.png" alt=""><div class="t"><b>Side3</b><span>Vertical tabs, Favorites<br>&amp; Collections for Chrome</span><em class="pill">FREE · OPEN SOURCE</em></div></div>`;
+} else {
+  const dark = SHOT === 2;
+  if (dark) document.body.classList.add('dark');
+  document.body.innerHTML = `<div class="win">
+    <div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i><div class="url">vercel.com/dashboard</div></div>
+    <div class="main"><div class="sp"><div class="sp-h"><img src="../extension/icons/32.png" alt="">Side3<span class="x">✕</span></div><div id="s3"></div></div>
+    <div class="page"><h1>Projects</h1><p>Overview of your deployments</p>
+      <div class="cards">${['marketing-site', 'mobile-app', 'docs'].map((n) => `<div class="card">${n}<div class="ln" style="width:70%"></div><div class="ln" style="width:42%"></div></div>`).join('')}</div>
+      <div class="card big">Recent deployments${[100, 90, 80, 85, 60].map((w) => `<div class="ln" style="width:${w}%"></div>`).join('')}</div></div></div></div>`;
+
+  const host = document.getElementById('s3');
+  const root = host.attachShadow({ mode: 'open' });
+  let css = document.getElementById('pcss').textContent;
+  css = css.replace(/@media \(prefers-color-scheme: dark\) \{\s*:root \{([\s\S]*?)\}\s*\}/, ':host(.dark) {$1}')
+    .replace(':root {', ':host {').replace(/html, body \{[^}]*\}/, '').replace(/(^|\n)body \{/, '$1.body {')
+    .replace(/:hover/g, '.hov').replace(/:focus-within/g, '.focus').replace(/:focus-visible/g, '.fv').replace(/:focus\b/g, '.focus');
+  css += `.body { height: 100%; contain: layout paint; }
+    .fi { display: inline-grid; place-items: center; flex: none; width: 16px; height: 16px; border-radius: 4px; color: #fff; font: 600 9px/1 Inter, sans-serif; }
+    .fav-tile .fi { width: 20px; height: 20px; border-radius: 5px; font-size: 11px; }
+    .ed-ico .fi { width: 18px; height: 18px; font-size: 10px; }
+    .qv { flex: 1; min-width: 0; color: var(--ink); white-space: nowrap; }
+    .qv.ph { color: var(--muted); }`;
+  if (dark) host.classList.add('dark');
+
+  const search = (qv) => `<header class="top"><div class="top-row"><label class="search${qv ? ' focus' : ''}">${svg('search')}<span class="qv${qv ? '' : ' ph'}">${qv || 'Search tabs, bookmarks or URL'}</span><kbd>Ctrl K</kbd></label><button class="btn-ic top-btn"${SHOT === 5 ? ' aria-expanded="true"' : ''}>${svg('panelLeft')}</button></div></header>`;
+  const favs = `<section class="sec" id="favSec"><div class="sec-h"><span>Favorites</span><span>5</span></div><div class="favs">${[['N', C.pink], ['M', C.purple], ['Y', C.teal], ['X', C.blue], ['G', C.orange]].map(([l, c], i) => `<button class="fav-tile${i === 3 ? '' : ' open'}">${fi(l, c)}<span class="dot"></span></button>`).join('')}</div></section>`;
+  const chips = `<section class="sec"><div class="sec-h"><span><span>Collections</span> <span class="hint">ⓘ</span></span><button class="link-btn">＋ New</button></div><nav class="chips">${[['Work', 1], ['01 Projects', 6, 1], ['02 Tools', 1], ['03 Learning', 1], ['04 Personal', 0], ['99 Archive', 0]].map(([n, c, on]) => `<button class="chip${on ? ' on' : ''}">${n}<span class="n">${c}</span></button>`).join('')}</nav></section>`;
+  const link = (l, c, t, host, open) => `<div class="row${open ? ' open-dot' : ''}">${fi(l, c)}<span class="t">${t}</span><span class="sub">${host}</span>${acts(btn('edit'), btn('trash'))}</div>`;
+  const folder = (t, n, kids) => `<div class="folder${kids ? ' open' : ''}"><div class="row">${svg('caret', 'caret')}${svg('folder', 'ic')}<span class="t">${t}</span><span class="sub">${n}</span>${acts(btn('edit'), btn('trash'))}</div><div class="kids">${kids || ''}</div></div>`;
+  const tree = `<section id="space" class="card tree">${folder('Infrastructure', 4, link('V', C.green, 'Vercel', 'vercel.com', 1) + link('S', C.pink, 'Supabase', 'supabase.com', 1) + link('C', C.orange, 'Cloudflare', 'cloudflare.com') + link('G', C.green, 'Domains', 'godaddy.com'))}${folder('Marketing', 1)}${folder('Research', 1)}${folder('Reading list', 0)}</section>`;
+  const tab = (l, c, t, { active, hov, fav, col } = {}) => `<div class="row${active ? ' active' : ''}${hov ? ' hov' : ''}${fav || col ? ' is-pinned' : ''}">${fi(l, c)}<span class="t">${t}</span>${acts(btn(col ? 'colOn' : 'colAdd', col), btn('star', fav, fav), btn('close'))}</div>`;
+  const group = (name, color, tabs) => `<div class="group" style="--gc:${color}"><button class="group-head"><span class="sq"></span><span class="gt">${name}</span><span class="n">${tabs.length}</span>${svg('caret', 'caret')}</button><div class="group-tabs">${tabs.join('')}</div></div>`;
+  const tabs = `<section class="sec"><div class="sec-h"><span><span>Open tabs</span> · <span>11</span></span><button class="link-btn muted">＋ New tab</button></div>
+    <div class="pinned">${[['M', C.purple], ['C', C.orange], ['N', C.pink]].map(([l, c]) => `<button class="pin">${fi(l, c)}</button>`).join('')}</div>
+    <div class="tabs">${tab('V', C.green, 'Vercel – Dashboard', { active: 1, col: 1 })}
+      ${group('Building', '#a274f0', [tab('C', C.orange, 'Claude', { hov: 1 }), tab('G', C.orange, 'GitHub · Pull requests', { fav: 1 }), tab('S', C.pink, 'Supabase – Table editor', { col: 1 })])}
+      ${group('Design', '#36b9c9', [tab('F', C.purple, 'Figma – Side3 UI kit'), tab('D', C.blue, 'Dribbble – Sidebar shots')])}</div></section>`;
+  const mainHTML = `<main id="main">${favs}${chips}${tree}${tabs}</main>`;
+
+  let h = '';
+  if (SHOT === 3) {
+    h = search('supa') + `<section id="results" class="results"><h4>Open tabs</h4><div class="row sel">${fi('S', C.pink)}<span class="t">Supabase – Table editor</span><span class="sub">switch</span></div>
+      <h4>Bookmarks</h4><div class="row two">${fi('S', C.pink)}<span class="t">Supabase<div class="path">01 Projects › Infrastructure</div></span></div>
+      <h4>Web</h4><div class="row">${svg('search', 'ic')}<span class="t">Search Google: “supa”</span></div></section>`;
+  } else {
+    h = search('') + mainHTML;
+  }
+  if (SHOT === 4) {
+    h += `<div class="editor-wrap"><form class="editor"><div class="ed-head"><span class="ed-ico">${fi('M', C.purple)}</span><div class="ed-title"><b>Edit Favorite</b><span>Icon on the Favorites bar</span></div>${btn('close')}</div>
+      <label class="field">Name<input class="focus" value="Gmail"></label><label class="field">Link<input value="https://mail.google.com/"></label>
+      <span class="ed-help">Leave the name empty to show only the icon. https:// is added if missing.</span>
+      <div class="ed-btns"><button type="button" class="btn danger">${svg('unstar')}Unpin</button><span class="sp"></span><button type="button" class="btn secondary">Cancel</button><button type="button" class="btn primary">Save</button></div>
+      <div class="ed-foot"><span>Enter to save</span><span>Esc to cancel</span><span>Right-click for more</span></div></form></div>`;
+  }
+  if (SHOT === 5) {
+    h += `<div class="guide" style="top:56px;right:12px"><div class="ed-head"><span class="ed-ico">${svg('panelLeft')}</span><div class="ed-title"><b>Move Side3 to the left</b><span>Like Arc: sidebar on the left</span></div>${btn('close')}</div>
+      <div class="g-ok">${svg('check')}<span>Side3 is on the left</span></div>
+      <ol class="g-steps"><li>Open Chrome Settings › Appearance.</li><li>Set “Side panel position” to Left. It applies right away.</li></ol>
+      <button class="btn primary">${svg('arrow')}Open Appearance settings</button><div class="ed-help">To move it back, choose Right in the same setting.</div></div>`;
+  }
+  root.innerHTML = `<style>${css}</style><div class="body">${h}</div>`;
+  if (SHOT === 2) root.getElementById('main').scrollTop = 300; // show the tab groups
+}
+</script>
+</body>
+</html>

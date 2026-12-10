@@ -1,6 +1,6 @@
 {
  "appName": {
-  "message": "Side3 – Vertical Tabs & Bookmarks"
+  "message": "Side3"
  },
  "appShort": {
   "message": "Side3"
@@ -226,5 +226,29 @@
  },
  "menuOpen": {
   "message": "Mở"
+ },
+ "sideGuideBtn": {
+  "message": "Chuyển Side3 sang trái"
+ },
+ "sideGuideTitle": {
+  "message": "Chuyển Side3 sang trái"
+ },
+ "sideGuideSub": {
+  "message": "Giống Arc: sidebar ở bên trái"
+ },
+ "sideGuideStep1": {
+  "message": "Mở Cài đặt Chrome › Giao diện."
+ },
+ "sideGuideStep2": {
+  "message": "Ở mục “Vị trí của bảng điều khiển bên”, chọn bên trái. Đổi xong có hiệu lực ngay."
+ },
+ "sideGuideOpen": {
+  "message": "Mở cài đặt Giao diện"
+ },
+ "sideGuideDone": {
+  "message": "Side3 đang ở bên trái"
+ },
+ "sideGuideBack": {
+  "message": "Muốn chuyển lại, chọn bên phải ở cùng mục đó."
  }
 }

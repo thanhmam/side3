@@ -1,5 +1,6 @@
 # Changelog
 
+- 1.3.5 — The extension is now named simply "Side3", matching the GitHub project. New button next to search: a short guide to moving Side3 to the left (Settings › Appearance › Side panel position), with a one-click link to that setting. It shows a check when Side3 is already on the left.
 - 1.3.4 — Fix: right-clicking a bookmark or Favorite no longer opens it; it only shows the menu. New "Open" item at the top of the menu.
 - 1.3.3 — Right-click menu with New folder: right-click empty space in a Collection, a folder, a bookmark or a Collection chip to create a folder there, then name it right away. The menu also has Open in background tab, Rename and Delete.
 - 1.3.2 — Delete bookmarks, folders and Collections: hover a row and click the trash icon, or right-click › Delete. Undo is one click away.

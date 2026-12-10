@@ -35,7 +35,7 @@ Works with the tabs and bookmarks you already have. No account, no tracking.</p>
 | Today tabs | Open tabs |
 | Spaces | Chrome profiles (one profile per Space) |
 
-Tip: to put the side panel on the left like Arc, open `chrome://settings/appearance` and set **Side panel** to **Show on left**.
+Tip: to put the side panel on the left like Arc, click the panel button next to the search box in Side3, or open `chrome://settings/appearance` and set **Side panel position** to **Left**.
 
 ## Install
 
@@ -72,6 +72,7 @@ extension/        the Chrome extension (Manifest V3, plain HTML/CSS/JS, no build
   fonts/          Inter (SIL Open Font License)
 docs/             screenshots, promo tile, privacy policy
 design/           design system (DESIGN.md) and the design canvas source
+promo/            store screenshots (shots.js) and promo videos (render.js), built from the real CSS
 ```
 
 ## Contributing

@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Side3 promo (16:9)</title>
+<!-- Side3 landscape promo. Every frame is a pure function of time: renderAt(t).
+     render.js inlines the real extension/sidepanel.css into #pcss, captures each frame
+     in headless Chrome and encodes the video. Open stage.built.html to scrub by hand (?t=12.5). -->
+<link rel="stylesheet" href="../extension/fonts.css">
+<style id="pcss" media="not all">/*__PANEL_CSS__*/</style>
+<style>
+:root { --stage: #F5F4FF; --ind: #5B5BD6; }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--stage); }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #17181C; -webkit-font-smoothing: antialiased; }
+.abs { position: absolute; }
+.glow { position: absolute; border-radius: 50%; pointer-events: none; }
+#g1 { width: 1700px; height: 1700px; background: radial-gradient(closest-side, rgba(124, 112, 255, .32), rgba(124, 112, 255, 0)); }
+#g2 { width: 1100px; height: 1100px; background: radial-gradient(closest-side, rgba(255, 150, 200, .30), rgba(255, 150, 200, 0)); }
+#grid { inset: 0; background-image: radial-gradient(rgba(40, 40, 110, .10) 1px, transparent 1.4px); background-size: 32px 32px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 68% 50%, #000 15%, transparent 72%); }
+
+/* ---------- browser window (1240 x 800, scaled by the camera) ---------- */
+#cam { left: 0; top: 0; width: 1240px; height: 800px; transform-origin: 0 0; }
+#win { position: absolute; inset: 0; border-radius: 16px; overflow: hidden; background: #DFE3EA; color: #1F2328;
+  box-shadow: 0 50px 120px rgba(70, 60, 160, .22), 0 12px 30px rgba(70, 60, 160, .10), 0 0 0 1px rgba(30, 30, 80, .08); }
+.strip { position: absolute; left: 0; right: 0; top: 0; height: 40px; display: flex; align-items: flex-end; padding-right: 8px; }
+.lights { display: flex; gap: 8px; padding: 0 16px 0 16px; align-self: center; }
+.lights i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+.ctab { height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 12px; color: #3C4043; border-radius: 10px 10px 0 0; min-width: 0; position: relative; flex: none; }
+.ctab .tt { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; flex: 1; }
+.ctab .x { color: #80868B; font-size: 13px; }
+.ctab.on { background: #fff; color: #1F1F1F; }
+.ctab.grp::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; height: 2px; border-radius: 2px; background: #5B8DEF; }
+.ctab.pinned { padding: 0 13px; }
+.gl { height: 22px; align-self: center; margin: 0 4px 0 6px; padding: 0 10px; border-radius: 7px; background: #5B8DEF; color: #fff; font-size: 12px; font-weight: 600; display: flex; align-items: center; flex: none; }
+.newtab { width: 28px; height: 28px; display: grid; place-items: center; color: #5F6368; align-self: center; margin-left: 6px; font-size: 18px; }
+.toolbar { position: absolute; left: 0; right: 0; top: 40px; height: 44px; background: #fff; display: flex; align-items: center; gap: 4px; padding: 0 10px; }
+.tb { width: 30px; height: 30px; display: grid; place-items: center; color: #5F6368; border-radius: 50%; flex: none; }
+.tb svg { width: 18px; height: 18px; }
+.omni { flex: 1; height: 34px; border-radius: 17px; background: #EFF1F5; display: flex; align-items: center; gap: 10px; padding: 0 14px; font-size: 14px; color: #1F1F1F; min-width: 0; margin: 0 6px; }
+.omni svg { width: 15px; height: 15px; color: #5F6368; flex: none; }
+.omni .u { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.omni .u i { font-style: normal; color: #70757A; }
+.tb.ext { background: #E6E6FA; border-radius: 9px; }
+.tb.ext img { width: 18px; height: 18px; }
+.avatar { width: 26px; height: 26px; border-radius: 50%; background: #5B5BD6; color: #fff; font-size: 12px; font-weight: 600; display: grid; place-items: center; margin: 0 4px; flex: none; }
+.wbody { position: absolute; left: 0; right: 0; top: 84px; bottom: 0; background: #EEF0F4; }
+#page { position: absolute; top: 0; width: 872px; height: 716px; background: #fff; overflow: hidden; }
+#sp { position: absolute; top: 0; width: 352px; height: 708px; border-radius: 12px; overflow: hidden; background: #F3F4F7; border: 1px solid #DADDE3; display: flex; flex-direction: column; }
+.sp-head { height: 40px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; background: #fff; border-bottom: 1px solid #E4E6EC; font-size: 13px; font-weight: 600; color: #1F2328; }
+.sp-head img { width: 16px; height: 16px; }
+.sp-head .sp { flex: 1; }
+.sp-head i { width: 26px; height: 26px; display: grid; place-items: center; color: #5F6368; }
+.sp-head svg { width: 15px; height: 15px; }
+#s3 { flex: 1; min-height: 0; position: relative; }
+
+/* letter icons, like the store screenshots */
+.fi { display: inline-grid; place-items: center; flex: none; width: 16px; height: 16px; border-radius: 4px; color: #fff; font: 600 9px/1 Inter, sans-serif; }
+
+/* pointer, click ripple, drag image */
+#cursor { position: absolute; left: 0; top: 0; width: 26px; height: 32px; pointer-events: none; z-index: 60; transform-origin: 3px 2px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35)); }
+.ripple { position: absolute; border-radius: 50%; pointer-events: none; z-index: 59; border: 2.5px solid #6D6DF2; }
+#ghost { position: absolute; z-index: 58; pointer-events: none; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; width: 230px; border-radius: 8px;
+  background: #fff; border: 1px solid #E4E6EC; box-shadow: 0 10px 24px rgba(16, 18, 24, .18); font-size: 13px; color: #17181C; }
+#ghost .t { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#fly { position: absolute; z-index: 58; pointer-events: none; width: 20px; height: 20px; border-radius: 5px; font-size: 11px; }
+
+/* ---------- page mocks ---------- */
+.pg { position: absolute; inset: 0; font-size: 13px; color: #1F2328; }
+.bar { height: 9px; border-radius: 5px; background: #E9EBF0; margin: 10px 0; }
+.sp1 { flex: 1; }
+/* code host repo */
+.gh-top { height: 52px; background: #F6F8FA; display: flex; align-items: center; gap: 12px; padding: 0 22px; font-size: 15px; }
+.gh-mark { width: 26px; height: 26px; border-radius: 50%; background: #1F2328; }
+.gh-path b { font-weight: 600; } .gh-path i { font-style: normal; color: #8C959F; margin: 0 3px; }
+.gh-badge { font-size: 11px; border: 1px solid #D0D7DE; border-radius: 999px; padding: 1px 8px; color: #59636E; }
+.gh-btn { font-size: 12px; border: 1px solid #D0D7DE; border-radius: 6px; padding: 5px 10px; background: #fff; }
+.gh-tabs { display: flex; gap: 22px; padding: 0 22px; height: 40px; align-items: stretch; border-bottom: 1px solid #D8DEE4; font-size: 13px; color: #59636E; background: #F6F8FA; }
+.gh-tabs span { display: flex; align-items: center; }
+.gh-tabs .on { color: #1F2328; font-weight: 600; box-shadow: inset 0 -2px 0 #FD8C73; }
+.gh-tabs em { font-style: normal; background: #E7EBEF; border-radius: 999px; padding: 0 6px; font-size: 11px; margin-left: 5px; }
+.gh-body { display: flex; gap: 24px; padding: 20px 22px; }
+.gh-col { flex: 1; min-width: 0; }
+.gh-files { border: 1px solid #D8DEE4; border-radius: 8px; overflow: hidden; }
+.gh-fh { background: #F6F8FA; padding: 10px 14px; display: flex; gap: 8px; align-items: center; font-size: 12px; color: #59636E; border-bottom: 1px solid #D8DEE4; }
+.gh-fh b { color: #1F2328; font-weight: 600; }
+.gh-fh .av { width: 18px; height: 18px; border-radius: 50%; background: #5B5BD6; }
+.gh-f { display: flex; align-items: center; gap: 10px; padding: 7px 14px; border-top: 1px solid #EEF1F4; font-size: 13px; }
+.gh-f .ic { width: 15px; height: 12px; border-radius: 2px; background: #54AEFF; }
+.gh-f .ic.file { width: 12px; height: 14px; background: #D0D7DE; }
+.gh-f i { font-style: normal; color: #8C959F; font-size: 12px; }
+.gh-readme { margin-top: 16px; border: 1px solid #D8DEE4; border-radius: 8px; padding: 16px 18px; }
+.gh-readme .hh { font-size: 22px; font-weight: 600; }
+.gh-readme img { width: 100%; border-radius: 6px; margin-top: 8px; display: block; }
+.gh-about { width: 210px; flex: none; font-size: 13px; line-height: 1.5; color: #59636E; }
+.gh-about b { font-size: 14px; color: #1F2328; display: block; margin-bottom: 6px; }
+.gh-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.gh-tags span { font-size: 11px; color: #0969DA; background: #DDF4FF; border-radius: 999px; padding: 2px 9px; font-weight: 500; }
+/* developer docs */
+.dc-top { height: 56px; border-bottom: 1px solid #E3E5E8; display: flex; align-items: center; gap: 12px; padding: 0 24px; font-size: 16px; font-weight: 500; color: #3C4043; }
+.dc-logo { width: 24px; height: 24px; border-radius: 7px; background: #1A73E8; }
+.dc-search { width: 230px; height: 34px; border-radius: 8px; background: #F1F3F4; color: #80868B; font-size: 13px; display: flex; align-items: center; padding: 0 12px; font-weight: 400; }
+.dc-body { display: flex; }
+.dc-nav { width: 190px; padding: 18px 18px; border-right: 1px solid #EEF0F2; height: 660px; }
+.dc-nav .bar.on { background: #D3E3FD; height: 26px; border-radius: 13px; margin: 6px -8px; }
+.dc-main { flex: 1; padding: 22px 38px; }
+.dc-crumb { font-size: 12px; color: #5F6368; }
+.dc-h { font-size: 34px; font-weight: 500; margin: 10px 0 10px; letter-spacing: -.01em; }
+.dc-p { font-size: 14px; line-height: 1.6; color: #3C4043; max-width: 560px; }
+.dc-code { margin: 18px 0; background: #1E1F24; border-radius: 10px; padding: 16px 18px; font: 500 12.5px/1.75 Consolas, ui-monospace, monospace; color: #C9D1D9; white-space: pre; }
+.dc-code .k { color: #FF7B72; } .dc-code .s { color: #A5D6FF; } .dc-code .f { color: #D2A8FF; } .dc-code .c { color: #8B949E; }
+.dc-h2 { font-size: 20px; font-weight: 500; margin-top: 6px; }
+.dc-chips span { display: inline-block; font-size: 12px; border: 1px solid #DADCE0; border-radius: 999px; padding: 3px 10px; margin: 10px 6px 0 0; color: #3C4043; }
+/* design tool */
+.fg-top { height: 44px; background: #2C2C2C; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: #fff; font-size: 13px; }
+.fg-top .t { flex: 1; text-align: center; color: #E6E6E6; }
+.fg-top .t b { font-weight: 600; color: #fff; }
+.fg-top .b { width: 26px; height: 26px; border-radius: 6px; background: #3A3A3A; }
+.fg-top .b.on { background: #5B5BD6; }
+.fg-top .share { background: #5B5BD6; border-radius: 6px; padding: 6px 12px; font-weight: 600; font-size: 12px; }
+.fg-body { display: flex; height: 672px; }
+.fg-side { width: 190px; background: #fff; border-right: 1px solid #E6E6E6; padding: 14px 10px; font-size: 12px; color: #333; }
+.fg-side b { font-size: 12px; display: block; margin: 0 6px 10px; }
+.fg-layer { display: flex; align-items: center; gap: 8px; padding: 6px 6px; border-radius: 5px; }
+.fg-layer.on { background: #E6E6FA; }
+.fg-layer i { width: 10px; height: 10px; border: 1.5px solid #8A8A8A; border-radius: 2px; }
+.fg-canvas { flex: 1; background: #E8E8EC; position: relative; overflow: hidden; }
+.fg-frame { position: absolute; }
+.fg-frame > span { font-size: 11px; color: #6B6B6B; display: block; margin-bottom: 6px; }
+.fg-frame .box { background: #fff; border-radius: 4px; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); overflow: hidden; position: relative; }
+.fg-frame.sel .box { outline: 2px solid #5B5BD6; }
+.fg-frame .box img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fg-props { width: 170px; background: #fff; border-left: 1px solid #E6E6E6; padding: 14px 12px; font-size: 11px; color: #555; }
+.fg-props b { display: block; font-size: 12px; color: #222; margin-bottom: 8px; }
+.sw { display: flex; gap: 10px; flex-wrap: wrap; padding: 14px; }
+.sw div { width: 74px; font-size: 10px; color: #555; }
+.sw div i { display: block; height: 54px; border-radius: 8px; margin-bottom: 6px; border: 1px solid rgba(0, 0, 0, .08); }
+.ty { padding: 14px 18px; color: #17181C; }
+.ty div { display: flex; align-items: baseline; gap: 14px; margin: 6px 0; }
+.ty span { font-size: 10px; color: #777; width: 70px; }
+/* settings */
+.st-top { height: 64px; display: flex; align-items: center; gap: 14px; padding: 0 24px; font-size: 20px; color: #1F1F1F; }
+.st-logo { width: 26px; height: 26px; border-radius: 50%; background: #E8EAED; display: grid; place-items: center; color: #5F6368; font-size: 16px; }
+.st-search { margin-left: 70px; width: 400px; height: 40px; border-radius: 20px; background: #E9EEF6; font-size: 14px; color: #5F6368; display: flex; align-items: center; padding: 0 16px; }
+.st-body { display: flex; }
+.st-nav { width: 226px; padding: 4px 0; }
+.st-nav div { height: 38px; display: flex; align-items: center; gap: 14px; padding: 0 24px; font-size: 14px; color: #1F1F1F; border-radius: 0 19px 19px 0; margin-right: 12px; }
+.st-nav div i { width: 18px; height: 18px; border-radius: 5px; background: #C4C7CC; flex: none; }
+.st-nav div.on { background: #D3E3FD; color: #041E49; font-weight: 500; }
+.st-nav div.on i { background: #0B57D0; }
+.st-main { flex: 1; padding: 4px 34px 0 14px; }
+.st-h { font-size: 16px; font-weight: 500; margin: 8px 0 12px; color: #1F1F1F; }
+.st-card { background: #fff; border-radius: 12px; box-shadow: 0 1px 2px rgba(60, 64, 67, .3), 0 1px 3px 1px rgba(60, 64, 67, .15); }
+.st-row { display: flex; align-items: center; justify-content: space-between; min-height: 58px; padding: 0 20px; border-top: 1px solid #E6E8EB; font-size: 14px; position: relative; color: #1F1F1F; }
+.st-row:first-child { border-top: 0; border-radius: 12px 12px 0 0; }
+.st-row small { display: block; color: #5F6368; font-size: 13px; margin-top: 2px; }
+.st-seg { display: flex; border: 1px solid #C4C7C5; border-radius: 18px; overflow: hidden; }
+.st-seg i { font-style: normal; padding: 6px 14px; font-size: 13px; }
+.st-seg i.on { background: #D3E3FD; }
+.tog { width: 36px; height: 20px; border-radius: 10px; background: #C4C7C5; position: relative; }
+.tog::after { content: ""; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+.tog.on { background: #0B57D0; } .tog.on::after { left: 19px; }
+.st-sel { min-width: 150px; height: 36px; border: 1px solid #747775; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px; font-size: 14px; background: #fff; }
+.st-sel.hov, .st-sel.open { background: #F1F3F4; }
+.st-sel svg { width: 14px; height: 14px; color: #444; }
+.st-menu { position: absolute; right: 20px; top: 50px; width: 170px; background: #fff; border-radius: 8px; box-shadow: 0 4px 18px rgba(0, 0, 0, .22); padding: 6px 0; z-index: 5; }
+.st-opt { height: 36px; display: flex; align-items: center; gap: 10px; padding: 0 14px; font-size: 14px; }
+.st-opt.hov { background: #E8EAED; }
+.st-opt .ck { width: 16px; color: #0B57D0; font-weight: 600; }
+
+/* ---------- stage text ---------- */
+#fade { left: 0; top: 0; width: 1060px; height: 1080px; pointer-events: none;
+  background: linear-gradient(90deg, var(--stage) 0, var(--stage) 690px, rgba(245, 244, 255, .86) 790px, rgba(245, 244, 255, 0) 1060px); }
+.cap { position: absolute; left: 120px; top: 0; width: 620px; height: 1080px; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+.kick { display: flex; align-items: center; gap: 14px; font-size: 16px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #6B6F85; }
+.kick .num { font-size: 15px; letter-spacing: .02em; color: #fff; background: var(--ind); border-radius: 8px; padding: 5px 10px; font-variant-numeric: tabular-nums; }
+.hl { font-size: 68px; line-height: 1.06; font-weight: 600; letter-spacing: -.028em; color: #15161C; }
+.hl .ln { display: block; overflow: hidden; padding-bottom: 8px; margin-bottom: -8px; }
+.hl .ln > span { display: inline-block; }
+.hl em { font-style: normal; color: #5B5BD6; }
+.sub { font-size: 24px; line-height: 1.5; color: #5D6275; max-width: 520px; }
+#keys { left: 120px; top: 780px; display: flex; gap: 12px; align-items: center; height: 64px; }
+.key { min-width: 62px; height: 60px; padding: 0 20px; border-radius: 14px; background: linear-gradient(#FFFFFF, #F2F2FA); border: 1px solid #D9DAE8;
+  box-shadow: 0 5px 0 #D2D3E6, 0 12px 26px rgba(70, 60, 160, .14); display: grid; place-items: center; font-size: 23px; font-weight: 600; color: #23243A; }
+.key.down { background: linear-gradient(#6A6AE6, #5B5BD6); border-color: #5B5BD6; color: #fff; box-shadow: 0 1px 0 #4646B8, 0 6px 18px rgba(91, 91, 214, .35); }
+.plus { color: #9A9DB3; font-size: 24px; font-weight: 500; }
+#prog { left: 120px; top: 980px; display: flex; gap: 10px; align-items: center; }
+#prog .seg { width: 54px; height: 4px; border-radius: 2px; background: rgba(30, 30, 90, .10); overflow: hidden; }
+#prog .seg i { display: block; height: 100%; width: 0; background: var(--ind); }
+#brand { left: 120px; top: 80px; display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+#brand img { width: 32px; height: 32px; }
+#brand span { color: #7A7F95; font-weight: 500; font-size: 16px; margin-left: 8px; letter-spacing: 0; }
+#intro { inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center; }
+#intro img { width: 136px; height: 136px; }
+#intro .wm { font-size: 140px; font-weight: 600; letter-spacing: -.045em; line-height: 1; }
+#intro .tg { font-size: 36px; color: #3D4154; font-weight: 500; letter-spacing: -.01em; }
+#intro .tg2 { font-size: 18px; color: #8A8EA3; letter-spacing: .2em; text-transform: uppercase; font-weight: 600; margin-top: 6px; }
+#outro { left: 120px; top: 0; height: 1080px; width: 760px; display: flex; flex-direction: column; justify-content: center; gap: 30px; }
+#outro .r1 { display: flex; align-items: center; gap: 24px; }
+#outro img { width: 92px; height: 92px; }
+#outro .wm { font-size: 116px; font-weight: 600; letter-spacing: -.045em; line-height: 1; }
+#outro .tg { font-size: 34px; line-height: 1.3; color: #3D4154; font-weight: 500; letter-spacing: -.01em; max-width: 640px; }
+#outro .pills { display: flex; gap: 12px; flex-wrap: wrap; }
+#outro .pill { font-size: 19px; font-weight: 500; color: #2E3142; padding: 10px 18px; border-radius: 999px; border: 1px solid #D9DAE8; background: rgba(255, 255, 255, .75); }
+#outro .gh { font-size: 26px; color: #5B5BD6; font-weight: 600; letter-spacing: -.005em; }
+#outro .gh span { color: #8A8EA3; font-weight: 500; }
+#black { inset: 0; background: var(--stage); pointer-events: none; }
+
+/* ---------- vertical 9:16 (?v). TikTok safe zone: keep clear of the top 160px,
+   the bottom 480px (caption, music) and the right 140px (like/comment/share). ---------- */
+html.v, html.v body, .v #stage { width: 1080px; height: 1920px; }
+.v #fade { left: 0; top: 0; width: 1080px; height: 640px; background: linear-gradient(180deg, var(--stage) 0, var(--stage) 470px, rgba(245, 244, 255, 0) 640px); }
+.v .cap { left: 72px; top: 236px; width: 840px; height: auto; justify-content: flex-start; gap: 20px; }
+.v .kick { font-size: 18px; }
+.v .hl { font-size: 74px; }
+.v .sub { font-size: 29px; max-width: 840px; }
+.v #brand { left: 72px; top: 168px; }
+.v #keys { left: 540px; width: 380px; top: 1230px; justify-content: center; }
+.v #prog { left: 538px; top: 184px; }
+.v #intro { padding-bottom: 300px; }
+.v #intro .tg { font-size: 40px; }
+.v #outro { left: 72px; top: 236px; width: 840px; height: auto; justify-content: flex-start; gap: 26px; }
+.v #outro .tg { font-size: 38px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="glow" id="g1"></div>
+  <div class="glow" id="g2"></div>
+  <div class="abs" id="grid"></div>
+
+  <div class="abs" id="cam">
+    <div id="win">
+      <div class="strip" id="strip"></div>
+      <div class="toolbar" id="toolbar"></div>
+      <div class="wbody">
+        <div id="page"></div>
+        <div id="sp">
+          <div class="sp-head"><img src="../extension/icons/32.png" alt=""><span>Side3</span><span class="sp"></span>
+            <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5M9 3h6l-1 7 3 3H7l3-3z"/></svg></i>
+            <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></i>
+          </div>
+          <div id="s3"></div>
+        </div>
+      </div>
+      <div class="ripple" id="rip"></div>
+      <div id="ghost"></div>
+      <div class="fi" id="fly"></div>
+      <svg id="cursor" viewBox="0 0 26 32"><path d="M3 2v22.5l5.6-5.4 3.9 9.1 4-1.7-3.9-9h7.9z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+
+  <div class="abs" id="fade"></div>
+  <div id="caps"></div>
+  <div class="abs" id="keys"></div>
+  <div class="abs" id="prog"></div>
+  <div class="abs" id="brand"><img src="../extension/icons/128.png" alt="">Side3<span>for Google Chrome</span></div>
+
+  <div class="abs" id="intro">
+    <img src="../extension/icons/128.png" alt="">
+    <div class="wm">Side3</div>
+    <div class="tg">Arc-style vertical tabs for Chrome.</div>
+    <div class="tg2">Favorites · Collections · Instant search</div>
+  </div>
+
+  <div class="abs" id="outro">
+    <div class="r1"><img src="../extension/icons/128.png" alt=""><div class="wm">Side3</div></div>
+    <div class="tg">Vertical tabs, Favorites and Collections, right in Chrome’s side panel.</div>
+    <div class="pills"><span class="pill">Free &amp; open source</span><span class="pill">No account</span><span class="pill">No tracking</span></div>
+    <div class="gh">github.com/thanhmam/side3 <span>· MIT</span></div>
+  </div>
+  <div class="abs" id="black"></div>
+</div>
+
+<script>
+/* ================= helpers ================= */
+const V = new URLSearchParams(location.search).has('v');
+if (V) document.documentElement.classList.add('v');
+const $ = (s) => document.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, p) => a + (b - a) * p;
+const E = {
+  io: (p) => (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2),
+  out: (p) => 1 - Math.pow(1 - p, 3),
+  back: (p) => { const c1 = 1.6, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); },
+};
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+/* ================= timeline (seconds) ================= */
+const T = {
+  clickApi: 4.45, clickFigma: 5.55, collapse: 6.65,
+  star: 9.85, tilePop: 10.3,
+  chipDesign: 13.35, dragDown: 14.55, drop: 15.8,
+  ctrlK: 18.7, keys: [19.2, 19.42, 19.64], down: 20.5, enter: 21.3,
+  rclick: 24.25, del: 25.25, undo: 26.35,
+  sideBtn: 29.55, guideClose: 31.5,
+  outro: 32.4, end: 37.4,
+};
+const SCENES = [
+  { t: [3.0, 8.4], cin: 3.55, n: '01', k: 'Vertical tabs', h: ['Every open tab,', 'in <em>one clean list.</em>'], s: 'Pinned tabs become icons. Tab groups get their own cards.' },
+  { t: [8.4, 12.6], n: '02', k: 'Favorites', h: ['Pin a site.', '<em>One click</em> away.'], s: 'Links on your Bookmarks Bar become tiles.' },
+  { t: [12.6, 18.0], n: '03', k: 'Collections', h: ['Bookmark folders', 'become <em>Collections.</em>'], s: 'Switch in one click. Drag a tab in to save it.' },
+  { t: [18.0, 23.4], n: '04', k: 'Instant search', h: ['Find <em>any tab</em>', 'or bookmark.'], s: 'Ctrl K, type a few letters, press Enter.' },
+  { t: [23.4, 28.4], n: '05', k: 'Edit in place', h: ['<em>Right-click</em> to edit,', 'move or delete.'], s: 'Every delete can be undone.' },
+  { t: [28.4, 32.4], n: '06', k: 'Left or right', h: ['Lives <em>on the left,</em>', 'like Arc.'], s: 'Prefer the right? It’s one Chrome setting, and Side3 shows you where.' },
+];
+const MOVES = [
+  { t: [3.6, 4.3], to: { k: 'tab-api', ax: .35 } },
+  { t: [4.9, 5.4], to: { k: 'tab-figma', ax: .35 } },
+  { t: [5.95, 6.5], to: { k: 'grp-res', ax: .3 } },
+  { t: [8.5, 9.1], to: { k: 'tab-figma', ax: .5 } },
+  { t: [9.3, 9.7], to: { k: 'tab-figma-star' } },
+  { t: [10.6, 11.2], to: { k: 'fav-figma' } },
+  { t: [12.7, 13.2], to: { k: 'chip-design' } },
+  { t: [13.8, 14.4], to: { k: 'tab-figma', ax: .3 } },
+  { t: [14.6, 15.6], to: { k: 'space', ax: .45, ay: .72 } },
+  { t: [17.9, 18.5], to: { x: 560, y: 470 } },
+  { t: [23.5, 24.1], to: { k: 'bm-type', ax: .35 } },
+  { t: [24.6, 25.1], to: { k: 'mi-delete', ax: .3 } },
+  { t: [25.6, 26.2], to: { k: 'toast-undo' } },
+  { t: [28.6, 29.4], to: { k: 'side-btn' } },
+  { t: [30.8, 31.3], to: { k: 'guide-x' } },
+];
+const CURSOR0 = { x: 520, y: 430 };
+const CLICKS = [T.clickApi, T.clickFigma, T.collapse, T.star, T.chipDesign, T.dragDown, T.rclick, T.del, T.undo, T.sideBtn, T.guideClose];
+const CAM = V ? [
+  { t: [0, 0], s: .74, f: [620, 400], c: [530, 1010] },
+  { t: [3.0, 3.9], s: 1.3, f: [184, 440], c: [72 + 176 * 1.3, 1023] },
+  { t: [T.outro, T.outro + 1.2], s: .7, f: [620, 400], c: [530, 1110] },
+] : [
+  { t: [0, 0], s: .9, f: [620, 400], c: [1280, 560] },
+  { t: [3.0, 3.9], s: 1.32, f: [184, 440], c: [1040, 540] },
+  { t: [28.5, 29.3], s: 1.3, f: [184, 330], c: [1040, 520] },
+  { t: [T.outro, T.outro + 1.2], s: .78, f: [620, 400], c: [1420, 560] },
+];
+/* Sounds for render.js: clicks, key presses, scene whooshes, pops. */
+window.SFX = {
+  click: CLICKS.filter((c) => c !== T.rclick).concat([T.drop]),
+  rclick: [T.rclick],
+  key: [T.ctrlK, ...T.keys, T.down, T.enter],
+  whoosh: [2.35, ...SCENES.map((s) => s.t[0]).slice(1), T.outro],
+  pop: [0.2, T.tilePop, T.drop + 0.05, T.undo + 0.05],
+  end: T.end,
+};
+
+/* ================= content ================= */
+const SITES = {
+  github: ['G', '#24292F'], gmail: ['M', '#E5484D'], cal: ['31', '#3E7BFA'], youtube: ['Y', '#F04438'], chrome: ['C', '#3E7BFA'],
+  figma: ['F', '#9B6BF2'], linear: ['L', '#5E6AD2'], notion: ['N', '#E5579B'], docs: ['D', '#2D9CDB'], lucide: ['I', '#F2994A'],
+  type: ['T', '#12B5A6'], settings: ['⚙', '#5F6368'],
+};
+const fi = (site, extra = '') => { const [l, c] = SITES[site]; return `<span class="fi ${extra}" style="background:${c}${l.length > 1 ? ';font-size:8px' : ''}">${l}</span>`; };
+const TABS = {
+  gmail: { site: 'gmail', title: 'Inbox (3) – Mail', url: 'mail.google.com/mail/u/0/#inbox', pinned: true },
+  cal: { site: 'cal', title: 'Calendar – Week of Dec 8', url: 'calendar.google.com/calendar/r/week', pinned: true },
+  gh: { site: 'github', title: 'thanhmam/side3: Arc-style vertical tabs', url: 'github.com/thanhmam/side3', page: 'repo' },
+  api: { site: 'chrome', title: 'chrome.sidePanel | API reference', url: 'developer.chrome.com/docs/extensions/reference/api/sidePanel', group: 1, page: 'api' },
+  mv3: { site: 'chrome', title: 'What is Manifest V3?', url: 'developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3', group: 1, page: 'api' },
+  figma: { site: 'figma', title: 'Side3 UI kit – Figma', url: 'figma.com/design/side3-ui-kit', page: 'kit' },
+  yt: { site: 'youtube', title: 'Lo-fi beats to code to', url: 'youtube.com/watch?v=lofi-code', page: 'repo' },
+  ds: { site: 'figma', title: 'Design system – Figma', url: 'figma.com/design/design-system', page: 'ds' },
+  set: { site: 'settings', title: 'Settings – Appearance', url: 'chrome://settings/appearance', page: 'settings' },
+};
+const BASE_TABS = ['gmail', 'cal', 'gh', 'api', 'mv3', 'figma', 'yt'];
+const WORK = [
+  { f: 'Sprint 24', k: 'sprint', kids: [
+    { t: 'Roadmap', site: 'linear', url: 'linear.app/side3/roadmap' },
+    { t: 'Q1 planning', site: 'docs', url: 'docs.google.com/document/q1' },
+    { t: 'Bug triage', site: 'linear', url: 'linear.app/side3/triage' }] },
+  { t: 'Team standup notes', k: 'standup', site: 'notion', url: 'notion.so/team/standup' },
+  { t: 'Release checklist', k: 'release', site: 'github', url: 'github.com/thanhmam/side3/issues/12' },
+];
+const DESIGN = [
+  { f: 'Moodboard', k: 'mood', kids: [
+    { t: 'Moodboard refs', site: 'figma', url: 'figma.com/board/moodboard' },
+    { t: 'Arc screenshots', site: 'notion', url: 'notion.so/arc-screens' }] },
+  { t: 'Design system', k: 'ds', site: 'figma', url: 'figma.com/design/design-system' },
+  { t: 'Icon set', k: 'icons', site: 'lucide', url: 'lucide.dev/icons' },
+  { t: 'Type scale', k: 'type', site: 'type', url: 'typescale.com' },
+];
+const SAVED = { t: 'Side3 UI kit – Figma', k: 'saved', site: 'figma', url: 'figma.com/design/side3-ui-kit' };
+const hostOf = (u) => u.split('/')[0].replace(/^www\./, '');
+const countLinks = (nodes) => nodes.reduce((s, n) => s + (n.kids ? n.kids.length : 1), 0);
+
+/* Side3's own stroke icons (copied from extension/sidepanel.js). */
+const ICONS = {
+  caret: '<path d="m9 6 6 6-6 6"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  colAdd: '<path d="M6 3h12v18l-6-4-6 4z"/><path d="M12 7v6M9 10h6"/>',
+  colOn: '<path d="M6 3h12v18l-6-4-6 4z"/><path d="m9 10 2 2 4-4"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  arrow: '<path d="M7 17 17 7M9 7h8v8"/>',
+  folderAdd: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
+  panelLeft: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+  back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  fwd: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  reload: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
+  tune: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+  puzzle: '<path d="M9 4h4v3a2 2 0 1 0 4 0V4h3v6h-3a2 2 0 1 0 0 4h3v6h-6v-3a2 2 0 1 0-4 0v3H4v-6h3a2 2 0 1 0 0-4H4V4z"/>',
+  chev: '<path d="m6 9 6 6 6-6"/>',
+  check: '<path d="m5 12 5 5 9-10"/>',
+};
+const svg = (name, cls = '', filled = false) => `<svg class="${cls}" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+const btnIc = (name, k, { on = false, filled = false } = {}) => `<button class="btn-ic${on ? ' on' : ''}"${k ? ` data-k="${k}"` : ''}>${svg(name, '', filled)}</button>`;
+
+/* ================= state at time t ================= */
+function stateAt(t) {
+  const S = { t };
+  S.tabs = [...BASE_TABS]; if (t >= T.enter) S.tabs.push('ds');
+  const changes = [[0, 'gh'], [T.clickApi, 'api'], [T.clickFigma, 'figma'], [T.enter, 'ds']].filter((c) => c[0] <= t);
+  [S.since, S.active] = changes[changes.length - 1];
+  S.collapsed = t >= T.collapse;
+  S.favs = ['github', 'gmail', 'cal', 'youtube']; if (t >= T.star) S.favs.push('figma');
+  S.figmaFav = t >= T.star;
+  S.space = t >= T.chipDesign ? 'design' : 'work';
+  S.saved = t >= T.drop;
+  S.dragging = t >= T.dragDown + .05 && t < T.drop;
+  S.typed = T.keys.filter((k) => k <= t).length;
+  S.focus = t >= T.ctrlK && t < T.enter;
+  S.query = S.focus ? 'fig'.slice(0, S.typed) : '';
+  S.sel = t >= T.down ? 1 : 0;
+  S.menu = t >= T.rclick && t < T.del;
+  S.guide = t >= T.sideBtn && t < T.guideClose;
+  S.slide = 1; // Side3 sits on the left the whole time
+  return S;
+}
+
+/* ================= window chrome ================= */
+let lastStrip = '', lastToolbar = '', lastPage = '';
+function renderChrome(S) {
+  const pins = S.tabs.filter((id) => TABS[id].pinned), rest = S.tabs.filter((id) => !TABS[id].pinned);
+  const shown = rest.filter((id) => !(TABS[id].group && S.collapsed));
+  const w = Math.min(210, (1240 - 92 - pins.length * 42 - 90 - 44) / shown.length);
+  let h = '<div class="lights"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i></div>';
+  for (const id of pins) h += `<div class="ctab pinned${S.active === id ? ' on' : ''}">${fi(TABS[id].site)}</div>`;
+  let gl = false;
+  for (const id of rest) {
+    const tb = TABS[id];
+    if (tb.group && !gl) { h += '<span class="gl">Research</span>'; gl = true; }
+    if (tb.group && S.collapsed) continue;
+    h += `<div class="ctab${S.active === id ? ' on' : ''}${tb.group ? ' grp' : ''}" style="width:${w}px">${fi(tb.site)}<span class="tt">${esc(tb.title)}</span><span class="x">×</span></div>`;
+  }
+  h += '<span class="newtab">+</span>';
+  if (h !== lastStrip) { $('#strip').innerHTML = h; lastStrip = h; }
+  const url = TABS[S.active].url, cut = url.indexOf('/');
+  const u = url.startsWith('chrome://') ? `chrome://settings<i>/appearance</i>` : `${esc(url.slice(0, cut))}<i>${esc(url.slice(cut))}</i>`;
+  const tbh = `<span class="tb">${svg('back')}</span><span class="tb" style="opacity:.45">${svg('fwd')}</span><span class="tb">${svg('reload')}</span>
+    <div class="omni">${svg('tune')}<span class="u">${u}</span></div>
+    <span class="tb">${svg('star')}</span><span class="tb">${svg('puzzle')}</span><span class="tb ext"><img src="../extension/icons/32.png" alt=""></span><span class="avatar">T</span>`;
+  if (tbh !== lastToolbar) { $('#toolbar').innerHTML = tbh; lastToolbar = tbh; }
+}
+
+/* ================= page mocks ================= */
+const bars = (ws, cls = 'bar') => ws.map((w) => `<div class="${cls}" style="width:${w}%"></div>`).join('');
+function pageHTML(S) {
+  const p = TABS[S.active].page;
+  if (p === 'repo') {
+    const files = [['design', 'Add design system doc and design canvas source', 1], ['docs', 'README: version-neutral download line', 1], ['extension', '1.3.5: guide for moving Side3 to the left', 1],
+      ['.gitignore', 'First version', 0], ['CHANGELOG.md', '1.3.5: guide for moving Side3 to the left', 0], ['LICENSE', 'First version', 0], ['README.md', 'README: version-neutral download line', 0]];
+    return `<div class="pg">
+      <div class="gh-top"><span class="gh-mark"></span><span class="gh-path">thanhmam<i>/</i><b>side3</b></span><span class="gh-badge">Public</span><span class="sp1"></span><span class="gh-btn">☆ Star</span></div>
+      <div class="gh-tabs"><span class="on">Code</span><span>Issues</span><span>Pull requests<em>1</em></span><span>Actions</span><span>Settings</span></div>
+      <div class="gh-body"><div class="gh-col">
+        <div class="gh-files"><div class="gh-fh"><span class="av"></span><b>thanhmam</b>1.3.5: guide for moving Side3 to the left<span class="sp1"></span>a108c79</div>
+          ${files.map(([n, m, d]) => `<div class="gh-f"><span class="ic${d ? '' : ' file'}"></span><span style="width:150px">${n}</span><i>${m}</i></div>`).join('')}</div>
+        <div class="gh-readme"><div class="hh">Side3</div>${bars([82, 64])}<img src="../docs/screenshot-1.jpg" alt=""></div>
+      </div>
+      <div class="gh-about"><b>About</b>Arc-style vertical tabs, Favorites and Collections in Chrome's side panel.<div class="gh-tags"><span>chrome-extension</span><span>vertical-tabs</span><span>side-panel</span><span>bookmarks</span></div></div></div>
+    </div>`;
+  }
+  if (p === 'api') {
+    return `<div class="pg">
+      <div class="dc-top"><span class="dc-logo"></span>Chrome for Developers<span class="sp1"></span><span class="dc-search">Search</span></div>
+      <div class="dc-body"><div class="dc-nav">${bars([70, 84, 60])}<div class="bar on"></div>${bars([76, 58, 88, 66, 72, 54, 80, 62])}</div>
+      <div class="dc-main"><div class="dc-crumb">Extensions › Reference › API</div>
+        <div class="dc-h">chrome.sidePanel</div>
+        <div class="dc-p">Use the <b>chrome.sidePanel</b> API to host content in the browser's side panel alongside the main content of a webpage.</div>
+        <div class="dc-chips"><span>Chrome 114+</span><span>MV3+</span><span>Permissions: "sidePanel"</span></div>
+        <div class="dc-code"><span class="c">// open the panel from the toolbar button</span>
+<span class="f">chrome</span>.sidePanel.<span class="f">setPanelBehavior</span>({ openPanelOnActionClick: <span class="k">true</span> });
+
+<span class="c">// Chrome 140+: which side is the panel on?</span>
+<span class="k">const</span> { side } = <span class="k">await</span> <span class="f">chrome</span>.sidePanel.<span class="f">getLayout</span>();</div>
+        <div class="dc-h2">Concepts and usage</div>${bars([92, 86, 74, 90, 58])}
+      </div></div></div>`;
+  }
+  if (p === 'kit' || p === 'ds') {
+    const ds = p === 'ds';
+    const layers = ds ? ['Colors', 'Type', 'Radius', 'Components'] : ['Panel / Light', 'Panel / Dark', 'Search', 'Chip', 'Row', 'Toast'];
+    const canvas = ds
+      ? `<div class="fg-frame sel" style="left:34px;top:34px"><span>Colors</span><div class="box" style="width:370px"><div class="sw">${[['#F3F4F7', 'bg'], ['#FFFFFF', 'card'], ['#E4E6EC', 'line'], ['#17181C', 'ink'], ['#666B7A', 'muted'], ['#5B5BD6', 'accent'], ['#8B8BF0', 'accent dark'], ['#C9373C', 'danger']].map(([c, n]) => `<div><i style="background:${c}"></i>${n}<br>${c}</div>`).join('')}</div></div></div>
+         <div class="fg-frame" style="left:34px;top:330px"><span>Type · Inter</span><div class="box" style="width:370px"><div class="ty">
+           <div><span>14 / 600</span><b style="font-size:22px">Edit bookmark</b></div><div><span>13 / 400</span><span style="font-size:16px;width:auto;color:#17181C">Tab, bookmark and folder</span></div><div><span>12 / 500</span><span style="font-size:15px;width:auto;color:#17181C;font-weight:500">Chips, buttons, menus</span></div><div><span>11 / 500</span><span style="font-size:13px;width:auto;color:#666B7A;font-weight:500">SECTION LABELS</span></div></div></div></div>`
+      : `<div class="fg-frame sel" style="left:30px;top:28px"><span>Panel / Light</span><div class="box" style="width:180px;height:300px"><img src="../docs/screenshot-1.jpg" style="object-position:0 0;width:640px;height:400px;object-fit:none;transform:scale(.47);transform-origin:-14px -60px" alt=""></div></div>
+         <div class="fg-frame" style="left:236px;top:28px"><span>Panel / Dark</span><div class="box" style="width:180px;height:300px;background:#131418"><img src="../docs/screenshot-2.jpg" style="object-position:0 0;width:640px;height:400px;object-fit:none;transform:scale(.47);transform-origin:-14px -60px" alt=""></div></div>
+         <div class="fg-frame" style="left:30px;top:372px"><span>Search</span><div class="box" style="width:386px;height:200px"><img src="../docs/screenshot-3.jpg" style="object-fit:cover;object-position:0 12%" alt=""></div></div>`;
+    return `<div class="pg"><div class="fg-top"><span class="b on"></span><span class="b"></span><span class="b"></span><span class="t">Side3 / <b>${ds ? 'Design system' : 'Side3 UI kit'}</b></span><span class="b"></span><span class="share">Share</span></div>
+      <div class="fg-body"><div class="fg-side"><b>Layers</b>${layers.map((l, i) => `<div class="fg-layer${i === 0 ? ' on' : ''}"><i></i>${l}</div>`).join('')}</div>
+      <div class="fg-canvas">${canvas}</div>
+      <div class="fg-props"><b>Frame</b>${bars([80, 60, 70], 'bar')}<b style="margin-top:16px">Fill</b>${bars([66, 50])}<b style="margin-top:16px">Layout</b>${bars([74, 58, 62])}</div></div></div>`;
+  }
+  if (p === 'settings') {
+    const nav = ['You and Google', 'Autofill and passwords', 'Privacy and security', 'Performance', 'Appearance', 'Search engine', 'Default browser', 'On startup', 'Languages', 'Downloads'];
+    const hl = 0.10 * (1 - prog(S.t, T.goSettings + 1.2, T.goSettings + 2.6));
+    const menu = S.selOpen ? `<div class="st-menu"><div class="st-opt" data-k="opt-left"><span class="ck"></span>Left</div><div class="st-opt"><span class="ck">✓</span>Right</div></div>` : '';
+    return `<div class="pg" style="background:#F8FAFD">
+      <div class="st-top"><span class="st-logo">⚙</span>Settings<span class="st-search">${svg('search', '', false).replace('<svg', '<svg style="width:16px;height:16px;margin-right:10px"')}Search settings</span></div>
+      <div class="st-body"><div class="st-nav">${nav.map((n) => `<div class="${n === 'Appearance' ? 'on' : ''}"><i></i>${n}</div>`).join('')}</div>
+      <div class="st-main"><div class="st-h">Appearance</div><div class="st-card">
+        <div class="st-row"><div>Theme<small>Chrome default</small></div><span class="gh-btn">Reset to default</span></div>
+        <div class="st-row">Mode<span class="st-seg"><i class="on">Light</i><i>Dark</i><i>Device</i></span></div>
+        <div class="st-row">Show home button<span class="tog"></span></div>
+        <div class="st-row">Show bookmarks bar<span class="tog on"></span></div>
+        <div class="st-row" style="background:rgba(11,87,208,${hl.toFixed(3)})">Side panel position<span class="st-sel${S.selOpen ? ' open' : ''}" data-k="set-select">${S.side}${svg('chev')}</span>${menu}</div>
+        <div class="st-row">Font size<span class="st-sel">Medium (Recommended)${svg('chev')}</span></div>
+      </div></div></div></div>`;
+  }
+  return '<div class="pg"></div>';
+}
+function renderPage(S) {
+  const h = pageHTML(S);
+  if (h !== lastPage) { $('#page').innerHTML = h; lastPage = h; }
+  $('#page').style.opacity = (0.35 + 0.65 * E.out(prog(S.t, S.since, S.since + .25))).toFixed(3);
+}
+
+/* ================= the Side3 panel (real CSS in a shadow root) ================= */
+const host = $('#s3');
+const root = host.attachShadow({ mode: 'open' });
+{
+  let css = $('#pcss').textContent;
+  css = css.replace(/@media \(prefers-color-scheme: dark\) \{\s*:root \{([\s\S]*?)\}\s*\}/, ':host(.dark) {$1}')
+    .replace(':root {', ':host {')
+    .replace(/html, body \{[^}]*\}/, '')
+    .replace(/(^|\n)body \{/, '$1.body {')
+    .replace(/@media \(prefers-reduced-motion: reduce\)[^\n]*/, '')
+    .replace(/:hover/g, '.hov').replace(/:focus-within/g, '.focus').replace(/:focus-visible/g, '.fv').replace(/:focus\b/g, '.focus');
+  css += `
+    .body { height: 100%; contain: layout paint; }
+    * { transition: none !important; animation: none !important; }
+    .fi { display: inline-grid; place-items: center; flex: none; width: 16px; height: 16px; border-radius: 4px; color: #fff; font: 600 9px/1 Inter, sans-serif; }
+    .fav-tile .fi { width: 20px; height: 20px; border-radius: 5px; font-size: 11px; }
+    .qv { flex: 1; min-width: 0; color: var(--ink); white-space: nowrap; display: flex; align-items: center; height: 100%; }
+    .qv.ph { color: var(--muted); }
+    .qv .caret { display: inline-block; width: 1.5px; height: 17px; background: var(--accent); margin-left: 1px; }`;
+  root.innerHTML = `<style>${css}</style><div class="body" id="pb"></div>`;
+}
+const pb = root.getElementById('pb');
+
+function treeHTML(S) {
+  const t = S.t;
+  let nodes = S.space === 'design' ? [...DESIGN] : [...WORK];
+  if (S.space === 'design' && S.saved) nodes.push(SAVED);
+  const sw = S.space === 'design' ? T.chipDesign : -9;
+  return nodes.map((n, i) => {
+    const pin = E.out(prog(t, sw + i * .05, sw + i * .05 + .28));
+    let st = t < sw + 1 ? `opacity:${pin.toFixed(3)};transform:translateY(${((1 - pin) * 10).toFixed(1)}px);` : '';
+    if (n.f) {
+      return `<div class="folder" style="${st}"><div class="row" data-k="bm-${n.k}">${svg('caret', 'caret')}${svg('folder', 'ic')}<span class="t">${n.f}</span><span class="sub">${n.kids.length}</span><span class="acts">${btnIc('edit')}${btnIc('trash')}</span></div><div class="kids"></div></div>`;
+    }
+    if (n.k === 'type') {
+      if (t >= T.del && t < T.undo) { // collapse away, then gone until Undo
+        const p = E.io(prog(t, T.del, T.del + .22)); if (p >= 1) return '';
+        st += `height:${(32 * (1 - p)).toFixed(1)}px;opacity:${(1 - p).toFixed(3)};overflow:hidden;`;
+      } else if (t >= T.undo) {
+        const p = E.out(prog(t, T.undo, T.undo + .25)), f = 1 - prog(t, T.undo + .1, T.undo + 1.1);
+        st += `height:${(32 * p).toFixed(1)}px;overflow:hidden;background:rgba(91,91,214,${(.16 * f).toFixed(3)});`;
+      }
+    }
+    if (n.k === 'saved') {
+      const p = E.out(prog(t, T.drop, T.drop + .25)), f = 1 - prog(t, T.drop + .2, T.drop + 1.3);
+      st += `height:${(32 * p).toFixed(1)}px;overflow:hidden;background:rgba(91,91,214,${(.16 * f).toFixed(3)});`;
+    }
+    const open = S.tabs.some((id) => TABS[id].url === n.url) ? ' open-dot' : '';
+    return `<div class="row${open}" data-k="bm-${n.k}" style="${st}">${fi(n.site)}<span class="t">${esc(n.t)}</span><span class="sub">${hostOf(n.url)}</span><span class="acts">${btnIc('edit')}${btnIc('trash')}</span></div>`;
+  }).join('');
+}
+
+function tabRow(id, S) {
+  const tb = TABS[id];
+  const fav = id === 'figma' ? S.figmaFav : id === 'gh' || id === 'yt';
+  const inCol = S.space === 'design' && id === 'figma' && S.saved;
+  const cls = `row${S.active === id ? ' active' : ''}${fav || inCol ? ' is-pinned' : ''}${S.dragging && id === 'figma' ? ' dragging' : ''}`;
+  return `<div class="${cls}" data-k="tab-${id}">${fi(tb.site)}<span class="t">${esc(tb.title)}</span><span class="acts">${btnIc(inCol ? 'colOn' : 'colAdd', '', { on: inCol })}${btnIc('star', `tab-${id}-star`, { on: fav, filled: fav })}${btnIc('close')}</span></div>`;
+}
+
+function resultsHTML(S) {
+  const q = S.query.toLowerCase();
+  const tabs = S.tabs.filter((id) => (TABS[id].title + ' ' + TABS[id].url).toLowerCase().includes(q)).slice(0, 8);
+  const all = [{ ...DESIGN[1], p: 'Design' }, ...(S.saved ? [{ ...SAVED, p: 'Design' }] : []), { ...DESIGN[0].kids[0], p: 'Design › Moodboard' },
+    ...WORK[0].kids.map((b) => ({ ...b, p: 'Work › Sprint 24' })), { ...WORK[1], p: 'Work' }, { ...WORK[2], p: 'Work' }, { ...DESIGN[2], p: 'Design' }, { ...DESIGN[3], p: 'Design' }];
+  const bms = all.filter((b) => (b.t + ' ' + b.url).toLowerCase().includes(q)).slice(0, 4);
+  let i = 0, h = '';
+  const row = (cls, inner) => `<div class="row ${cls}${i++ === S.sel ? ' sel' : ''}">${inner}</div>`;
+  if (tabs.length) { h += '<h4>Open tabs</h4>'; for (const id of tabs) h += row('', `${fi(TABS[id].site)}<span class="t">${esc(TABS[id].title)}</span><span class="sub">switch</span>`); }
+  if (bms.length) { h += '<h4>Bookmarks</h4>'; for (const b of bms) h += row('two', `${fi(b.site)}<span class="t">${esc(b.t)}<div class="path">${esc(b.p)}</div></span>`); }
+  h += '<h4>Web</h4>' + row('', `${svg('search', 'ic')}<span class="t">Search Google: “${esc(S.query)}”</span>`);
+  return `<section id="results" class="results">${h}</section>`;
+}
+
+function toastHTML(t) {
+  const list = [
+    { a: T.star, b: T.star + 1.7, m: 'Pinned to Favorites' },
+    { a: T.drop, b: T.drop + 1.7, m: 'Saved to bookmarks' },
+    { a: T.del, b: T.undo, m: 'Bookmark deleted', act: 'Undo' },
+    { a: T.undo, b: T.undo + 1.5, m: 'Restored' },
+  ];
+  const x = list.filter((o) => t >= o.a && t < o.b + .2).pop();
+  if (!x) return '';
+  const op = Math.min(prog(t, x.a, x.a + .15), 1 - prog(t, x.b, x.b + .2));
+  return `<div class="toast show${x.act ? ' has-act' : ''}" style="opacity:${op.toFixed(3)}"><span>${x.m}</span>${x.act ? `<button class="toast-act" data-k="toast-undo">${x.act}</button>` : ''}</div>`;
+}
+
+function panelHTML(S) {
+  const t = S.t;
+  const favs = S.favs.map((s) => {
+    let st = '';
+    if (s === 'figma') { const p = prog(t, T.tilePop, T.tilePop + .38); st = t < T.tilePop ? 'opacity:0' : `transform:scale(${lerp(.4, 1, E.back(p)).toFixed(3)})`; }
+    return `<button class="fav-tile open" data-k="fav-${s}" style="${st}">${fi(s)}<span class="dot"></span></button>`;
+  }).join('');
+  const workN = countLinks(WORK), designN = countLinks(DESIGN) + (S.saved ? 1 : 0);
+  const chips = [['work', 'Work', workN], ['design', 'Design', designN], ['reading', 'Reading', 8]]
+    .map(([k, n, c]) => `<button class="chip${S.space === k ? ' on' : ''}" data-k="chip-${k}">${n}<span class="n">${c}</span></button>`).join('');
+  const pins = S.tabs.filter((id) => TABS[id].pinned).map((id) => `<button class="pin">${fi(TABS[id].site)}</button>`).join('');
+  let rows = '', grp = false;
+  for (const id of S.tabs.filter((id) => !TABS[id].pinned)) {
+    if (TABS[id].group) {
+      if (grp) continue; grp = true;
+      const g = S.tabs.filter((x) => TABS[x].group);
+      rows += `<div class="group${S.collapsed ? ' collapsed' : ''}" style="--gc:#5b8def"><button class="group-head" data-k="grp-res"><span class="sq"></span><span class="gt">Research</span><span class="n">${g.length}</span>${svg('caret', 'caret')}</button><div class="group-tabs">${g.map((x) => tabRow(x, S)).join('')}</div></div>`;
+      continue;
+    }
+    rows += tabRow(id, S);
+  }
+  const dropInto = S.dragging && S.overSpace;
+  const q = S.query;
+  const caret = S.focus && (S.typed > 0 && t - T.keys[S.typed - 1] < .5 || Math.floor(t * 2.2) % 2 === 0) ? '<span class="caret"></span>' : '';
+  const search = `<label class="search${S.focus ? ' focus' : ''}" data-k="search">${svg('search')}<span class="qv${q ? '' : ' ph'}">${q ? esc(q) + caret : (S.focus ? caret : '') + (S.focus ? '' : 'Search tabs, bookmarks or URL')}</span><kbd>Ctrl K</kbd></label>`;
+  let h = `<header class="top"><div class="top-row">${search}<button class="btn-ic top-btn" data-k="side-btn" aria-expanded="${S.guide}">${svg('panelLeft')}</button></div></header>`;
+  if (q) h += resultsHTML(S);
+  else h += `<main id="main">
+    <section class="sec" id="favSec"><div class="sec-h"><span>Favorites</span><span>${S.favs.length}</span></div><div class="favs">${favs}</div></section>
+    <section class="sec"><div class="sec-h"><span><span>Collections</span> <span class="hint">ⓘ</span></span><button class="link-btn">＋ New</button></div><nav class="chips">${chips}</nav></section>
+    <section id="space" class="card tree${dropInto ? ' drop-into' : ''}" data-k="space">${treeHTML(S)}</section>
+    <section class="sec"><div class="sec-h"><span><span>Open tabs</span> · <span>${S.tabs.length}</span></span><button class="link-btn muted">＋ New tab</button></div><div class="pinned">${pins}</div><div class="tabs">${rows}</div></section>
+  </main>`;
+  if (S.menu) {
+    const items = [['arrow', 'Open'], ['arrow', 'Open in background tab'], ['edit', 'Edit name / link'], ['folderAdd', 'New folder'], '-', ['trash', 'Delete', 'danger']];
+    h += `<div class="ctxmenu" id="ctxmenu">${items.map((it) => it === '-' ? '<div class="sep"></div>' : `<button class="mi${it[2] ? ' danger' : ''}"${it[1] === 'Delete' ? ' data-k="mi-delete"' : ''}>${svg(it[0])}<span>${it[1]}</span></button>`).join('')}</div>`;
+  }
+  if (S.guide) {
+    const p = E.out(prog(t, T.sideBtn, T.sideBtn + .22));
+    h += `<div class="guide" style="top:56px;right:12px;opacity:${p.toFixed(3)};transform:translateY(${((1 - p) * -6).toFixed(1)}px)">
+      <div class="ed-head"><span class="ed-ico">${svg('panelLeft')}</span><div class="ed-title"><b>Move Side3 to the left</b><span>Like Arc: sidebar on the left</span></div>${btnIc('close', 'guide-x')}</div>
+      <div class="g-ok">${svg('check')}<span>Side3 is on the left</span></div>
+      <ol class="g-steps"><li>Open Chrome Settings › Appearance.</li><li>Set “Side panel position” to Left. It applies right away.</li></ol>
+      <button class="btn primary" data-k="guide-go">${svg('arrow')}Open Appearance settings</button>
+      <div class="ed-help">To move it back, choose Right in the same setting.</div></div>`;
+  }
+  h += toastHTML(t);
+  return h;
+}
+
+/* ================= geometry, pointer, hover ================= */
+const winEl = $('#win');
+function find(k) { return root.querySelector(`[data-k="${k}"]`) || document.querySelector(`[data-k="${k}"]`); }
+function rectWin(el) {
+  if (!el) return null;
+  const r = el.getBoundingClientRect(); if (!r.width && !r.height) return null;
+  const w = winEl.getBoundingClientRect(), s = w.width / 1240;
+  return { x: (r.left - w.left) / s, y: (r.top - w.top) / s, w: r.width / s, h: r.height / s };
+}
+const frozen = {}, live = {};
+function targetPos(i) {
+  const to = MOVES[i].to;
+  if (to.x != null) return { x: to.x, y: to.y };
+  const r = rectWin(find(to.k));
+  if (r) { live[i] = { x: r.x + r.w * (to.ax ?? .5), y: r.y + r.h * (to.ay ?? .5) }; }
+  return live[i] || (i > 0 ? restPos(i - 1) : CURSOR0);
+}
+/* Once the pointer arrives, it stays put even if the layout under it changes. */
+function restPos(i) { return frozen[i] || targetPos(i); }
+function cursorAt(t) {
+  let i = -1; MOVES.forEach((m, j) => { if (m.t[0] <= t) i = j; });
+  if (i < 0) return { ...CURSOR0 };
+  const m = MOVES[i];
+  if (t >= m.t[1]) { if (!frozen[i]) frozen[i] = targetPos(i); return frozen[i]; }
+  const from = i > 0 ? restPos(i - 1) : CURSOR0, to = targetPos(i);
+  const p = E.io(prog(t, m.t[0], m.t[1]));
+  const dx = to.x - from.x, dy = to.y - from.y, d = Math.hypot(dx, dy) || 1;
+  const arc = Math.sin(Math.PI * p) * Math.min(46, d * .12);
+  return { x: from.x + dx * p - dy / d * arc, y: from.y + dy * p + dx / d * arc };
+}
+function applyHover(pt, on) {
+  root.querySelectorAll('.hov').forEach((n) => n.classList.remove('hov'));
+  document.querySelectorAll('.hov').forEach((n) => n.classList.remove('hov'));
+  if (!on) return;
+  const w = winEl.getBoundingClientRect(), s = w.width / 1240;
+  const vx = w.left + pt.x * s, vy = w.top + pt.y * s;
+  const el = document.elementFromPoint(vx, vy);
+  if (el === host) { for (let n = root.elementFromPoint(vx, vy); n && n !== root; n = n.parentNode) n.classList && n.classList.add('hov'); }
+  else for (let n = el; n && n !== winEl && n !== document.body; n = n.parentElement) n.classList.add('hov');
+}
+
+/* ================= camera ================= */
+function camKey(k) {
+  if (typeof k.f === 'string') { const r = rectWin(find(k.f)); return { s: k.s, fx: r ? r.x + r.w / 2 : 620, fy: r ? r.y + r.h / 2 : 400, cx: k.c[0], cy: k.c[1] }; }
+  return { s: k.s, fx: k.f[0], fy: k.f[1], cx: k.c[0], cy: k.c[1] };
+}
+function camAt(t) {
+  let cur = camKey(CAM[0]);
+  for (let i = 1; i < CAM.length; i++) {
+    const k = CAM[i]; if (t < k.t[0]) break;
+    const nx = camKey(k), p = E.io(prog(t, k.t[0], k.t[1]));
+    cur = { s: lerp(cur.s, nx.s, p), fx: lerp(cur.fx, nx.fx, p), fy: lerp(cur.fy, nx.fy, p), cx: lerp(cur.cx, nx.cx, p), cy: lerp(cur.cy, nx.cy, p) };
+  }
+  return cur;
+}
+
+/* ================= stage text ================= */
+$('#caps').innerHTML = SCENES.map((sc, i) => `<div class="cap" id="cap${i}"><div class="kick"><span class="num">${sc.n}</span>${sc.k}</div>
+  <div class="hl">${sc.h.map((l) => `<span class="ln"><span>${l}</span></span>`).join('')}</div><div class="sub">${sc.s}</div></div>`).join('');
+$('#prog').innerHTML = SCENES.map(() => '<div class="seg"><i></i></div>').join('');
+const KEYSETS = [
+  { a: T.ctrlK - .25, b: T.keys[0] - .15, keys: [['Ctrl', T.ctrlK], ['K', T.ctrlK]] },
+  { a: T.keys[0] - .08, b: T.down - .2, keys: [['F', T.keys[0]], ['I', T.keys[1]], ['G', T.keys[2]]] },
+  { a: T.down - .15, b: T.enter - .2, keys: [['↓', T.down]] },
+  { a: T.enter - .15, b: T.enter + .8, keys: [['Enter', T.enter]] },
+];
+function renderText(t) {
+  SCENES.forEach((sc, i) => {
+    const el = $('#cap' + i), a = sc.cin || sc.t[0], b = sc.t[1];
+    const vis = t >= a && t < b;
+    el.style.display = vis ? 'flex' : 'none'; if (!vis) return;
+    const out = E.io(prog(t, b - .35, b));
+    el.style.opacity = (1 - out).toFixed(3); el.style.transform = `translateY(${(-18 * out).toFixed(1)}px)`;
+    const k = E.out(prog(t, a + .05, a + .5));
+    el.querySelector('.kick').style.cssText = `opacity:${k.toFixed(3)};transform:translateX(${((1 - k) * -16).toFixed(1)}px)`;
+    el.querySelectorAll('.ln > span').forEach((s, j) => { const p = E.out(prog(t, a + .12 + j * .08, a + .62 + j * .08)); s.style.transform = `translateY(${((1 - p) * 105).toFixed(1)}%)`; });
+    const sp = E.out(prog(t, a + .35, a + .85));
+    el.querySelector('.sub').style.cssText = `opacity:${sp.toFixed(3)};transform:translateY(${((1 - sp) * 12).toFixed(1)}px)`;
+  });
+  // keystroke HUD
+  const ks = KEYSETS.find((k) => t >= k.a && t < k.b);
+  const kel = $('#keys');
+  if (!ks) { kel.style.opacity = 0; kel.innerHTML = ''; }
+  else {
+    const op = Math.min(E.out(prog(t, ks.a, ks.a + .12)), 1 - prog(t, ks.b - .15, ks.b));
+    kel.style.opacity = op.toFixed(3);
+    kel.innerHTML = ks.keys.map(([lbl, at], i) => {
+      if (t < at - .12 && ks.keys.length > 2) return '';
+      const down = t >= at && t < at + .14;
+      const p = E.back(prog(t, at - .12, at + .1));
+      return `${i && ks.keys.length === 2 ? '<span class="plus">+</span>' : ''}<span class="key${down ? ' down' : ''}" style="transform:translateY(${down ? 3 : 0}px) scale(${lerp(.7, 1, p).toFixed(3)})">${lbl}</span>`;
+    }).join('');
+  }
+  // progress + brand
+  $('#prog').style.opacity = (prog(t, 3.0, 3.4) * (1 - prog(t, T.outro, T.outro + .4))).toFixed(3);
+  $('#prog').querySelectorAll('.seg i').forEach((n, i) => { n.style.width = (prog(t, SCENES[i].t[0], SCENES[i].t[1]) * 100).toFixed(1) + '%'; });
+  $('#brand').style.opacity = (E.out(prog(t, 2.9, 3.4)) * (1 - prog(t, T.outro, T.outro + .4))).toFixed(3);
+  // intro
+  const io = 1 - E.io(prog(t, 2.2, 2.75));
+  const intro = $('#intro'); intro.style.display = t < 2.8 ? 'flex' : 'none';
+  intro.style.opacity = io.toFixed(3); intro.style.transform = `translateY(${((1 - io) * -26).toFixed(1)}px) scale(${lerp(.97, 1, io).toFixed(4)})`;
+  const ic = E.back(prog(t, .15, .75));
+  intro.children[0].style.cssText = `opacity:${prog(t, .15, .4).toFixed(3)};transform:scale(${lerp(.55, 1, ic).toFixed(3)}) rotate(${((1 - ic) * -10).toFixed(2)}deg)`;
+  [[1, .45, 1.0], [2, .75, 1.3], [3, 1.0, 1.5]].forEach(([i, a, b]) => { const p = E.out(prog(t, a, b)); intro.children[i].style.cssText = `opacity:${p.toFixed(3)};transform:translateY(${((1 - p) * 26).toFixed(1)}px)`; });
+  // outro
+  const ou = $('#outro'); ou.style.display = t >= T.outro + .2 ? 'flex' : 'none';
+  [...ou.children].forEach((c, i) => { const p = E.out(prog(t, T.outro + .3 + i * .14, T.outro + .9 + i * .14)); c.style.cssText = `opacity:${p.toFixed(3)};transform:translateY(${((1 - p) * 30).toFixed(1)}px)`; });
+  $('#black').style.opacity = prog(t, T.end - .55, T.end).toFixed(3);
+  // background drift
+  $('#g1').style.transform = `translate(${((V ? 760 : 1340) - 850 + 70 * Math.sin(t * .23)).toFixed(1)}px, ${((V ? 1150 : 540) - 850 + 50 * Math.cos(t * .19)).toFixed(1)}px)`;
+  $('#g2').style.transform = `translate(${((V ? 200 : 260) - 550 + 60 * Math.cos(t * .21)).toFixed(1)}px, ${((V ? 1600 : 900) - 550 + 40 * Math.sin(t * .17)).toFixed(1)}px)`;
+}
+
+/* ================= frame ================= */
+let lastCursor = { ...CURSOR0 };
+const clickPos = {};
+window.renderAt = function renderAt(t) {
+  const S = stateAt(t);
+  // where is the panel? (right → left during the slide)
+  const px = lerp(880, 8, S.slide), pgx = lerp(0, 368, S.slide);
+  $('#sp').style.left = px + 'px'; $('#page').style.left = pgx + 'px';
+  renderChrome(S);
+  renderPage(S);
+  // drop-into ring uses last frame's pointer (the pointer moves smoothly, so this is exact enough)
+  const sr = rectWin(find('space'));
+  S.overSpace = !!sr && lastCursor.x > sr.x && lastCursor.x < sr.x + sr.w && lastCursor.y > sr.y && lastCursor.y < sr.y + sr.h;
+  pb.innerHTML = panelHTML(S);
+  // camera
+  const c = camAt(t);
+  const rise = (1 - E.out(prog(t, 2.35, 3.25))) * 110;
+  const cam = $('#cam');
+  cam.style.transform = `translate(${(c.cx - c.fx * c.s).toFixed(2)}px, ${(c.cy - c.fy * c.s + rise).toFixed(2)}px) scale(${c.s.toFixed(4)})`;
+  cam.style.opacity = prog(t, 2.35, 2.95).toFixed(3);
+  // hide the window behind the captions once its left edge slides under them
+  $('#fade').style.opacity = V ? clamp((c.s - .8) / .3).toFixed(3) : clamp((720 - (c.cx - c.fx * c.s)) / 200).toFixed(3);
+  // context menu at the pointer, kept inside the panel like the real one
+  const menu = root.getElementById('ctxmenu');
+  if (menu) {
+    const p = clickPos[T.rclick] || lastCursor, body = rectWin(pb), mr = rectWin(menu);
+    menu.style.left = clamp(p.x - body.x, 4, body.w - mr.w - 4) + 'px';
+    menu.style.top = clamp(p.y - body.y, 4, body.h - mr.h - 4) + 'px';
+  }
+  // pointer (two passes so buttons revealed by hover can be targeted)
+  const showCursor = t >= 3.3 && t < T.outro + .3;
+  let pt = cursorAt(t);
+  applyHover(pt, showCursor && !S.dragging);
+  pt = cursorAt(t);
+  applyHover(pt, showCursor && !S.dragging);
+  lastCursor = pt;
+  for (const ct of CLICKS) if (t >= ct && !clickPos[ct]) clickPos[ct] = { ...pt };
+  const press = CLICKS.some((ct) => t >= ct - .06 && t < ct + .1) || S.dragging;
+  const cur = $('#cursor');
+  cur.style.transform = `translate(${(pt.x - 3).toFixed(2)}px, ${(pt.y - 2).toFixed(2)}px) scale(${press ? .86 : 1})`;
+  cur.style.opacity = (prog(t, 3.3, 3.5) * (1 - prog(t, T.outro, T.outro + .3))).toFixed(3);
+  // click ripple
+  const rip = $('#rip'), last = CLICKS.filter((ct) => t >= ct && t < ct + .5).pop();
+  if (last != null && clickPos[last]) {
+    const p = E.out(prog(t, last, last + .5)), r = lerp(4, 26, p), q = clickPos[last];
+    rip.style.cssText = `display:block;left:${(q.x - r).toFixed(1)}px;top:${(q.y - r).toFixed(1)}px;width:${2 * r}px;height:${2 * r}px;opacity:${(1 - p).toFixed(3)};${last === T.rclick ? 'border-color:#F2A23B' : ''}`;
+  } else rip.style.display = 'none';
+  // drag image follows the pointer
+  const gh = $('#ghost');
+  if (S.dragging) { gh.style.display = 'flex'; gh.innerHTML = `${fi('figma')}<span class="t">${TABS.figma.title}</span>`; gh.style.left = pt.x - 60 + 'px'; gh.style.top = pt.y - 12 + 'px'; gh.style.opacity = .9; }
+  else gh.style.display = 'none';
+  // pinned icon flies from the star to its new Favorites tile
+  const fly = $('#fly');
+  if (t >= T.star && t < T.tilePop) {
+    const a = clickPos[T.star] || pt, tile = rectWin(find('fav-figma'));
+    const b = tile ? { x: tile.x + tile.w / 2, y: tile.y + tile.h / 2 - 4 } : a;
+    const p = E.io(prog(t, T.star, T.tilePop));
+    const x = lerp(a.x, b.x, p) - 10, y = lerp(a.y, b.y, p) - 10 - Math.sin(Math.PI * p) * 60;
+    fly.style.cssText = `display:grid;left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;background:${SITES.figma[1]};transform:scale(${(1 + .35 * Math.sin(Math.PI * p)).toFixed(3)})`;
+    fly.textContent = 'F';
+  } else fly.style.display = 'none';
+  renderText(t);
+};
+
+/* Scrub by hand: stage.built.html?t=12.5 renders every frame up to t, then stops there. */
+const qt = new URLSearchParams(location.search).get('t');
+window.addEventListener('load', () => {
+  if (qt == null) { window.renderAt(0); return; }
+  for (let i = 0; i <= Math.round(+qt * 60); i++) window.renderAt(i / 60);
+});
+</script>
+</body>
+</html>
