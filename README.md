@@ -72,6 +72,7 @@ extension/        the Chrome extension (Manifest V3, plain HTML/CSS/JS, no build
   fonts/          Inter (SIL Open Font License)
 docs/             screenshots, promo tile, privacy policy
 design/           design system (DESIGN.md) and the design canvas source
+promo/            store screenshots (shots.js) and promo videos (render.js), built from the real CSS
 ```
 
 ## Contributing
