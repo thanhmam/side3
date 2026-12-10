@@ -264,3 +264,15 @@ main::-webkit-scrollbar-thumb, .results::-webkit-scrollbar-thumb { background: v
 .ctxmenu .mi:hover, .ctxmenu .mi:focus-visible { background: var(--hover); outline: none; }
 .ctxmenu .mi.danger, .ctxmenu .mi.danger svg { color: var(--danger); }
 .ctxmenu .sep { height: 1px; background: var(--line); margin: 4px 6px; }
+
+/* ---------- tabs: several at once, duplicates, sleep (1.5.0) ---------- */
+.sec-acts { display: flex; align-items: center; gap: 2px; }
+.btn-ic.sm { width: 22px; height: 22px; }
+#tabs .row { user-select: none; }
+#tabs .row.selected, #tabs .row.selected:hover { background: var(--accent-soft); border-color: transparent; box-shadow: none; color: var(--accent); }
+/* a sleeping tab: memory freed, reloads when clicked */
+.row.asleep .fav, .row.asleep .t, .pin.asleep img { opacity: .5; }
+.row.asleep .t { font-style: italic; }
+/* the same page open in several tabs */
+.row .dup { flex: none; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); background: var(--hover); border-radius: 999px; padding: 0 6px; line-height: 16px; }
+.row:hover .dup { display: none; }

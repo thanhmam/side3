@@ -274,5 +274,86 @@
  },
  "treeLabel": {
   "message": "Bookmark trong Collection này"
+ },
+ "toastNothingToSave": {
+  "message": "Không có trang nào để lưu"
+ },
+ "toastSavedN": {
+  "message": "Đã lưu $1 tab"
+ },
+ "closeDupsN": {
+  "message": "Đóng $1 tab trùng"
+ },
+ "closeDupsTip": {
+  "message": "Có trang đang mở ở nhiều tab. Giữ lại một tab cho mỗi trang."
+ },
+ "dupTip": {
+  "message": "Trang này đang mở ở $1 tab"
+ },
+ "tabSelCount": {
+  "message": "Đã chọn $1 tab · kéo để lưu, Delete để đóng"
+ },
+ "toastClosedN": {
+  "message": "Đã đóng $1 tab"
+ },
+ "toastReopened": {
+  "message": "Đã mở lại các tab"
+ },
+ "toastSleptN": {
+  "message": "$1 tab đã ngủ · đã giải phóng bộ nhớ"
+ },
+ "toastNoSleep": {
+  "message": "Không có tab nào để cho ngủ"
+ },
+ "tabsCollectionName": {
+  "message": "Tab · $1"
+ },
+ "menuSaveNTo": {
+  "message": "Lưu $1 tab vào $2"
+ },
+ "menuGroupN": {
+  "message": "Gom $1 tab thành nhóm"
+ },
+ "menuSleepN": {
+  "message": "Cho $1 tab ngủ"
+ },
+ "menuCloseN": {
+  "message": "Đóng $1 tab"
+ },
+ "menuSleep": {
+  "message": "Cho tab này ngủ"
+ },
+ "menuSleepOthers": {
+  "message": "Cho các tab khác ngủ"
+ },
+ "menuSaveGroupTo": {
+  "message": "Lưu vào $1 rồi đóng"
+ },
+ "menuSaveGroupNew": {
+  "message": "Lưu thành Collection rồi đóng"
+ },
+ "menuSleepGroup": {
+  "message": "Cho cả nhóm ngủ"
+ },
+ "menuUngroup": {
+  "message": "Bỏ nhóm"
+ },
+ "menuCloseGroup": {
+  "message": "Đóng nhóm"
+ },
+ "menuTabsToCol": {
+  "message": "Lưu mọi tab thành Collection"
+ },
+ "toastGroupSaved": {
+  "message": "Đã lưu “$1” và đóng nhóm"
+ },
+ "asleepTip": {
+  "message": "Đang ngủ, bấm để tải lại · $1"
+ },
+ "nTabs": {
+  "message": "$1 tab"
+ },
+ "tabsMore": {
+  "message": "Thêm thao tác với tab"
  }
 }

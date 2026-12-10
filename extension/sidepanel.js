@@ -31,6 +31,12 @@ const ICONS = {
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
   panelLeft: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
   check: '<path d="m5 12 5 5 9-10"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+  more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  group: '<rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+  save: '<path d="M6 3h12v18l-6-4-6 4z"/>',
 };
 function ico(name, cls, filled) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -479,8 +485,8 @@ function dragSource(node, info) {
     e.stopPropagation(); drag = info(); node.classList.add('dragging');
     e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', '');
     if (drag.ids?.length > 1) { // several items: dim them all and drag a "N items" badge
-      document.querySelectorAll('#space .selected').forEach((x) => x.classList.add('dragging'));
-      const b = el('div', 'drag-badge', T('nItems', drag.ids.length)); document.body.append(b);
+      document.querySelectorAll(drag.kind === 'tab' ? '#tabs .selected' : '#space .selected').forEach((x) => x.classList.add('dragging'));
+      const b = el('div', 'drag-badge', T(drag.kind === 'tab' ? 'nTabs' : 'nItems', drag.ids.length)); document.body.append(b);
       e.dataTransfer.setDragImage(b, 14, 14); setTimeout(() => b.remove());
     }
   });
@@ -558,24 +564,56 @@ async function placeAt(d, parentId, index, asFav = false) {
     }
     return;
   }
-  const t = await chrome.tabs.get(d.id);
-  let title = t.title;
+  // Tabs: each one becomes a bookmark, in tab order (a Favorite when asFav).
+  const tabs = [];
+  for (const id of d.ids || [d.id]) { try { tabs.push(await chrome.tabs.get(id)); } catch {} }
+  let iconOnly = false;
   if (asFav) {
     const favs = (await chrome.bookmarks.getChildren(BAR_ID)).filter((k) => k.url);
-    if (favMatches(t.url).length) { toast(T('toastPinned')); return; }
-    if (favs.length && favs.every((k) => !k.title)) title = ''; // keep the bar icon-only if it already is
+    iconOnly = favs.length > 0 && favs.every((k) => !k.title); // keep the bar icon-only if it already is
   }
-  await chrome.bookmarks.create({ ...where, title, url: t.url });
-  toast(T(asFav ? 'toastPinned' : 'toastBookmarkSaved'));
+  const todo = tabs.filter((t) => savable(t.url) && !(asFav && favMatches(t.url).length));
+  if (!todo.length) { toast(T(asFav ? 'toastPinned' : 'toastNothingToSave')); return; }
+  const made = [];
+  await batch(async () => {
+    let i = index;
+    for (const t of todo) {
+      made.push((await chrome.bookmarks.create({ parentId, ...(i == null ? {} : { index: i++ }), title: iconOnly ? '' : t.title, url: t.url })).id);
+    }
+  });
+  if (made.length === 1) { toast(T(asFav ? 'toastPinned' : 'toastBookmarkSaved')); return; }
+  clearTabSel();
+  toast(T('toastSavedN', made.length), { label: T('undo'), fn: () => batch(async () => { for (const id of made) { try { await chrome.bookmarks.remove(id); } catch {} } }) });
 }
+/* Pages worth bookmarking: not an empty new tab or a blank page. */
+const savable = (url) => !!url && !/^(chrome|edge|about):\/\/(newtab|new-tab-page)\/?$|^about:blank$/.test(url);
 
 /* ---------- Tabs ---------- */
+let tabsNow = [];             // this window's tabs, as last drawn
+let groupsNow = {};           // tab groups by id
+let tabSel = new Set();       // selected tab ids (⌘/Ctrl+click, Shift+click)
+let tabAnchor = null;
+let dupExtra = [];            // tabs that repeat a page already open in another tab
 async function renderTabs() {
   const tabs = await chrome.tabs.query({ windowId: winId });
   const groups = Object.fromEntries((await chrome.tabGroups.query({ windowId: winId })).map((g) => [g.id, g]));
+  tabsNow = tabs; groupsNow = groups;
   openUrls = new Set(tabs.map((t) => norm(t.url)));
   openHosts = new Set(tabs.map((t) => host(t.url) && new URL(t.url).hostname));
   $('#tabCount').textContent = tabs.length;
+
+  // Duplicates: per page, keep a pinned tab, else the active one, else the first; the rest are extras.
+  const byUrl = new Map();
+  for (const t of tabs) { const k = norm(t.url || t.pendingUrl); if (!k || !savable(k)) continue; byUrl.set(k, [...(byUrl.get(k) || []), t]); }
+  const dupCount = new Map(); dupExtra = [];
+  for (const list of byUrl.values()) {
+    if (list.length < 2) continue;
+    const keep = list.find((t) => t.pinned) || list.find((t) => t.active) || list[0];
+    for (const t of list) { dupCount.set(t.id, list.length); if (t !== keep && !t.pinned) dupExtra.push(t); }
+  }
+  const dupBtn = $('#dupBtn');
+  dupBtn.hidden = !dupExtra.length;
+  if (dupExtra.length) { dupBtn.textContent = T('closeDupsN', dupExtra.length); dupBtn.title = T('closeDupsTip'); }
 
   pinMap = await spacePins();
   spaceName = (await pinTarget()).name;
@@ -585,12 +623,12 @@ async function renderTabs() {
 
   for (const t of tabs) {
     if (t.pinned) {
-      const p = el('button', 'pin' + (t.active ? ' active' : '')); p.title = t.title; p.setAttribute('aria-label', t.title);
+      const p = el('button', 'pin' + (t.active ? ' active' : '') + (t.discarded ? ' asleep' : '')); p.title = t.title; p.setAttribute('aria-label', t.title);
       p.append(img(t.favIconUrl || favicon(t.url)));
       p.addEventListener('click', () => chrome.tabs.update(t.id, { active: true }));
       pinned.append(p); continue;
     }
-    const row = tabRow(t);
+    const row = tabRow(t, dupCount.get(t.id));
     if (t.groupId !== -1 && groups[t.groupId]) {
       if (curGroup !== t.groupId) {
         curGroup = t.groupId; const g = groups[t.groupId];
@@ -600,12 +638,143 @@ async function renderTabs() {
         const n = tabs.filter((x) => x.groupId === g.id).length;
         head.append(el('span', 'sq'), el('span', 'gt', g.title || T('unnamedGroup')), el('span', 'n', String(n)), ico('caret', 'caret'));
         head.addEventListener('click', () => chrome.tabGroups.update(g.id, { collapsed: !g.collapsed }));
+        head.addEventListener('contextmenu', (e) => { clearTabSel(); showMenu(e, menuForGroup(g)); });
         groupBox.append(head, el('div', 'group-tabs'));
         list.append(groupBox);
       }
       groupBox.querySelector('.group-tabs').append(row);
     } else { curGroup = null; list.append(row); }
   }
+  paintTabSel();
+}
+
+/* ---------- Several tabs at once ---------- */
+const tabRows = () => [...document.querySelectorAll('#tabs .row[data-tid]')].filter((x) => x.offsetParent !== null);
+function paintTabSel() {
+  const here = new Set(tabsNow.map((t) => t.id));
+  for (const id of tabSel) if (!here.has(id)) tabSel.delete(id); // closed meanwhile
+  document.querySelectorAll('#tabs .row[data-tid]').forEach((r) => {
+    const on = tabSel.has(+r.dataset.tid); r.classList.toggle('selected', on); r.setAttribute('aria-selected', String(on));
+  });
+}
+function clearTabSel() { if (!tabSel.size && tabAnchor == null) return; tabSel.clear(); tabAnchor = null; paintTabSel(); }
+/* Selected tabs in tab-strip order. */
+const selTabs = () => tabsNow.filter((t) => tabSel.has(t.id));
+function pickTab(e, t) {
+  clearSelection(); // one selection at a time: bookmarks or tabs
+  const ids = tabRows().map((r) => +r.dataset.tid);
+  if (e.shiftKey && tabAnchor != null && ids.includes(tabAnchor)) {
+    const a = ids.indexOf(tabAnchor), b = ids.indexOf(t.id);
+    if (!(e.metaKey || e.ctrlKey)) tabSel.clear();
+    for (let i = Math.min(a, b); i <= Math.max(a, b); i++) tabSel.add(ids[i]);
+  } else {
+    if (tabSel.has(t.id)) tabSel.delete(t.id); else tabSel.add(t.id);
+    tabAnchor = t.id;
+  }
+  paintTabSel();
+  if (tabSel.size > 1) toast(T('tabSelCount', tabSel.size));
+}
+/* Close tabs, with Undo that reopens them in place (and back in their group if it still exists). */
+async function closeTabsWithUndo(tabs) {
+  if (!tabs.length) return;
+  const snap = tabs.map((t) => ({ url: t.url || t.pendingUrl, index: t.index, groupId: t.groupId, pinned: t.pinned }));
+  clearTabSel();
+  await chrome.tabs.remove(tabs.map((t) => t.id));
+  if (tabs.length === 1) return; // one tab: Chrome's own ⌘⇧T is enough
+  toast(T('toastClosedN', tabs.length), { label: T('undo'), fn: () => reopenTabs(snap) });
+}
+async function reopenTabs(snap, group) {
+  const made = [];
+  for (const s of [...snap].sort((a, b) => a.index - b.index)) {
+    try { made.push(await chrome.tabs.create({ windowId: winId, url: s.url, index: s.index, pinned: s.pinned, active: false })); if (!group && s.groupId !== -1) await chrome.tabs.group({ tabIds: made.at(-1).id, groupId: s.groupId }); } catch {}
+  }
+  if (group && made.length) {
+    const gid = await chrome.tabs.group({ tabIds: made.map((t) => t.id), createProperties: { windowId: winId } });
+    await chrome.tabGroups.update(gid, { title: group.title, color: group.color });
+  }
+  toast(T('toastReopened'));
+  return made;
+}
+/* Sleep: Chrome frees the tab's memory; it stays in the tab strip and reloads when you click it.
+   The active tab can't sleep. */
+async function sleepTabs(tabs) {
+  let n = 0;
+  for (const t of tabs) { if (t.active || t.discarded) continue; try { await chrome.tabs.discard(t.id); n++; } catch {} }
+  clearTabSel();
+  toast(n ? T('toastSleptN', n) : T('toastNoSleep'));
+}
+const sleepOthers = () => sleepTabs(tabsNow.filter((t) => !t.active && !t.pinned && !t.audible));
+async function groupTabs(tabs) {
+  clearTabSel();
+  const gid = await chrome.tabs.group({ tabIds: tabs.map((t) => t.id), createProperties: { windowId: winId } });
+  await chrome.tabGroups.update(gid, { collapsed: false });
+}
+/* Save a tab group as a folder (in the current Collection, else as a new Collection), then close it.
+   Undo reopens the group and removes the folder. */
+async function saveAndCloseGroup(g) {
+  const tabs = tabsNow.filter((t) => t.groupId === g.id);
+  const name = g.title || T('unnamedGroup');
+  const parentId = state.space || BAR_ID;
+  const folder = await batch(async () => {
+    const f = await chrome.bookmarks.create({ parentId, title: name });
+    for (const t of tabs) if (savable(t.url)) await chrome.bookmarks.create({ parentId: f.id, title: t.title, url: t.url });
+    return f;
+  });
+  if (parentId === BAR_ID) state.space = folder.id; else state.open[folder.id] = true;
+  save();
+  const snap = tabs.map((t) => ({ url: t.url || t.pendingUrl, index: t.index, groupId: -1, pinned: false }));
+  await chrome.tabs.remove(tabs.map((t) => t.id));
+  toast(T('toastGroupSaved', name), { label: T('undo'), fn: async () => {
+    await reopenTabs(snap, { title: g.title, color: g.color });
+    try { await chrome.bookmarks.removeTree(folder.id); } catch {}
+  } });
+}
+/* All open tabs as a new Collection. */
+async function tabsToCollection() {
+  const tabs = tabsNow.filter((t) => !t.pinned && savable(t.url));
+  if (!tabs.length) { toast(T('toastNothingToSave')); return; }
+  const date = new Date().toLocaleDateString(chrome.i18n.getUILanguage(), { day: 'numeric', month: 'short' });
+  const f = await batch(async () => {
+    const f = await chrome.bookmarks.create({ parentId: BAR_ID, title: T('tabsCollectionName', date) });
+    for (const t of tabs) await chrome.bookmarks.create({ parentId: f.id, title: t.title, url: t.url });
+    return f;
+  });
+  state.space = f.id; save(); refresh();
+  toast(T('toastSavedTo', f.title), { label: T('undo'), fn: () => chrome.bookmarks.removeTree(f.id) });
+}
+function menuForTab(t) {
+  if (tabSel.size > 1 && tabSel.has(t.id)) {
+    const tabs = selTabs(), n = tabs.length, items = [];
+    if (state.space) items.push({ icon: 'colAdd', label: T('menuSaveNTo', n, spaceName), fn: () => placeAt({ kind: 'tab', ids: tabs.map((x) => x.id) }, state.space) });
+    items.push({ icon: 'group', label: T('menuGroupN', n), fn: () => groupTabs(tabs) });
+    items.push({ icon: 'moon', label: T('menuSleepN', n), fn: () => sleepTabs(tabs) });
+    items.push('-', { icon: 'close', label: T('menuCloseN', n), danger: true, fn: () => closeTabsWithUndo(tabs) });
+    return items;
+  }
+  clearTabSel();
+  const items = [];
+  if (!t.active && !t.discarded) items.push({ icon: 'moon', label: T('menuSleep'), fn: () => sleepTabs([t]) });
+  items.push({ icon: 'moon', label: T('menuSleepOthers'), fn: sleepOthers });
+  if (dupExtra.length) items.push({ icon: 'copy', label: T('closeDupsN', dupExtra.length), fn: () => closeTabsWithUndo(dupExtra) });
+  items.push('-', { icon: 'close', label: T('closeTab'), danger: true, fn: () => chrome.tabs.remove(t.id) });
+  return items;
+}
+function menuForGroup(g) {
+  const tabs = () => tabsNow.filter((t) => t.groupId === g.id);
+  return [
+    { icon: 'save', label: T(state.space ? 'menuSaveGroupTo' : 'menuSaveGroupNew', spaceName), fn: () => saveAndCloseGroup(g) },
+    { icon: 'moon', label: T('menuSleepGroup'), fn: () => sleepTabs(tabs()) },
+    { icon: 'group', label: T('menuUngroup'), fn: () => chrome.tabs.ungroup(tabs().map((t) => t.id)) },
+    '-',
+    { icon: 'close', label: T('menuCloseGroup'), danger: true, fn: () => closeTabsWithUndo(tabs()) },
+  ];
+}
+function tabsMenu(e) {
+  const items = [];
+  if (dupExtra.length) items.push({ icon: 'copy', label: T('closeDupsN', dupExtra.length), fn: () => closeTabsWithUndo(dupExtra) });
+  items.push({ icon: 'moon', label: T('menuSleepOthers'), fn: sleepOthers });
+  items.push({ icon: 'folderAdd', label: T('menuTabsToCol'), fn: tabsToCollection });
+  showMenu(e, items);
 }
 
 /* Pin = bookmark in the current Space (or a Favorite on the Bookmarks Bar).
@@ -661,12 +830,14 @@ async function toggleSpace(t) {
 }
 let spaceName = '';
 
-function tabRow(t) {
+function tabRow(t, dups) {
   const isFav = favMatches(t.url).length > 0;
   const inSpace = spaceIds(t.url).length > 0;
-  const r = el('div', 'row' + (t.active ? ' active' : '') + (isFav || inSpace ? ' is-pinned' : ''));
-  r.draggable = true; r.title = t.url;
+  const r = el('div', 'row' + (t.active ? ' active' : '') + (isFav || inSpace ? ' is-pinned' : '') + (t.discarded ? ' asleep' : ''));
+  r.dataset.tid = t.id;
+  r.title = t.discarded ? T('asleepTip', t.url) : t.url;
   r.append(img(t.favIconUrl || favicon(t.url)), el('span', 't', t.title || host(t.url)));
+  if (dups) { const b = el('span', 'dup', '×' + dups); b.title = T('dupTip', dups); r.append(b); }
   const acts = el('span', 'acts');
   const sp = iconBtn(inSpace ? 'colOn' : 'colAdd', T(inSpace ? 'removeFromCol' : 'saveToCol', spaceName), { on: inSpace });
   sp.addEventListener('click', (e) => { e.stopPropagation(); toggleSpace(t); });
@@ -676,18 +847,34 @@ function tabRow(t) {
   const x = iconBtn('close', T('closeTab'));
   x.addEventListener('click', (e) => { e.stopPropagation(); chrome.tabs.remove(t.id); });
   acts.append(sp, star, x); r.append(acts);
-  r.addEventListener('click', () => chrome.tabs.update(t.id, { active: true }));
+  r.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) { e.preventDefault(); pickTab(e, t); return; }
+    clearTabSel(); chrome.tabs.update(t.id, { active: true });
+  });
   r.addEventListener('auxclick', (e) => { if (e.button === 1) chrome.tabs.remove(t.id); });
+  r.addEventListener('contextmenu', (e) => showMenu(e, menuForTab(t)));
 
-  // drag to reorder tabs (joining the target's group), or onto a Favorite, Collection or folder to bookmark it
-  dragSource(r, () => ({ kind: 'tab', id: t.id }));
-  dropTarget(r, { accepts: (d) => d.kind === 'tab' && d.id !== t.id, mode: () => 'order',
+  // drag to reorder tabs (joining the target's group), or onto a Favorite, Collection or folder to bookmark it;
+  // dragging a selected tab takes the whole selection along
+  dragSource(r, () => {
+    if (!tabSel.has(t.id)) clearTabSel();
+    return { kind: 'tab', id: t.id, ids: tabSel.size > 1 ? selTabs().map((x) => x.id) : [t.id] };
+  });
+  dropTarget(r, { accepts: (d) => d.kind === 'tab' && !d.ids.includes(t.id), mode: () => 'order',
     onDrop: async (d, z) => {
-      const src = await chrome.tabs.get(d.id);
-      let index = t.index + (z === 'after' ? 1 : 0); if (src.index < index) index -= 1;
-      await chrome.tabs.move(d.id, { index });
-      if (t.groupId !== -1) await chrome.tabs.group({ tabIds: d.id, groupId: t.groupId });
-      else if (src.groupId !== -1) await chrome.tabs.ungroup(d.id);
+      // the first goes before/after this tab, each next one right after the one before
+      let prev = null;
+      for (const id of d.ids) {
+        const src = await chrome.tabs.get(id);
+        let index;
+        if (prev == null) { const cur = await chrome.tabs.get(t.id); index = cur.index + (z === 'after' ? 1 : 0); if (src.index < index) index -= 1; }
+        else { const p = await chrome.tabs.get(prev); index = src.index < p.index ? p.index : p.index + 1; }
+        await chrome.tabs.move(id, { index });
+        prev = id;
+      }
+      if (t.groupId !== -1) await chrome.tabs.group({ tabIds: d.ids, groupId: t.groupId });
+      else { const grouped = []; for (const id of d.ids) { if ((await chrome.tabs.get(id)).groupId !== -1) grouped.push(id); } if (grouped.length) await chrome.tabs.ungroup(grouped); }
+      clearTabSel();
     } });
   return r;
 }
@@ -846,6 +1033,8 @@ async function init() {
     (lastFocus && document.querySelector(`#space [data-id="${lastFocus}"]`)?.offsetParent ? document.querySelector(`#space [data-id="${lastFocus}"]`) : visibleItems()[0])?.focus();
   });
   $('#newTab').addEventListener('click', () => chrome.tabs.create({ windowId: winId }));
+  $('#dupBtn').addEventListener('click', () => closeTabsWithUndo(dupExtra));
+  $('#tabsMore').addEventListener('click', tabsMenu);
   $('#newCol').addEventListener('click', newCollection);
   // Right-click empty space: new folder in the current Collection, or a new Collection.
   $('#space').addEventListener('contextmenu', (e) => {
@@ -859,10 +1048,12 @@ async function init() {
     if (!e.target.closest('#guide, #sideBtn')) closeGuide();
     // a click anywhere but a Collection item (or the menu / Undo toast) ends the selection
     if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.target.closest('#space [data-id], #ctxmenu, .toast')) clearSelection();
+    if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.target.closest('#tabs .row, #ctxmenu, .toast')) clearTabSel();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { closeMenu(); if (!$('#editor')) clearSelection(); }
+    if (e.key === 'Escape') { closeMenu(); if (!$('#editor')) { clearSelection(); clearTabSel(); } }
     const typing = e.target.closest?.('input, textarea, [contenteditable]') || $('#editor');
+    if ((e.key === 'Delete' || e.key === 'Backspace') && !typing && tabSel.size) { e.preventDefault(); closeTabsWithUndo(selTabs()); return; }
     const focusRow = e.target.closest?.('#space [data-id]');
     if ((e.key === 'Delete' || e.key === 'Backspace') && !typing && (selected.size || focusRow)) {
       e.preventDefault(); deleteManyWithUndo(selected.size ? selectedTop() : [focusRow.dataset.id]);

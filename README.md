@@ -18,6 +18,7 @@ Works with the tabs and bookmarks you already have. No account, no tracking.</p>
 - **Edit and delete in place**: right-click any bookmark, folder, Favorite or Collection to rename it, change its link or delete it. Hover a row for quick edit and delete buttons; every delete can be undone.
 - **Drag and drop**: reorder Favorites, Collections, bookmarks, folders and tabs. Drop onto a folder or Collection to move it inside; drop a tab onto Favorites or a folder to save it.
 - **Select several at once**: in a Collection, ⌘+click (Ctrl+click on Windows) picks bookmarks and folders, Shift+click picks a range. Drag any of them to move them all, or press Delete; right-click to open them all in background tabs.
+- **Tabs**: select several tabs (⌘/Shift+click) to save, group, sleep or close them together; close duplicate tabs in one click; save a tab group into a Collection and close it.
 - **Keyboard**: in a Collection, ↑ ↓ to move, → ← to open and close folders, Enter to open, Space to select, F2 to rename, Delete to delete. Moves and deletes can be undone.
 - **Smart opening**: a bookmark that's already open switches to its tab instead of opening a duplicate.
 - **Instant search**: ⌘K / Ctrl+K (or `/`) searches open tabs and bookmarks together, jumps to a URL or searches Google.

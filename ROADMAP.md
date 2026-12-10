@@ -16,11 +16,11 @@ A tab event (a page loading, a title changing) rebuilt the whole bookmark tree, 
 - **Undo for moves**: moving bookmarks to another folder, Collection or Favorites shows Undo, like delete already does.
 - **Keyboard in the tree**: ↑ ↓ to move, → ← to open and close folders, Enter to open (⌘Enter in the background), Space to select, Shift+↑ ↓ to extend, ⌘A to select all, F2 to rename, Delete to delete. Rows get tree roles for screen readers, and keyboard focus survives a re-render.
 
-## 1.5.0 — Tabs catch up with bookmarks ⏳
+## 1.5.0 — Tabs catch up with bookmarks ✅
 
 - Select several tabs (⌘/Shift+click) and drag them into a folder, close them or group them.
 - Duplicate tabs: a hint and one click to close the extras.
-- Let idle tabs sleep (`chrome.tabs.discard`) after a time you choose.
+- Sleep tabs (`chrome.tabs.discard`): one tab, a group, or all other tabs. Sleeping idle tabs automatically is left to Chrome's own Memory Saver.
 - "Save and close" a tab group into a Collection folder.
 
 ## 1.6.0 — First run and search ⏳

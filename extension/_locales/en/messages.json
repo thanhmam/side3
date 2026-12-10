@@ -274,5 +274,86 @@
  },
  "treeLabel": {
   "message": "Bookmarks in this Collection"
+ },
+ "toastNothingToSave": {
+  "message": "Nothing to save here"
+ },
+ "toastSavedN": {
+  "message": "Saved $1 tabs"
+ },
+ "closeDupsN": {
+  "message": "Close $1 duplicates"
+ },
+ "closeDupsTip": {
+  "message": "Some pages are open in more than one tab. Keeps one of each."
+ },
+ "dupTip": {
+  "message": "This page is open in $1 tabs"
+ },
+ "tabSelCount": {
+  "message": "$1 tabs selected · drag to save, Delete to close"
+ },
+ "toastClosedN": {
+  "message": "Closed $1 tabs"
+ },
+ "toastReopened": {
+  "message": "Tabs reopened"
+ },
+ "toastSleptN": {
+  "message": "$1 tabs asleep · memory freed"
+ },
+ "toastNoSleep": {
+  "message": "No tabs to put to sleep"
+ },
+ "tabsCollectionName": {
+  "message": "Tabs · $1"
+ },
+ "menuSaveNTo": {
+  "message": "Save $1 tabs to $2"
+ },
+ "menuGroupN": {
+  "message": "Group $1 tabs"
+ },
+ "menuSleepN": {
+  "message": "Sleep $1 tabs"
+ },
+ "menuCloseN": {
+  "message": "Close $1 tabs"
+ },
+ "menuSleep": {
+  "message": "Sleep this tab"
+ },
+ "menuSleepOthers": {
+  "message": "Sleep other tabs"
+ },
+ "menuSaveGroupTo": {
+  "message": "Save to $1 and close"
+ },
+ "menuSaveGroupNew": {
+  "message": "Save as a Collection and close"
+ },
+ "menuSleepGroup": {
+  "message": "Sleep this group"
+ },
+ "menuUngroup": {
+  "message": "Ungroup"
+ },
+ "menuCloseGroup": {
+  "message": "Close group"
+ },
+ "menuTabsToCol": {
+  "message": "Save all tabs as a Collection"
+ },
+ "toastGroupSaved": {
+  "message": "Saved “$1” and closed it"
+ },
+ "asleepTip": {
+  "message": "Asleep, reloads when you click · $1"
+ },
+ "nTabs": {
+  "message": "$1 tabs"
+ },
+ "tabsMore": {
+  "message": "More tab actions"
  }
 }
