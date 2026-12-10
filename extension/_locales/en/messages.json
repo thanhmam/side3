@@ -282,7 +282,7 @@
   "message": "Saved $1 tabs"
  },
  "closeDupsN": {
-  "message": "Close $1 duplicates"
+  "message": "Close duplicates ($1)"
  },
  "closeDupsTip": {
   "message": "Some pages are open in more than one tab. Keeps one of each."
@@ -355,5 +355,44 @@
  },
  "tabsMore": {
   "message": "More tab actions"
+ },
+ "resHistory": {
+  "message": "History"
+ },
+ "resHistoryOffer": {
+  "message": "Also search your browsing history…"
+ },
+ "introTitle": {
+  "message": "Side3 works with your bookmarks"
+ },
+ "introSub": {
+  "message": "Nothing new to set up: it uses your Bookmarks Bar."
+ },
+ "introTip1": {
+  "message": "Collections are the folders on your Bookmarks Bar. Click one to switch."
+ },
+ "introTip2": {
+  "message": "On a tab, ★ adds it to Favorites and ＋ saves it to the current Collection. Or drag tabs in."
+ },
+ "introTip3": {
+  "message": "$1 searches tabs and bookmarks, even with typos or without accents."
+ },
+ "introOk": {
+  "message": "Got it"
+ },
+ "welcomeTitle": {
+  "message": "Welcome to Side3"
+ },
+ "welcomeSub": {
+  "message": "A Collection is a folder on your Bookmarks Bar with the pages for one project or topic."
+ },
+ "welcomeFromTabs": {
+  "message": "Make a Collection from my $1 open tabs"
+ },
+ "welcomeEmpty": {
+  "message": "Start with an empty Collection"
+ },
+ "welcomeHelp": {
+  "message": "You can rename it, add folders and drag tabs in anytime."
  }
 }

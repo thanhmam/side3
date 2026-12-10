@@ -138,6 +138,42 @@ async function renderBookmarks() {
   $('#favs').replaceChildren(fv); $('#favCount').textContent = favs.length || '';
   $('#spaces').replaceChildren(nav); $('#space').replaceChildren(box);
   paintSelection();
+  renderIntro(spaces.length);
+}
+
+/* ---------- First run ----------
+   No folders on the Bookmarks Bar yet: a welcome card that makes the first Collection.
+   Folders already there: a one-time card on how Side3 maps to bookmarks. */
+let introSeen = false;
+function renderIntro(nSpaces) {
+  const box = $('#intro');
+  if (nSpaces && introSeen) { box.hidden = true; box.replaceChildren(); return; }
+  const card = el('div', 'intro card');
+  const head = el('div', 'ed-head');
+  const icon = el('span', 'ed-ico'); icon.append(ico(nSpaces ? 'panelLeft' : 'folderAdd'));
+  const tt = el('div', 'ed-title'); tt.append(el('b', null, T(nSpaces ? 'introTitle' : 'welcomeTitle')), el('span', null, T(nSpaces ? 'introSub' : 'welcomeSub')));
+  head.append(icon, tt);
+  card.append(head);
+  if (nSpaces) {
+    const tips = el('ul', 'intro-tips');
+    for (const k of ['introTip1', 'introTip2', 'introTip3']) tips.append(el('li', null, T(k, /Mac/i.test(navigator.platform || navigator.userAgent) ? '⌘K' : 'Ctrl K')));
+    const okb = el('button', 'btn secondary', T('introOk')); okb.type = 'button';
+    okb.addEventListener('click', () => { introSeen = true; chrome.storage.local.set({ introSeen: true }); renderIntro(nSpaces); });
+    const row = el('div', 'ed-btns'); row.append(el('span', 'sp'), okb);
+    card.append(tips, row);
+  } else {
+    const n = tabsNow.filter((t) => !t.pinned && savable(t.url)).length;
+    const row = el('div', 'intro-btns');
+    if (n) {
+      const mk = el('button', 'btn primary'); mk.type = 'button';
+      mk.append(ico('folderAdd'), document.createTextNode(T('welcomeFromTabs', n)));
+      mk.addEventListener('click', tabsToCollection); row.append(mk);
+    }
+    const empty = el('button', 'btn secondary', T('welcomeEmpty')); empty.type = 'button';
+    empty.addEventListener('click', newCollection); row.append(empty);
+    card.append(row, el('div', 'ed-help', T('welcomeHelp')));
+  }
+  box.replaceChildren(card); box.hidden = false;
 }
 
 /* ---------- Multi-select (bookmarks and folders in the current Collection) ----------
@@ -879,53 +915,143 @@ function tabRow(t, dups) {
   return r;
 }
 
-/* ---------- Search ---------- */
-let sel = 0, items = [];
+/* ---------- Search ----------
+   Fuzzy: every word you type must match the title, site, folder path or link, in any order,
+   ignoring accents (ke hoach finds Kế hoạch), allowing a typo in longer words, or letters in order (gdoc → Google Docs). */
+const fold = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
+/* Folded copy with the same length as the original (one char per char), so matches can be highlighted. */
+const foldKeep = (s) => (s || '').split('').map((c) => fold(c)[0] || c).join(''); // per UTF-16 unit, so indexes line up
+function within1(a, b) { // Damerau-Levenshtein distance ≤ 1
+  if (a === b) return true;
+  const la = a.length, lb = b.length; if (Math.abs(la - lb) > 1) return false;
+  let i = 0; while (i < la && i < lb && a[i] === b[i]) i++;
+  if (la === lb) return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+  return la > lb ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
+}
+/* How well one typed word matches one field: 0 = no match. Also returns the matched range for highlighting. */
+function wordScore(w, f) {
+  const at = f.indexOf(w);
+  if (at >= 0) return { s: at === 0 || /[^a-z0-9]/.test(f[at - 1]) ? 10 : 7, at, len: w.length };
+  if (w.length >= 4) { // one typo, against each word of the field (or its start)
+    for (const m of f.matchAll(/[a-z0-9]+/g)) {
+      const word = m[0];
+      if (within1(w, word) || within1(w, word.slice(0, w.length)) || within1(w, word.slice(0, w.length + 1))) return { s: 4, at: m.index, len: Math.min(word.length, w.length) };
+    }
+  }
+  if (w.length >= 3) { // letters in order, close together
+    let i = 0, start = -1, pos = 0;
+    for (; i < w.length; i++) { pos = f.indexOf(w[i], pos); if (pos < 0) return null; if (start < 0) start = pos; pos++; }
+    if (pos - start <= w.length * 3) return { s: 2, at: -1 };
+  }
+  return null;
+}
+/* Score an item; fields: [[foldedText, weight], …]. Returns 0 unless every word matches somewhere. */
+function score(words, fields) {
+  let total = 0, hits = [];
+  for (const w of words) {
+    let best = null;
+    for (const [f, wt, k] of fields) { const m = f && wordScore(w, f); if (m && (!best || m.s * wt > best.v)) best = { v: m.s * wt, k, ...m }; }
+    if (!best) return { total: 0 };
+    total += best.v; if (best.k === 0 && best.at >= 0) hits.push([best.at, best.len]);
+  }
+  return { total, hits };
+}
+/* Title with the matched words marked. */
+function marked(text, hits) {
+  const span = el('span', 't'); const chars = (text || '').split('');
+  const on = new Array(chars.length).fill(false);
+  for (const [at, len] of hits || []) for (let i = at; i < at + len && i < on.length; i++) on[i] = true;
+  let buf = '', cur = false;
+  const flush = () => { if (!buf) return; span.append(cur ? el('mark', null, buf) : document.createTextNode(buf)); buf = ''; };
+  chars.forEach((c, i) => { if (on[i] !== cur) { flush(); cur = on[i]; } buf += c; });
+  flush(); return span;
+}
+let bmIndex = null; // every bookmark with its folder path, built on first search, dropped when bookmarks change
+async function bookmarkIndex() {
+  if (bmIndex) return bmIndex;
+  const out = [];
+  const walk = (n, path) => {
+    if (n.url) { const p = path.join(' › '); out.push({ id: n.id, title: n.title, url: n.url, path: p, f: [foldKeep(n.title), fold(host(n.url)), fold(p), fold(n.url)] }); return; }
+    for (const c of n.children || []) walk(c, c.url ? path : [...path, c.title]);
+  };
+  // Bookmarks Bar folders are Collections, so paths start there; other roots keep their own name
+  for (const root of (await chrome.bookmarks.getTree())[0].children || []) walk(root, root.id === BAR_ID ? [] : [root.title]);
+  return (bmIndex = out);
+}
+const fieldsOf = (f) => [[f[0], 3, 0], [f[1], 2, 1], [f[2], 1.5, 2], [f[3], 1, 3]];
+let histOK = null; // has the user granted the optional "history" permission?
+async function historyAllowed() {
+  if (histOK == null) { try { histOK = await chrome.permissions.contains({ permissions: ['history'] }); } catch { histOK = false; } }
+  return histOK;
+}
+let histCache = null; // the last 90 days of history, read at most every 30 s while typing
+async function historyIndex() {
+  if (histCache && Date.now() - histCache.at < 30000) return histCache.list;
+  const hs = await chrome.history.search({ text: '', startTime: Date.now() - 90 * 864e5, maxResults: 3000 });
+  const list = hs.map((h) => ({ h, f: [foldKeep(h.title), fold(host(h.url)), '', fold(h.url)] }));
+  histCache = { at: Date.now(), list };
+  return list;
+}
+let sel = 0, items = [], searchSeq = 0;
 async function search(q) {
-  const box = $('#results');
+  const box = $('#results'); const seq = ++searchSeq;
   if (!q.trim()) { box.hidden = true; $('#main').hidden = false; return; }
+  const words = fold(q).split(/\s+/).filter(Boolean);
+  const rank = (list) => list.map((it) => ({ it, ...score(words, fieldsOf(it.f)) })).filter((r) => r.total > 0).sort((a, b) => b.total - a.total);
+
+  const tabs = (await chrome.tabs.query({ windowId: winId })).map((t) => ({ t, f: [foldKeep(t.title), fold(host(t.url)), '', fold(t.url)] }));
+  const tabHits = rank(tabs).slice(0, 8);
+  const bmHits = rank(await bookmarkIndex()).slice(0, 25);
+  let histHits = [];
+  const histOn = await historyAllowed();
+  if (histOn && q.trim().length > 1) {
+    const seen = new Set([...tabHits.map((r) => norm(r.it.t.url)), ...bmHits.map((r) => norm(r.it.url))]);
+    histHits = rank((await historyIndex()).filter((x) => !seen.has(norm(x.h.url)))).slice(0, 8);
+  }
+  if (seq !== searchSeq) return; // a newer search started while this one waited
+
   $('#main').hidden = true; box.hidden = false; box.replaceChildren(); items = []; sel = 0;
-  const ql = q.toLowerCase();
-
-  const tabs = (await chrome.tabs.query({ windowId: winId })).filter((t) => (t.title + ' ' + t.url).toLowerCase().includes(ql)).slice(0, 8);
-  const bms = (await chrome.bookmarks.search(q)).filter((b) => b.url).slice(0, 25);
-  const paths = await folderPaths(bms);
-
   const looksUrl = /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(q.trim());
   const goUrl = looksUrl ? (/^https?:/.test(q) ? q.trim() : 'https://' + q.trim()) : 'https://www.google.com/search?q=' + encodeURIComponent(q);
   const add = (row, act) => { items.push({ row, act }); row.addEventListener('click', act); box.append(row); };
 
-  if (tabs.length) {
+  if (tabHits.length) {
     box.append(el('h4', null, T('openTabs')));
-    for (const t of tabs) {
-      const r = el('div', 'row'); r.append(img(t.favIconUrl || favicon(t.url)), el('span', 't', t.title), el('span', 'sub', T('resSwitch')));
+    for (const { it: { t }, hits } of tabHits) {
+      const r = el('div', 'row'); r.append(img(t.favIconUrl || favicon(t.url)), marked(t.title || host(t.url), hits), el('span', 'sub', T('resSwitch')));
       add(r, () => { chrome.tabs.update(t.id, { active: true }); clearSearch(); });
     }
   }
-  if (bms.length) {
+  if (bmHits.length) {
     box.append(el('h4', null, T('resBookmarks')));
-    for (const b of bms) {
-      const r = el('div', 'row two'); const tt = el('span', 't'); tt.append(document.createTextNode(b.title || host(b.url)));
-      const p = el('div', 'path', paths[b.parentId] || ''); tt.append(p);
+    for (const { it: b, hits } of bmHits) {
+      const r = el('div', 'row two'); const tt = marked(b.title || host(b.url), b.title ? hits : []);
+      tt.append(el('div', 'path', b.path || host(b.url)));
       r.append(img(favicon(b.url)), tt);
       add(r, () => { openUrl(b.url); clearSearch(); });
+    }
+  }
+  if (histHits.length) {
+    box.append(el('h4', null, T('resHistory')));
+    for (const { it: { h }, hits } of histHits) {
+      const r = el('div', 'row two'); const tt = marked(h.title || host(h.url), h.title ? hits : []);
+      tt.append(el('div', 'path', host(h.url)));
+      r.append(img(favicon(h.url)), tt);
+      add(r, () => { openUrl(h.url); clearSearch(); });
     }
   }
   box.append(el('h4', null, T(looksUrl ? 'resOpenUrl' : 'resWeb')));
   const r = el('div', 'row'); r.append(ico(looksUrl ? 'arrow' : 'search', 'ic'), el('span', 't', looksUrl ? goUrl : T('resSearchGoogle', q)));
   add(r, () => { openUrl(goUrl); clearSearch(); });
-  highlight();
-}
-async function folderPaths(bms) {
-  const out = {}; const cache = {};
-  const get = async (id) => cache[id] || (cache[id] = (await chrome.bookmarks.get(id))[0]);
-  for (const b of bms) {
-    if (out[b.parentId] != null) continue;
-    const parts = []; let id = b.parentId;
-    while (id && id !== '0' && id !== BAR_ID) { const n = await get(id); parts.unshift(n.title); id = n.parentId; }
-    out[b.parentId] = parts.join(' › ');
+  if (!histOn && chrome.permissions) { // offer history once asked; Chrome shows its own permission prompt
+    const hr = el('div', 'row hist-offer'); hr.append(ico('history', 'ic'), el('span', 't', T('resHistoryOffer')));
+    add(hr, async () => {
+      let granted = false;
+      try { granted = await chrome.permissions.request({ permissions: ['history'] }); } catch {}
+      histOK = granted; if (granted) search($('#q').value); $('#q').focus();
+    });
   }
-  return out;
+  highlight();
 }
 function highlight() { items.forEach((it, i) => it.row.classList.toggle('sel', i === sel)); items[sel]?.row.scrollIntoView({ block: 'nearest' }); }
 function clearSearch() { const q = $('#q'); q.value = ''; search(''); q.blur(); }
@@ -979,7 +1105,7 @@ async function render() {
 }
 const schedule = () => { clearTimeout(pend); if (quiet) return; pend = setTimeout(render, 60); };
 /* Bookmarks changed (or the Collection switched): rebuild everything. */
-const refresh = () => { pendFull = true; schedule(); };
+const refresh = () => { pendFull = true; bmIndex = null; schedule(); };
 /* Tabs changed: a page loading or a title changing must not rebuild the bookmark tree,
    only the tab list and the "open" dots on bookmarks and Favorites. */
 const refreshTabs = () => schedule();
@@ -1012,6 +1138,7 @@ async function init() {
   applyI18n();
   const stored = (await chrome.storage.local.get('sidebar')).sidebar;
   if (stored) state = { space: stored.space || null, open: stored.open || {} };
+  introSeen = !!(await chrome.storage.local.get('introSeen')).introSeen;
   winId = (await chrome.windows.getCurrent()).id;
   connectPanel();
   chrome.runtime.onMessage.addListener((m) => { if (m && m.type === 'close-panel' && m.windowId === winId) window.close(); });

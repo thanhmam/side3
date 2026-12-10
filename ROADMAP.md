@@ -23,11 +23,12 @@ A tab event (a page loading, a title changing) rebuilt the whole bookmark tree, 
 - Sleep tabs (`chrome.tabs.discard`): one tab, a group, or all other tabs. Sleeping idle tabs automatically is left to Chrome's own Memory Saver.
 - "Save and close" a tab group into a Collection folder.
 
-## 1.6.0 — First run and search ⏳
+## 1.6.0 — First run and search ✅
 
 - A welcome card when the Bookmarks Bar has no folders: what Collections are, and "Make a Collection from my open tabs".
 - Fuzzy search (typos, word order).
-- Optional: search history too. Needs the `history` permission, which Chrome asks users to approve again on update. **Decision needed.**
+- Optional history search. `history` is an *optional* permission: Chrome asks only when the user clicks "Also search your browsing history…", so updating Side3 asks nobody for anything.
+- Fuzzy search ignores Vietnamese accents (ke hoach → Kế hoạch).
 
 ## AI 💭 still being decided
 

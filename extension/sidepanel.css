@@ -276,3 +276,17 @@ main::-webkit-scrollbar-thumb, .results::-webkit-scrollbar-thumb { background: v
 /* the same page open in several tabs */
 .row .dup { flex: none; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); background: var(--hover); border-radius: 999px; padding: 0 6px; line-height: 16px; }
 .row:hover .dup { display: none; }
+
+/* ---------- search: matched words, history offer (1.6.0) ---------- */
+.results mark { background: var(--accent-soft); color: var(--accent); border-radius: 3px; font-weight: 500; }
+.results .hist-offer { color: var(--muted); margin-top: 6px; }
+.results .hist-offer .t { font-size: var(--fs-sm); }
+
+/* ---------- first run (1.6.0) ---------- */
+.intro { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.intro .ed-ico { color: var(--accent); background: var(--accent-soft); }
+.intro .ed-title span { white-space: normal; }
+.intro-tips { margin: 0; padding: 0 0 0 18px; display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-sm); line-height: 1.45; }
+.intro-btns { display: flex; flex-direction: column; gap: 6px; }
+.intro-btns .btn { justify-content: center; }
+.intro .ed-btns { padding-top: 0; }

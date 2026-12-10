@@ -355,5 +355,44 @@
  },
  "tabsMore": {
   "message": "Thêm thao tác với tab"
+ },
+ "resHistory": {
+  "message": "Lịch sử"
+ },
+ "resHistoryOffer": {
+  "message": "Tìm cả trong lịch sử duyệt web…"
+ },
+ "introTitle": {
+  "message": "Side3 dùng bookmark của bạn"
+ },
+ "introSub": {
+  "message": "Không cần cài đặt gì thêm: Side3 dùng chính thanh Bookmarks."
+ },
+ "introTip1": {
+  "message": "Collection là các thư mục trên thanh Bookmarks. Bấm vào một Collection để chuyển."
+ },
+ "introTip2": {
+  "message": "Trên mỗi tab, ★ thêm vào Favorites, ＋ lưu vào Collection đang chọn. Hoặc kéo tab vào."
+ },
+ "introTip3": {
+  "message": "$1 để tìm tab và bookmark, gõ sai chính tả hay không dấu vẫn ra."
+ },
+ "introOk": {
+  "message": "Đã hiểu"
+ },
+ "welcomeTitle": {
+  "message": "Chào mừng đến với Side3"
+ },
+ "welcomeSub": {
+  "message": "Collection là một thư mục trên thanh Bookmarks, chứa các trang cho một dự án hay một chủ đề."
+ },
+ "welcomeFromTabs": {
+  "message": "Tạo Collection từ $1 tab đang mở"
+ },
+ "welcomeEmpty": {
+  "message": "Bắt đầu với Collection trống"
+ },
+ "welcomeHelp": {
+  "message": "Bạn có thể đổi tên, thêm thư mục và kéo tab vào bất cứ lúc nào."
  }
 }
