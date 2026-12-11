@@ -1,12 +1,12 @@
 {
  "appName": {
-  "message": "Side3"
+  "message": "Side3 – Tab dọc & thanh bên Bookmark"
  },
  "appShort": {
   "message": "Side3"
  },
  "appDesc": {
-  "message": "Tab dọc kiểu Arc, Favorites và Collections từ bookmarks ngay trong side panel của Chrome, kèm tìm kiếm nhanh."
+  "message": "Quản lý tab và bookmark kiểu Arc trong side panel của Chrome: tab dọc, Favorites, Collections, kéo thả, tìm kiếm không dấu."
  },
  "actionTitle": {
   "message": "Mở Side3"

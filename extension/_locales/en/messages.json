@@ -1,12 +1,12 @@
 {
  "appName": {
-  "message": "Side3"
+  "message": "Side3 – Vertical Tabs & Bookmarks Sidebar"
  },
  "appShort": {
   "message": "Side3"
  },
  "appDesc": {
-  "message": "Arc-style vertical tabs, Favorites and bookmark Collections in Chrome's side panel, with quick search."
+  "message": "Arc-style tab & bookmark manager in Chrome's side panel: vertical tabs, Favorites, folder Collections, drag & drop, fuzzy search."
  },
  "actionTitle": {
   "message": "Open Side3"
