@@ -5,7 +5,8 @@
 <title>Side3 promo (16:9)</title>
 <!-- Side3 landscape promo. Every frame is a pure function of time: renderAt(t).
      render.js inlines the real extension/sidepanel.css into #pcss, captures each frame
-     in headless Chrome and encodes the video. Open stage.built.html to scrub by hand (?t=12.5). -->
+     in headless Chrome and encodes the video. Open stage.built.html to scrub by hand (?t=12.5).
+     ?v is the 9:16 TikTok cut: it opens with 3 s of bookmark chaos that the Side3 icon swallows (renderHook). -->
 <link rel="stylesheet" href="../extension/fonts.css">
 <style id="pcss" media="not all">/*__PANEL_CSS__*/</style>
 <style>
@@ -66,6 +67,7 @@ html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; backgro
 #ghost { position: absolute; z-index: 58; pointer-events: none; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; width: 230px; border-radius: 8px;
   background: #fff; border: 1px solid #E4E6EC; box-shadow: 0 10px 24px rgba(16, 18, 24, .18); font-size: 13px; color: #17181C; }
 #ghost .t { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#ghost.many { width: auto; height: auto; padding: 4px 10px; border: 0; border-radius: 999px; background: #5B5BD6; color: #fff; font-size: 12px; font-weight: 600; box-shadow: 0 6px 16px rgba(91, 91, 214, .35); }
 #fly { position: absolute; z-index: 58; pointer-events: none; width: 20px; height: 20px; border-radius: 5px; font-size: 11px; }
 
 /* ---------- page mocks ---------- */
@@ -174,15 +176,24 @@ html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; backgro
 /* ---------- stage text ---------- */
 #fade { left: 0; top: 0; width: 1060px; height: 1080px; pointer-events: none;
   background: linear-gradient(90deg, var(--stage) 0, var(--stage) 690px, rgba(245, 244, 255, .86) 790px, rgba(245, 244, 255, 0) 1060px); }
-.cap { position: absolute; left: 120px; top: 0; width: 620px; height: 1080px; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
-.kick { display: flex; align-items: center; gap: 14px; font-size: 16px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #6B6F85; }
-.kick .num { font-size: 15px; letter-spacing: .02em; color: #fff; background: var(--ind); border-radius: 8px; padding: 5px 10px; font-variant-numeric: tabular-nums; }
+.cap { position: absolute; left: 120px; top: 0; width: 660px; height: 1080px; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+/* the feature name: a soft tag, big enough to read at video speed */
+.kick { align-self: flex-start; display: flex; align-items: center; gap: 12px; padding: 8px 24px 8px 10px; border-radius: 999px; background: rgba(91, 91, 214, .09); border: 1.5px solid rgba(91, 91, 214, .16);
+  color: #6262C9; font-size: 30px; font-weight: 500; letter-spacing: -.01em; }
+.kick .num { padding: 3px 12px; border-radius: 999px; background: rgba(91, 91, 214, .13); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .hl { font-size: 68px; line-height: 1.06; font-weight: 600; letter-spacing: -.028em; color: #15161C; }
 .hl .ln { display: block; overflow: hidden; padding-bottom: 8px; margin-bottom: -8px; }
 .hl .ln > span { display: inline-block; }
 .hl em { font-style: normal; color: #5B5BD6; }
-.sub { font-size: 24px; line-height: 1.5; color: #5D6275; max-width: 520px; }
-#keys { left: 120px; top: 780px; display: flex; gap: 12px; align-items: center; height: 64px; }
+/* Vietnamese: room above each line for the accents, which the reveal mask would clip */
+.vi .hl { line-height: 1.12; }
+.vi .hl .ln { padding-top: .16em; margin-top: -.16em; }
+#keys { left: 120px; top: 780px; display: flex; gap: 12px; align-items: center; }
+/* a shortcut shown twice, Mac | Windows */
+.krow { display: flex; align-items: center; gap: 8px; }
+.krow .key { min-width: 56px; height: 56px; padding: 0 16px; font-size: 22px; }
+.krow .plus { font-size: 20px; }
+.kdiv { align-self: stretch; width: 1px; margin: 4px 20px; background: #D9DAE8; }
 .key { min-width: 62px; height: 60px; padding: 0 20px; border-radius: 14px; background: linear-gradient(#FFFFFF, #F2F2FA); border: 1px solid #D9DAE8;
   box-shadow: 0 5px 0 #D2D3E6, 0 12px 26px rgba(70, 60, 160, .14); display: grid; place-items: center; font-size: 23px; font-weight: 600; color: #23243A; }
 .key.down { background: linear-gradient(#6A6AE6, #5B5BD6); border-color: #5B5BD6; color: #fff; box-shadow: 0 1px 0 #4646B8, 0 6px 18px rgba(91, 91, 214, .35); }
@@ -190,45 +201,110 @@ html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; backgro
 #prog { left: 120px; top: 980px; display: flex; gap: 10px; align-items: center; }
 #prog .seg { width: 54px; height: 4px; border-radius: 2px; background: rgba(30, 30, 90, .10); overflow: hidden; }
 #prog .seg i { display: block; height: 100%; width: 0; background: var(--ind); }
-#brand { left: 120px; top: 80px; display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
-#brand img { width: 42px; height: 42px; margin: -5px; }
-#brand span { color: #7A7F95; font-weight: 500; font-size: 16px; margin-left: 8px; letter-spacing: 0; }
+#brand { left: 120px; top: 80px; display: flex; align-items: center; gap: 14px; font-size: 36px; font-weight: 600; letter-spacing: -.02em; }
+#brand img { width: 62px; height: 62px; margin: -7px; }
+#brand span { margin-left: 4px; font-size: 25px; font-weight: 600; letter-spacing: -.01em; color: var(--ind); text-transform: capitalize; }
 #intro { inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center; }
 #intro img { width: 176px; height: 176px; margin: -20px 0; }
 #intro .wm { font-size: 140px; font-weight: 600; letter-spacing: -.045em; line-height: 1; }
 #intro .tg { font-size: 36px; color: #3D4154; font-weight: 500; letter-spacing: -.01em; }
-.ext-pill { display: inline-flex; align-items: center; gap: 12px; padding: 12px 24px 12px 18px; border-radius: 999px; background: #fff; border: 1px solid #D9DAE8;
-  box-shadow: 0 8px 24px rgba(70, 60, 160, .12); font-size: 26px; font-weight: 600; color: #5B5BD6; letter-spacing: -.005em; }
-.ext-pill svg { width: 28px; height: 28px; }
-#intro .ext-pill { margin: 8px 0 -4px; }
-#intro .tg2 { font-size: 18px; color: #8A8EA3; letter-spacing: .2em; text-transform: uppercase; font-weight: 600; margin-top: 6px; }
+/* "Chrome Extension" as plain text under the wordmark, without a pill */
+.ext-pill { display: inline-flex; align-items: center; gap: 12px; font-size: 32px; font-weight: 600; color: #5B5BD6; letter-spacing: -.005em; }
+.ext-pill svg { width: 32px; height: 32px; }
+#intro .wm { order: 1; } #intro .ext-pill { order: 2; margin: -6px 0 4px; } #intro .tg { order: 3; }
 #outro { left: 120px; top: 0; height: 1080px; width: 760px; display: flex; flex-direction: column; justify-content: center; gap: 30px; }
 #outro .ext-pill { align-self: flex-start; }
 #outro .r1 { display: flex; align-items: center; gap: 24px; }
-#outro img { width: 120px; height: 120px; margin: -14px; }
+#outro .r1 img { width: 120px; height: 120px; margin: -14px; }
 #outro .wm { font-size: 116px; font-weight: 600; letter-spacing: -.045em; line-height: 1; }
-#outro .tg { font-size: 34px; line-height: 1.3; color: #3D4154; font-weight: 500; letter-spacing: -.01em; max-width: 640px; }
-#outro .pills { display: flex; gap: 12px; flex-wrap: wrap; }
-#outro .pill { font-size: 19px; font-weight: 500; color: #2E3142; padding: 10px 18px; border-radius: 999px; border: 1px solid #D9DAE8; background: rgba(255, 255, 255, .75); }
-#outro .gh { font-size: 26px; color: #5B5BD6; font-weight: 600; letter-spacing: -.005em; }
-#outro .gh span { color: #8A8EA3; font-weight: 500; }
+#outro .tg { font-size: 34px; line-height: 1.3; color: #3D4154; font-weight: 500; letter-spacing: -.01em; max-width: 640px; text-wrap: balance; }
+/* call to action: QR to the store, a button-like label, and a hint for people watching on their phone */
+.cta { display: flex; align-items: center; gap: 30px; margin-top: 4px; }
+.qr { position: relative; flex: none; width: 204px; height: 204px; padding: 14px; border-radius: 20px; background: #fff; box-shadow: 0 14px 40px rgba(70, 60, 160, .16), 0 0 0 1px rgba(30, 30, 80, .06); }
+.qr img { display: block; width: 100%; height: 100%; }
+.qr .qr-logo { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; padding: 3px; border-radius: 12px; background: #fff; }
+.cta-t { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.cta-t b { padding: 12px 28px; border-radius: 999px; background: #5B5BD6; color: #fff; font-size: 32px; font-weight: 600; letter-spacing: -.01em; box-shadow: 0 12px 28px rgba(91, 91, 214, .32); }
+.cta-t span { margin-top: 6px; font-size: 28px; font-weight: 500; color: #3D4154; }
 #black { inset: 0; background: var(--stage); pointer-events: none; }
 
 /* ---------- vertical 9:16 (?v). TikTok safe zone: keep clear of the top 160px,
    the bottom 480px (caption, music) and the right 140px (like/comment/share). ---------- */
 html.v, html.v body, .v #stage { width: 1080px; height: 1920px; }
-.v #fade { left: 0; top: 0; width: 1080px; height: 640px; background: linear-gradient(180deg, var(--stage) 0, var(--stage) 470px, rgba(245, 244, 255, 0) 640px); }
-.v .cap { left: 72px; top: 236px; width: 840px; height: auto; justify-content: flex-start; gap: 20px; }
-.v .kick { font-size: 18px; }
+.v #fade { left: 0; top: 0; width: 1080px; height: 730px; background: linear-gradient(180deg, var(--stage) 0, var(--stage) 590px, rgba(245, 244, 255, 0) 730px); }
+/* Header, readable on a phone: a big brand row, the scene progress under it, then the feature as a solid tag
+   and the headline. No subline: there is no time to read it in a fast cut. */
+.v #brand { left: 72px; top: 170px; gap: 16px; font-size: 50px; letter-spacing: -.02em; }
+.v #brand img { width: 84px; height: 84px; margin: -10px; }
+.v #brand span { font-size: 34px; }
+.v #prog { left: 72px; top: 284px; width: 840px; }
+.v #prog .seg { flex: 1; width: auto; height: 6px; border-radius: 3px; }
+.v .cap { left: 72px; top: 326px; width: 840px; height: auto; justify-content: flex-start; gap: 24px; }
+.v .cap .kick { gap: 14px; padding: 10px 28px 10px 12px; font-size: 38px; }
+.v .cap .kick .num { padding: 4px 14px; font-size: 28px; }
 .v .hl { font-size: 74px; }
-.v .sub { font-size: 29px; max-width: 840px; }
-.v #brand { left: 72px; top: 168px; }
-.v #keys { left: 540px; width: 380px; top: 1230px; justify-content: center; }
-.v #prog { left: 538px; top: 184px; }
+.v #keys { left: 72px; width: 840px; top: 598px; justify-content: center; } /* under the headline, above the panel */
+.v #keys .key { min-width: 68px; height: 68px; padding: 0 20px; font-size: 28px; border-radius: 16px; }
 .v #intro { padding-bottom: 300px; }
 .v #intro .tg { font-size: 40px; }
+/* "Chrome Extension" as plain text under the wordmark, without the pill */
+.v .ext-pill { gap: 14px; font-size: 38px; }
+.v .ext-pill svg { width: 38px; height: 38px; }
 .v #outro { left: 72px; top: 236px; width: 840px; height: auto; justify-content: flex-start; gap: 26px; }
 .v #outro .tg { font-size: 38px; }
+/* vertical: the call to action replaces the browser window at the end, big enough to scan from another screen */
+.v .cta { align-self: stretch; flex-direction: column; gap: 28px; margin-top: 30px; padding: 40px 0 38px; border-radius: 32px; background: rgba(255, 255, 255, .72); border: 1px solid #E2E3F0; }
+.v .qr { width: 380px; height: 380px; padding: 22px; border-radius: 28px; }
+.v .qr .qr-logo { width: 92px; height: 92px; margin: -46px 0 0 -46px; padding: 5px; border-radius: 20px; }
+.v .cta-t { align-items: center; text-align: center; gap: 12px; }
+.v .cta-t b { font-size: 40px; padding: 14px 36px; }
+.v .cta-t span { font-size: 32px; }
+
+/* ---------- TikTok hook (?v only): 3 s of exaggerated bookmark chaos, swallowed by the Side3 icon ---------- */
+#hook { inset: 0; display: none; overflow: hidden; background: #ECEDF1; }
+#hswirl, #hshake { inset: 0; }
+#hvig { inset: 0; pointer-events: none; background: radial-gradient(ellipse 70% 58% at 50% 52%, rgba(229, 72, 77, 0) 45%, rgba(229, 72, 77, .34) 100%); }
+#hcap { position: absolute; left: 72px; top: 236px; width: 840px; display: flex; flex-direction: column; gap: 20px; }
+#hcap .hl { font-size: 80px; }
+#hcap .hl b { font-weight: 600; font-variant-numeric: tabular-nums; }
+#hcap .hl em { color: #E5484D; }
+#hwin { left: 60px; top: 640px; width: 880px; height: 560px; border-radius: 18px; overflow: hidden; background: #DFE3EA; transform: rotate(-2deg);
+  box-shadow: 0 40px 90px rgba(40, 40, 70, .22), 0 0 0 1px rgba(30, 30, 60, .08); }
+#hwin .hstrip { height: 52px; display: flex; align-items: flex-end; padding-right: 10px; }
+#hwin .lights { gap: 9px; padding: 0 18px; }
+#hwin .lights i { width: 14px; height: 14px; }
+.hts { flex: 1; min-width: 0; height: 42px; display: flex; align-items: flex-end; overflow: hidden; }
+.ht { flex: none; height: 42px; display: grid; place-items: center; background: #CED3DC; border-right: 1.5px solid #B3BAC6; border-radius: 9px 9px 0 0; overflow: hidden; }
+.ht.on { background: #fff; }
+.ht .fi { width: 22px; height: 22px; border-radius: 6px; font-size: 12px; }
+.hts.tiny .fi { display: none; }
+.hcount { flex: none; align-self: center; margin-left: 10px; background: #E5484D; color: #fff; font-size: 22px; font-weight: 700; border-radius: 999px; padding: 2px 12px; font-variant-numeric: tabular-nums; }
+.hbar { height: 64px; background: #fff; display: flex; align-items: center; gap: 10px; padding: 0 16px; color: #5F6368; }
+.hbar > svg { width: 26px; height: 26px; flex: none; }
+.homni { flex: 1; min-width: 0; height: 46px; border-radius: 23px; background: #EFF1F5; display: flex; align-items: center; gap: 12px; padding: 0 18px; font-size: 23px; color: #1F1F1F; white-space: nowrap; overflow: hidden; }
+.homni svg { width: 22px; height: 22px; flex: none; }
+.hcaret { display: inline-block; width: 2px; height: 26px; background: #1F1F1F; vertical-align: -5px; margin-left: 2px; }
+.hbm { height: 54px; background: #fff; border-top: 1px solid #ECEEF2; border-bottom: 1px solid #DADDE3; display: flex; align-items: center; gap: 4px; padding: 0 12px; font-size: 20px; color: #3C4043; white-space: nowrap; overflow: hidden; }
+.hbm span { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 18px; flex: none; }
+.hbm span.on { background: #E3E6EB; }
+.hbm svg { width: 22px; height: 22px; color: #5F6368; }
+.hpage { height: 100%; padding: 26px 30px; background: #fff; }
+.hpage .bar { height: 16px; border-radius: 8px; margin: 18px 0; }
+.hmenu { position: absolute; width: 360px; padding: 8px 0; border-radius: 14px; background: #fff; transform-origin: 0 0; font-size: 22px; color: #1F2328;
+  box-shadow: 0 22px 50px rgba(20, 20, 40, .24), 0 0 0 1px rgba(20, 20, 40, .07); }
+.hmenu .r { height: 48px; display: flex; align-items: center; gap: 14px; padding: 0 18px; white-space: nowrap; }
+.hmenu .r.on { background: #D3E3FD; }
+.hmenu .r svg { width: 24px; height: 24px; color: #5F6368; flex: none; }
+.hmenu .r .ar { margin-left: auto; color: #80868B; font-size: 26px; }
+.hchip { position: absolute; left: 0; top: 0; height: 60px; display: flex; align-items: center; gap: 12px; padding: 0 22px 0 14px; border-radius: 14px; background: #fff; white-space: nowrap;
+  box-shadow: 0 10px 26px rgba(20, 20, 40, .2), 0 0 0 1px rgba(20, 20, 40, .06); font-size: 25px; font-weight: 500; color: #1F2328; }
+.hchip .fi { width: 30px; height: 30px; border-radius: 8px; font-size: 15px; }
+.hchip svg { width: 30px; height: 30px; color: #5F6368; flex: none; }
+.hchip .dup { background: #E5484D; color: #fff; font-size: 19px; font-weight: 700; border-radius: 999px; padding: 1px 10px; }
+.halert { position: absolute; display: flex; align-items: center; gap: 12px; padding: 12px 24px 12px 18px; border-radius: 999px; background: #E5484D; color: #fff; font-size: 27px; font-weight: 600; white-space: nowrap;
+  box-shadow: 0 14px 34px rgba(229, 72, 77, .38); }
+.halert svg { width: 30px; height: 30px; }
+#hring { position: absolute; border-radius: 50%; border: 8px solid #5B5BD6; pointer-events: none; display: none; }
 </style>
 </head>
 <body>
@@ -269,23 +345,31 @@ html.v, html.v body, .v #stage { width: 1080px; height: 1920px; }
     <div class="ext-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h4v3a2 2 0 1 0 4 0V4h3v6h-3a2 2 0 1 0 0 4h3v6h-6v-3a2 2 0 1 0-4 0v3H4v-6h3a2 2 0 1 0 0-4H4V4z"/></svg>Chrome Extension</div>
     <div class="wm">Side3</div>
     <div class="tg">An Arc-style sidebar for Google Chrome.</div>
-    <div class="tg2">Vertical tabs · Favorites · Collections · Search</div>
   </div>
 
   <div class="abs" id="outro">
     <div class="r1"><img src="../extension/icons/128.png" alt=""><div class="wm">Side3</div></div>
     <div class="ext-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h4v3a2 2 0 1 0 4 0V4h3v6h-3a2 2 0 1 0 0 4h3v6h-6v-3a2 2 0 1 0-4 0v3H4v-6h3a2 2 0 1 0 0-4H4V4z"/></svg>Chrome Extension</div>
-    <div class="tg">Vertical tabs, Favorites and Collections, right in Chrome’s side panel.</div>
-    <div class="pills"><span class="pill">Free &amp; open source</span><span class="pill">No account</span><span class="pill">No tracking</span><span class="pill">Works with your bookmarks</span></div>
-    <div class="gh">github.com/thanhmam/side3 <span>· MIT</span></div>
+    <div class="tg">Arc-style tabs and bookmarks, right in Chrome.</div>
+    <!-- call to action: qr-store.svg is the Chrome Web Store link, made with the qrcode npm package (error correction H, so the icon can sit on top) -->
+    <div class="cta"><div class="qr"><img src="qr-store.svg" alt=""><img class="qr-logo" src="../extension/icons/128.png" alt=""></div>
+      <div class="cta-t"><b>Add to Chrome</b><span>Free on the Chrome Web Store</span></div></div>
   </div>
   <div class="abs" id="black"></div>
+  <div class="abs" id="hook"></div>
+  <div id="hring"></div>
 </div>
 
 <script>
 /* ================= helpers ================= */
 const V = new URLSearchParams(location.search).has('v');
 if (V) document.documentElement.classList.add('v');
+// ?lang=vi: Vietnamese overlays, and the panel in Side3's own Vietnamese strings (extension/_locales/vi)
+const VI = new URLSearchParams(location.search).get('lang') === 'vi';
+if (VI) { document.documentElement.classList.add('vi'); document.documentElement.lang = 'vi'; }
+const tx = (en, vi) => (VI ? vi : en);
+const HOOK = V ? 3 : 0; // the vertical cut opens with 3 s of bookmark chaos (renderHook)
+const MAIN0 = V ? 2.65 : 0; // where the main timeline starts, so the intro builds as soon as the icon has landed
 const $ = (s) => document.querySelector(s);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const prog = (t, a, b) => clamp((t - a) / (b - a));
@@ -299,82 +383,94 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 /* ================= timeline (seconds) ================= */
 const T = {
-  extClick: 4.7,                                            // 01 open Side3 from the toolbar
-  clickApi: 9.6, clickFigma: 10.6, collapse: 11.7,          // 02 vertical tabs
-  star: 14.6, tilePop: 15.05,                               // 03 Favorites
-  chipDesign: 18.2, dragDown: 19.4, drop: 20.65,            // 04 Collections
-  sel1: 23.6, sel2: 24.3, rclick: 25.2, miSave: 26.2, pick: 27.5, // 05 several tabs → Save to…
-  dupClose: 30.7, rclick2: 31.9, miSleep: 32.9,             // 06 duplicates + sleep
-  ctrlK: 36.5, keys: [37.0, 37.2, 37.4, 37.6, 37.8], enter: 39.0, // 07 search, with a typo
-  rclick3: 42.4, del: 43.4, undo: 44.5,                     // 08 edit + Undo
-  outro: 46.4, end: 51.6,
+  hot: [4.3, 5.6, 6.7],                                      // 01 ⌘⇧S / Ctrl+Shift+S: open, close, open again
+  openSprint: 9.4, openSpecs: 10.4, arrows: [11.1, 11.5, 11.85, 12.2, 12.55], // 02 the tree: click in, then ↓ ← ← ← ← back out
+  star: 14.8, tilePop: 15.25, favClick: 16.4,                // 03 Favorites
+  chipDesign: 18.4, chipReading: 19.7,                       // 04 Collections
+  sel1: 23.2, sel2: 24.0, dragDown: 24.4, overArticles: 25.3, spring: 25.9, drop: 26.7, // 05 two tabs into a folder that springs open…
+  dragDown2: 27.7, drop2: 28.75,                             //    …then a bookmark moved to the top
+  ctrlK: 30.3, keys: VI ? [30.6, 30.78, 30.96, 31.14, 31.32, 31.5, 31.68, 31.86] : [30.8, 31.0, 31.2, 31.4, 31.6], enter: 32.8, // 06 search: a typo, or no accents in Vietnamese
+  rclick3: 36.2, del: 37.2, undo: 38.3,                      // 07 edit + Undo
+  dupClose: 41.4, rclick2: 42.5, miSleep: 43.5,              // 08 duplicates + sleep
+  outro: 46.4, end: 53.0, // the end holds the QR long enough to scan
 };
 const SCENES = [
-  { t: [3.0, 8.6], cin: 3.4, n: '01', k: 'Chrome extension', h: ['Click the icon.', 'Your <em>sidebar</em> opens.'], s: 'Side3 lives in Chrome’s side panel. Or press Ctrl Shift S.' },
-  { t: [8.6, 13.2], n: '02', k: 'Vertical tabs', h: ['Every open tab,', 'in <em>one clean list.</em>'], s: 'Pinned tabs become icons. Tab groups get their own cards.' },
-  { t: [13.2, 17.2], n: '03', k: 'Favorites', h: ['Pin a site.', '<em>One click</em> away.'], s: 'Links on your Bookmarks Bar become tiles.' },
-  { t: [17.2, 22.6], n: '04', k: 'Collections', h: ['Bookmark folders', 'become <em>Collections.</em>'], s: 'Switch in one click. Drag a tab in to save it.' },
-  { t: [22.6, 29.4], n: '05', k: 'Several tabs at once', h: ['Select tabs.', '<em>Save them</em> anywhere.'], s: 'Ctrl-click to select, then save, group, sleep or close them together.' },
-  { t: [29.4, 35.8], n: '06', k: 'Tidy tabs', h: ['Close duplicates.', 'Let tabs <em>sleep.</em>'], s: 'Free memory in one click. A sleeping tab wakes when you click it.' },
-  { t: [35.8, 41.4], n: '07', k: 'Instant search', h: ['Find anything,', '<em>even with typos.</em>'], s: 'Tabs and bookmarks, in any word order. Your history too, if you allow it.' },
-  { t: [41.4, 46.4], n: '08', k: 'Edit in place', h: ['Right-click to edit.', '<em>Undo</em> anything.'], s: 'Rename, move or delete bookmarks, folders and Collections.' },
+  // a short tag and a two-line headline per scene, nothing smaller: there is no time to read more
+  { t: [3.0, 8.4], cin: 3.4, n: '01', k: tx('Quick open', 'Mở nhanh'), h: tx(['One shortcut,', 'sidebar <em>in &amp; out.</em>'], ['Một phím tắt,', '<em>bật tắt</em> thanh bên.']) },
+  { t: [8.4, 13.4], n: '02', k: tx('Bookmark tree', 'Cây bookmark'), h: tx(['Folders in folders,', '<em>easy to find.</em>'], ['Thư mục lồng nhau,', '<em>vẫn dễ tìm.</em>']) },
+  { t: [13.4, 17.4], n: '03', k: 'Favorites', h: tx(['Pin a site.', '<em>One click</em> away.'], ['Ghim một trang.', '<em>Một chạm</em> là mở.']) },
+  { t: [17.4, 22.4], n: '04', k: 'Collections', h: tx(['Bookmark folders', 'become <em>Collections.</em>'], ['Thư mục bookmark', 'thành <em>Collections.</em>']) },
+  { t: [22.4, 29.6], n: '05', k: tx('Drag & drop', 'Kéo thả'), h: tx(['Drag anything.', '<em>Drop it</em> anywhere.'], ['Kéo gì cũng được.', '<em>Thả</em> đâu cũng được.']) },
+  { t: [29.6, 35.2], n: '06', k: tx('Instant search', 'Tìm kiếm'), h: tx(['Find anything,', '<em>even with typos.</em>'], ['Gõ không dấu,', '<em>vẫn tìm ra.</em>']) },
+  { t: [35.2, 40.2], n: '07', k: tx('Edit in place', 'Sửa tại chỗ'), h: tx(['Right-click to edit.', '<em>Undo</em> anything.'], ['Chuột phải để sửa.', 'Lỡ tay? <em>Hoàn tác.</em>']) },
+  { t: [40.2, 46.4], n: '08', k: tx('Tidy tabs', 'Dọn tab'), h: tx(['99+ tabs?', 'Let them <em>sleep.</em>'], ['99+ tab?', 'Cho chúng <em>ngủ.</em>']) },
 ];
 const MOVES = [
-  { t: [3.7, 4.55], to: { k: 'ext-icon' } },
-  { t: [5.6, 6.3], to: { x: 560, y: 470 } },
-  { t: [8.8, 9.45], to: { k: 'tab-api', ax: .35 } },
-  { t: [9.9, 10.45], to: { k: 'tab-figma', ax: .35 } },
-  { t: [10.95, 11.55], to: { k: 'grp-res', ax: .3 } },
-  { t: [13.4, 14.0], to: { k: 'tab-figma', ax: .5 } },
-  { t: [14.1, 14.45], to: { k: 'tab-figma-star' } },
-  { t: [15.5, 16.1], to: { k: 'fav-figma' } },
-  { t: [17.4, 18.05], to: { k: 'chip-design' } },
-  { t: [18.6, 19.25], to: { k: 'tab-figma', ax: .3 } },
-  { t: [19.45, 20.5], to: { k: 'space', ax: .45, ay: .8 } },
-  { t: [22.8, 23.45], to: { k: 'tab-yt', ax: .4 } },
-  { t: [23.75, 24.15], to: { k: 'tab-art', ax: .4 } },
-  { t: [24.5, 24.95], to: { k: 'tab-art', ax: .55 } },
-  { t: [25.5, 26.05], to: { k: 'mi-save', ax: .35 } },
-  { t: [26.6, 27.3], to: { k: 'pk-reading', ax: .3 } },
-  { t: [29.6, 30.5], to: { k: 'dup-btn' } },
-  { t: [31.0, 31.7], to: { k: 'tab-yt', ax: .4 } },
-  { t: [32.15, 32.7], to: { k: 'mi-sleep', ax: .35 } },
-  { t: [33.4, 34.2], to: { x: 560, y: 470 } },
-  { t: [41.5, 42.2], to: { k: 'bm-type', ax: .35 } },
-  { t: [42.7, 43.2], to: { k: 'mi-delete', ax: .3 } },
-  { t: [43.7, 44.3], to: { k: 'toast-undo' } },
+  { t: [8.6, 9.2], to: { k: 'bm-sprint', ax: .3 } },          // 02
+  { t: [9.7, 10.2], to: { k: 'bm-specs', ax: .3 } },
+  { t: [13.6, 14.2], to: { k: 'tab-figma', ax: .5 } },        // 03
+  { t: [14.3, 14.6], to: { k: 'tab-figma-star' } },
+  { t: [15.7, 16.2], to: { k: 'fav-figma' } },
+  { t: [17.6, 18.2], to: { k: 'chip-design' } },              // 04
+  { t: [19.0, 19.5], to: { k: 'chip-reading' } },
+  { t: [22.5, 23.0], to: { k: 'tab-yt', ax: .4 } },           // 05
+  { t: [23.4, 23.8], to: { k: 'tab-art', ax: .4 } },
+  { t: [24.5, 25.3], to: { k: 'bm-articles', ax: .45 } },
+  { t: [26.1, 26.5], to: { k: 'bm-a-os', ax: .45, ay: .25 } },
+  { t: [27.0, 27.5], to: { k: 'bm-type', ax: .35 } },
+  { t: [27.8, 28.5], to: { k: 'bm-articles', ax: .45, ay: .15 } },
+  { t: [29.8, 30.4], to: { x: 560, y: 470 } },                // 06: out of the way
+  { t: [35.4, 36.0], to: { k: 'bm-type', ax: .35 } },         // 07
+  { t: [36.5, 37.0], to: { k: 'mi-delete', ax: .3 } },
+  { t: [37.5, 38.1], to: { k: 'toast-undo' } },
+  { t: [40.4, 41.2], to: { k: 'dup-btn' } },                  // 08
+  { t: [41.7, 42.3], to: { k: 'tab-yt', ax: .4 } },
+  { t: [42.75, 43.3], to: { k: 'mi-sleep', ax: .35 } },
+  { t: [44.0, 44.8], to: { x: 560, y: 470 } },
 ];
-const CURSOR0 = { x: 760, y: 430 };
-const CLICKS = [T.extClick, T.clickApi, T.clickFigma, T.collapse, T.star, T.chipDesign, T.dragDown, T.sel1, T.sel2, T.rclick, T.miSave, T.pick,
-  T.dupClose, T.rclick2, T.miSleep, T.rclick3, T.del, T.undo];
-const RCLICKS = [T.rclick, T.rclick2, T.rclick3];
+const QUERY = tx('desgn', 'thiet ke'); // scene 06 types this: a typo, or Vietnamese without accents
+const CURSOR0 = { x: 520, y: 430 };
+const CURSOR_IN = 7.9; // scene 01 is keyboard only; the pointer comes in after it
+const CLICKS = [T.openSprint, T.openSpecs, T.star, T.favClick, T.chipDesign, T.chipReading, T.sel1, T.sel2, T.dragDown, T.dragDown2,
+  T.rclick3, T.del, T.undo, T.dupClose, T.rclick2, T.miSleep];
+const RCLICKS = [T.rclick3, T.rclick2];
 /* Camera: s = scale, f = point of the window (1240 x 800) to show at c on the 1920 x 1080 stage.
    The panel is x 8–360, y 84–792 in the window. Close-ups at 1.6×, following the action. */
+/* Vertical close-ups keep the panel's left edge at x 72 and follow the action, so it stays between the header
+   (y ≈ 700) and TikTok's caption area (y > 1440). */
+const VK = (t, s, fy, cy = 1080) => ({ t, s, f: [184, fy], c: [72 + 176 * s, cy] });
 const CAM = V ? [
   { t: [0, 0], s: .74, f: [620, 400], c: [530, 1010] },
-  { t: [3.0, 3.9], s: .82, f: [620, 400], c: [540, 1080] },
-  { t: [5.5, 6.5], s: 1.7, f: [184, 400], c: [72 + 176 * 1.7, 1060] },
+  { t: [3.0, 3.9], s: 1.05, f: [440, 400], c: [540, 1130] }, // the left of the window, where the panel comes and goes
+  VK([7.3, 8.3], 1.65, 340),           // close on the panel, its header in view
+  VK([8.5, 9.1], 1.6, 440),            // the tree
+  VK([13.4, 14.0], 1.5, 470),          // tabs + Favorites
+  VK([17.4, 18.0], 1.6, 420),          // Collections
+  VK([22.4, 23.0], 1.45, 545),         // from the tabs up to the tree
+  VK([29.6, 30.2], 1.6, 380),          // search results
+  VK([35.2, 35.8], 1.5, 530),          // tree + the Undo toast
+  VK([40.2, 40.8], 1.6, 600),          // tabs
   { t: [T.outro, T.outro + 1.2], s: .7, f: [620, 400], c: [530, 1110] },
 ] : [
   { t: [0, 0], s: .9, f: [620, 400], c: [1280, 560] },
-  { t: [3.0, 3.9], s: .98, f: [700, 330], c: [1280, 520] },   // the whole window, toolbar in view
-  { t: [5.5, 6.6], s: 1.6, f: [184, 420], c: [1110, 540] },   // close on the panel
-  { t: [8.6, 9.3], s: 1.6, f: [184, 520], c: [1110, 540] },   // tabs
-  { t: [13.2, 13.8], s: 1.6, f: [184, 470], c: [1110, 540] }, // tabs + Favorites
-  { t: [22.6, 23.3], s: 1.6, f: [184, 470], c: [1110, 540] }, // tabs + picker
-  { t: [29.4, 30.0], s: 1.6, f: [184, 520], c: [1110, 540] }, // tabs
-  { t: [31.0, 31.7], s: 1.6, f: [184, 600], c: [1110, 540] }, // lower: the tabs that go to sleep
-  { t: [35.8, 36.4], s: 1.6, f: [184, 380], c: [1110, 540] }, // search results
-  { t: [41.4, 42.0], s: 1.6, f: [184, 520], c: [1110, 540] }, // tree + the Undo toast
+  { t: [3.0, 3.9], s: .98, f: [700, 330], c: [1280, 520] },   // the whole window: the panel comes and goes
+  { t: [7.3, 8.3], s: 1.6, f: [184, 400], c: [1110, 540] },   // close on the panel
+  { t: [13.4, 14.0], s: 1.6, f: [184, 470], c: [1110, 540] }, // tabs + Favorites
+  { t: [17.4, 18.0], s: 1.6, f: [184, 420], c: [1110, 540] }, // Collections
+  { t: [22.4, 23.0], s: 1.6, f: [184, 500], c: [1110, 540] }, // from the tabs up to the tree
+  { t: [29.6, 30.2], s: 1.6, f: [184, 380], c: [1110, 540] }, // search results
+  { t: [35.2, 35.8], s: 1.6, f: [184, 450], c: [1110, 540] }, // tree + the Undo toast
+  { t: [40.2, 40.8], s: 1.6, f: [184, 520], c: [1110, 540] }, // tabs
+  { t: [41.7, 42.3], s: 1.6, f: [184, 580], c: [1110, 540] }, // lower: the tabs that go to sleep
   { t: [T.outro, T.outro + 1.2], s: .78, f: [620, 400], c: [1420, 560] },
 ];
 /* Sounds for render.js: clicks, key presses, scene whooshes, pops. */
 window.SFX = {
-  click: CLICKS.filter((c) => !RCLICKS.includes(c)).concat([T.drop]),
+  click: CLICKS.filter((c) => !RCLICKS.includes(c)).concat([T.drop, T.drop2]),
   rclick: RCLICKS,
-  key: [T.ctrlK, ...T.keys, T.enter],
+  key: [...T.hot, ...T.arrows, T.ctrlK, ...T.keys, T.enter],
   whoosh: [2.35, ...SCENES.map((s) => s.t[0]).slice(1), T.outro],
-  pop: [0.2, T.extClick + .1, T.tilePop, T.drop + 0.05, T.pick + .05, T.undo + 0.05],
+  pop: [0.2, T.hot[0] + .1, T.hot[2] + .1, T.tilePop, T.spring + .05, T.drop + .05, T.undo + .05],
   end: T.end,
 };
 
@@ -386,46 +482,49 @@ const SITES = {
 };
 const fi = (site, extra = '') => { const [l, c] = SITES[site]; return `<span class="fi ${extra}" style="background:${c}${l.length > 1 ? ';font-size:8px' : ''}">${l}</span>`; };
 const TABS = {
-  gmail: { site: 'gmail', title: 'Inbox (3) – Mail', url: 'mail.google.com/mail/u/0/#inbox', pinned: true },
-  cal: { site: 'cal', title: 'Calendar – Week of Dec 8', url: 'calendar.google.com/calendar/r/week', pinned: true },
+  gmail: { site: 'gmail', title: tx('Inbox (3) – Mail', 'Hộp thư đến (3) – Gmail'), url: 'mail.google.com/mail/u/0/#inbox', pinned: true },
+  cal: { site: 'cal', title: tx('Calendar – Week of Dec 8', 'Lịch – Tuần 8/12'), url: 'calendar.google.com/calendar/r/week', pinned: true },
   gh: { site: 'github', title: 'thanhmam/side3: Arc-style vertical tabs', url: 'github.com/thanhmam/side3', page: 'repo' },
   api: { site: 'chrome', title: 'chrome.sidePanel | API reference', url: 'developer.chrome.com/docs/extensions/reference/api/sidePanel', group: 1, page: 'api' },
   mv3: { site: 'chrome', title: 'What is Manifest V3?', url: 'developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3', group: 1, page: 'api' },
   figma: { site: 'figma', title: 'Side3 UI kit – Figma', url: 'figma.com/design/side3-ui-kit', page: 'kit' },
-  yt: { site: 'youtube', title: 'Lo-fi beats to code to', url: 'youtube.com/watch?v=lofi-code', page: 'repo', audible: true },
-  art: { site: 'medium', title: 'Why vertical tabs win', url: 'uxdesign.cc/why-vertical-tabs-win', page: 'repo' },
+  yt: { site: 'youtube', title: tx('Lo-fi beats to code to', 'Nhạc lo-fi để code'), url: 'youtube.com/watch?v=lofi-code', page: 'repo', audible: true },
+  art: { site: 'medium', title: tx('Why vertical tabs win', 'Vì sao nên dùng tab dọc'), url: 'uxdesign.cc/why-vertical-tabs-win', page: 'repo' },
   gh2: { site: 'github', title: 'thanhmam/side3: Arc-style vertical tabs', url: 'github.com/thanhmam/side3', page: 'repo' },
-  ds: { site: 'figma', title: 'Design system – Figma', url: 'figma.com/design/design-system', page: 'ds' },
+  ds: { site: 'figma', title: tx('Design system – Figma', 'Hệ thống thiết kế – Figma'), url: 'figma.com/design/design-system', page: 'ds' },
 };
 const BASE_TABS = ['gmail', 'cal', 'gh', 'api', 'mv3', 'figma', 'yt', 'art', 'gh2'];
+const GROUP_NAME = tx('Research', 'Tài liệu');
+const SPACE_NAMES = { work: tx('Work', 'Công việc'), design: tx('Design', 'Thiết kế'), reading: tx('Reading', 'Đọc') };
 const WORK = [
   { f: 'Sprint 24', k: 'sprint', kids: [
-    { t: 'Roadmap', site: 'linear', url: 'linear.app/side3/roadmap' },
-    { t: 'Q1 planning', site: 'docs', url: 'docs.google.com/document/q1' },
-    { t: 'Bug triage', site: 'linear', url: 'linear.app/side3/triage' }] },
-  { t: 'Team standup notes', k: 'standup', site: 'notion', url: 'notion.so/team/standup' },
-  { t: 'Release checklist', k: 'release', site: 'github', url: 'github.com/thanhmam/side3/issues/12' },
+    { f: tx('Specs', 'Đặc tả'), k: 'specs', kids: [
+      { t: tx('Side panel spec', 'Đặc tả side panel'), k: 'sp-spec', site: 'docs', url: 'docs.google.com/document/side-panel' },
+      { t: tx('Keyboard map', 'Bản đồ phím tắt'), k: 'sp-keys', site: 'notion', url: 'notion.so/side3/keyboard' }] },
+    { t: tx('Roadmap', 'Lộ trình'), site: 'linear', url: 'linear.app/side3/roadmap' },
+    { t: tx('Q1 planning', 'Kế hoạch Q1'), site: 'docs', url: 'docs.google.com/document/q1' },
+    { t: tx('Bug triage', 'Phân loại bug'), site: 'linear', url: 'linear.app/side3/triage' }] },
+  { t: tx('Team standup notes', 'Ghi chú họp standup'), k: 'standup', site: 'notion', url: 'notion.so/team/standup' },
+  { t: tx('Release checklist', 'Checklist phát hành'), k: 'release', site: 'github', url: 'github.com/thanhmam/side3/issues/12' },
 ];
 const DESIGN = [
   { f: 'Moodboard', k: 'mood', kids: [
-    { t: 'Moodboard refs', site: 'figma', url: 'figma.com/board/moodboard' },
-    { t: 'Arc screenshots', site: 'notion', url: 'notion.so/arc-screens' }] },
-  { t: 'Design system', k: 'ds', site: 'figma', url: 'figma.com/design/design-system' },
-  { t: 'Icon set', k: 'icons', site: 'lucide', url: 'lucide.dev/icons' },
+    { t: tx('Moodboard refs', 'Ảnh tham khảo'), site: 'figma', url: 'figma.com/board/moodboard' },
+    { t: tx('Arc screenshots', 'Ảnh chụp Arc'), site: 'notion', url: 'notion.so/arc-screens' }] },
+  { t: tx('Design system', 'Hệ thống thiết kế'), k: 'ds', site: 'figma', url: 'figma.com/design/design-system' },
+  { t: tx('Icon set', 'Bộ icon'), k: 'icons', site: 'lucide', url: 'lucide.dev/icons' },
 ];
 const READING = [
-  { f: 'Articles', k: 'articles', kids: [
-    { t: 'The browser is the OS', site: 'medium', url: 'uxdesign.cc/browser-os' },
-    { t: 'Calm technology', site: 'notion', url: 'calmtech.com' },
-    { t: 'Local-first software', site: 'docs', url: 'inkandswitch.com/local-first' },
-    { t: 'Inbox zero, revisited', site: 'medium', url: 'uxdesign.cc/inbox-zero' }] },
+  { f: tx('Articles', 'Bài viết'), k: 'articles', kids: [
+    { t: tx('The browser is the OS', 'Trình duyệt là hệ điều hành'), k: 'a-os', site: 'medium', url: 'uxdesign.cc/browser-os' },
+    { t: tx('Calm technology', 'Công nghệ tĩnh lặng'), k: 'a-calm', site: 'notion', url: 'calmtech.com' },
+    { t: tx('Local-first software', 'Phần mềm local-first'), k: 'a-local', site: 'docs', url: 'inkandswitch.com/local-first' }] },
   { t: 'Refactoring UI', k: 'rui', site: 'book', url: 'refactoringui.com' },
-  { t: 'Type scale', k: 'type', site: 'type', url: 'typescale.com' },
+  { t: tx('Type scale', 'Thang chữ'), k: 'type', site: 'type', url: 'typescale.com' },
 ];
-const SAVED = { t: 'Side3 UI kit – Figma', k: 'saved', site: 'figma', url: 'figma.com/design/side3-ui-kit' };
-const SAVED2 = [{ t: 'Lo-fi beats to code to', k: 's-yt', site: 'youtube', url: 'youtube.com/watch?v=lofi-code' }, { t: 'Why vertical tabs win', k: 's-art', site: 'medium', url: 'uxdesign.cc/why-vertical-tabs-win' }];
+const SAVED2 = [{ t: TABS.yt.title, k: 's-yt', site: 'youtube', url: TABS.yt.url }, { t: TABS.art.title, k: 's-art', site: 'medium', url: TABS.art.url }];
 const hostOf = (u) => u.split('/')[0].replace(/^www\./, '');
-const countLinks = (nodes) => nodes.reduce((s, n) => s + (n.kids ? n.kids.length : 1), 0);
+const countLinks = (nodes) => nodes.reduce((s, n) => s + (n.kids ? countLinks(n.kids) : 1), 0);
 
 /* Side3's own stroke icons (copied from extension/sidepanel.js). */
 const ICONS = {
@@ -464,25 +563,40 @@ function stateAt(t) {
   S.tabs = [...BASE_TABS];
   if (t >= T.dupClose + .3) S.tabs = S.tabs.filter((id) => id !== 'gh2');
   if (t >= T.enter) S.tabs.push('ds');
-  const changes = [[0, 'gh'], [T.clickApi, 'api'], [T.clickFigma, 'figma'], [T.enter, 'ds']].filter((c) => c[0] <= t);
+  const changes = [[0, 'gh'], [T.favClick, 'figma'], [T.enter, 'ds']].filter((c) => c[0] <= t);
   [S.since, S.active] = changes[changes.length - 1];
-  S.open = E.io(prog(t, T.extClick + .05, T.extClick + .6)); // the side panel slides in
-  S.collapsed = t >= T.collapse;
+  // ⌘⇧S / Ctrl+Shift+S: the side panel slides in, out, and in again
+  S.open = 0;
+  T.hot.forEach((k, i) => { if (t >= k) { const p = E.io(prog(t, k + .03, k + .55)); S.open = i % 2 ? 1 - p : p; } });
+  S.collapsed = false;
   S.favs = ['github', 'gmail', 'cal', 'youtube']; if (t >= T.star) S.favs.push('figma');
   S.figmaFav = t >= T.star;
-  S.space = t >= T.pick ? 'reading' : t >= T.chipDesign ? 'design' : 'work';
-  S.saved = t >= T.drop;
-  S.saved2 = t >= T.pick;
-  S.dragging = t >= T.dragDown + .05 && t < T.drop;
-  S.selTabs = t >= T.pick ? [] : t >= T.sel2 ? ['yt', 'art'] : t >= T.sel1 ? ['yt'] : [];
+  S.space = t >= T.chipReading ? 'reading' : t >= T.chipDesign ? 'design' : 'work';
+  S.spaceAt = S.space === 'reading' ? T.chipReading : S.space === 'design' ? T.chipDesign : -9;
+  // folders: [opens, closes]
+  S.fold = { sprint: [T.openSprint, T.arrows[4]], specs: [T.openSpecs, T.arrows[2]], articles: [T.spring, 99] };
+  // keyboard focus in the tree: ↓ to the first bookmark in Specs, ← up to Specs (← closes it), ← up to Sprint 24 (← closes it)
+  S.kb = t < T.arrows[0] || t >= SCENES[1].t[1] ? null : t >= T.arrows[3] ? 'sprint' : t >= T.arrows[1] ? 'specs' : 'sp-spec';
+  S.saved2 = t >= T.drop;
+  S.moved = t >= T.drop2; // Type scale dragged to the top of Reading
+  S.selTabs = t >= T.drop ? [] : t >= T.sel2 ? ['yt', 'art'] : t >= T.sel1 ? ['yt'] : [];
+  S.dragTabs = t >= T.dragDown + .05 && t < T.drop;
+  S.dragType = t >= T.dragDown2 + .05 && t < T.drop2;
+  S.dragging = S.dragTabs || S.dragType;
+  // drop markers: a ring while hovering the closed folder, then a line where the items will land
+  S.mark = t >= T.overArticles && t < T.spring + .2 ? ['articles', 'into']
+    : t >= T.spring + .5 && t < T.drop ? ['a-os', 'before']
+    : t >= T.drop2 - .45 && t < T.drop2 ? ['articles', 'before'] : null;
   S.asleep = t >= T.miSleep ? ['gh', 'api', 'mv3', 'art'] : [];
   S.typed = T.keys.filter((k) => k <= t).length;
   S.focus = t >= T.ctrlK && t < T.enter;
-  S.query = S.focus ? 'desgn'.slice(0, S.typed) : '';
+  S.query = S.focus ? QUERY.slice(0, S.typed) : '';
   S.sel = 0;
-  S.menu = t >= T.rclick && t < T.miSave ? 'tabs' : t >= T.rclick2 && t < T.miSleep ? 'tab' : t >= T.rclick3 && t < T.del ? 'bm' : null;
-  S.menuAt = S.menu === 'tabs' ? T.rclick : S.menu === 'tab' ? T.rclick2 : T.rclick3;
-  S.picker = t >= T.miSave && t < T.pick;
+  S.menu = t >= T.rclick2 && t < T.miSleep ? 'tab' : t >= T.rclick3 && t < T.del ? 'bm' : null;
+  S.menuAt = S.menu === 'tab' ? T.rclick2 : T.rclick3;
+  // the tree is longer by now, so the panel scrolls down to the open tabs
+  const s8 = SCENES[7].t[0];
+  S.scroll = t >= s8 ? 150 * E.io(prog(t, s8, s8 + .6)) : 0;
   return S;
 }
 
@@ -497,7 +611,7 @@ function renderChrome(S) {
   let gl = false;
   for (const id of rest) {
     const tb = TABS[id];
-    if (tb.group && !gl) { h += '<span class="gl">Research</span>'; gl = true; }
+    if (tb.group && !gl) { h += `<span class="gl">${GROUP_NAME}</span>`; gl = true; }
     if (tb.group && S.collapsed) continue;
     h += `<div class="ctab${S.active === id ? ' on' : ''}${tb.group ? ' grp' : ''}" style="width:${w}px">${fi(tb.site)}<span class="tt">${esc(tb.title)}</span><span class="x">×</span></div>`;
   }
@@ -611,89 +725,103 @@ const root = host.attachShadow({ mode: 'open' });
 }
 const pb = root.getElementById('pb');
 
+/* The Collection tree: folders open and close with their branch line, rows appear, move and disappear. */
+const ROW = 32;
+function openP(S, k) { // 0 closed … 1 open, animated both ways
+  const f = S.fold[k]; if (!f || S.t < f[0]) return 0;
+  return S.t < f[1] ? E.out(prog(S.t, f[0], f[0] + .25)) : 1 - E.io(prog(S.t, f[1], f[1] + .22));
+}
+function leafP(S, n) { // height of a bookmark row, 0…1, for rows that arrive or leave
+  const t = S.t;
+  if (/^s-/.test(n.k)) return E.out(prog(t, T.drop, T.drop + .25));
+  if (n.k === 'type' && t >= T.del) return t < T.undo ? 1 - E.io(prog(t, T.del, T.del + .22)) : E.out(prog(t, T.undo, T.undo + .25));
+  return 1;
+}
+const kidsOf = (S, n) => (n.k === 'articles' && S.saved2 ? [...SAVED2, ...n.kids] : n.kids);
+const nodeH = (S, n) => (n.kids ? ROW + openP(S, n.k) * kidsOf(S, n).reduce((s, c) => s + nodeH(S, c), 0) : ROW * leafP(S, n));
+function nodeHTML(S, n) {
+  const t = S.t, cls = [];
+  if (S.kb && S.kb === n.k) cls.push('fv');
+  if (S.mark && S.mark[0] === n.k) cls.push(S.mark[1] === 'into' ? 'drop-into' : 'drop-before');
+  if (S.dragType && n.k === 'type') cls.push('dragging');
+  const dk = n.k ? ` data-k="bm-${n.k}"` : '';
+  if (n.kids) {
+    const p = openP(S, n.k), kids = kidsOf(S, n);
+    const h = p > 0 && p < 1 ? `height:${(p * kids.reduce((s, c) => s + nodeH(S, c), 0)).toFixed(1)}px;overflow:hidden;` : '';
+    return `<div class="folder${p > 0 ? ' open' : ''}"><div class="row ${cls.join(' ')}"${dk}>${svg('caret', 'caret')}${svg('folder', 'ic')}<span class="t">${n.f}</span><span class="sub">${countLinks(kids)}</span><span class="acts">${btnIc('edit')}${btnIc('trash')}</span></div>`
+      + `<div class="kids" style="${h}">${p > 0 ? kids.map((c) => nodeHTML(S, c)).join('') : ''}</div></div>`;
+  }
+  const lp = leafP(S, n); if (lp <= 0) return '';
+  let st = lp < 1 ? `height:${(ROW * lp).toFixed(1)}px;overflow:hidden;` : '';
+  // a short highlight on rows that just arrived
+  const flash = /^s-/.test(n.k) ? T.drop : n.k === 'type' ? (t >= T.undo ? T.undo : t >= T.drop2 && t < T.del ? T.drop2 : null) : null;
+  if (flash != null) st += `background:rgba(91,91,214,${(.16 * (1 - prog(t, flash + .2, flash + 1.4))).toFixed(3)});`;
+  const open = S.tabs.some((id) => TABS[id].url === n.url) ? ' open-dot' : '';
+  return `<div class="row${open} ${cls.join(' ')}"${dk} style="${st}">${fi(n.site)}<span class="t">${esc(n.t)}</span><span class="sub">${hostOf(n.url)}</span><span class="acts">${btnIc('edit')}${btnIc('trash')}</span></div>`;
+}
 function treeHTML(S) {
   const t = S.t;
   let nodes = S.space === 'reading' ? [...READING] : S.space === 'design' ? [...DESIGN] : [...WORK];
-  if (S.space === 'design' && S.saved) nodes.push(SAVED);
-  if (S.space === 'reading' && S.saved2) nodes.push(...SAVED2);
-  const sw = S.space === 'reading' ? T.pick : S.space === 'design' ? T.chipDesign : -9;
-  const grow = (at) => { const p = E.out(prog(t, at, at + .25)), f = 1 - prog(t, at + .2, at + 1.4); return `height:${(32 * p).toFixed(1)}px;overflow:hidden;background:rgba(91,91,214,${(.16 * f).toFixed(3)});`; };
+  if (S.space === 'reading' && S.moved) nodes = [nodes[2], nodes[0], nodes[1]]; // Type scale was dragged to the top
   return nodes.map((n, i) => {
-    const pin = E.out(prog(t, sw + i * .05, sw + i * .05 + .28));
-    let st = t < sw + 1 && !/^s-/.test(n.k) ? `opacity:${pin.toFixed(3)};transform:translateY(${((1 - pin) * 10).toFixed(1)}px);` : '';
-    if (n.f) {
-      return `<div class="folder" style="${st}"><div class="row" data-k="bm-${n.k}">${svg('caret', 'caret')}${svg('folder', 'ic')}<span class="t">${n.f}</span><span class="sub">${n.kids.length}</span><span class="acts">${btnIc('edit')}${btnIc('trash')}</span></div><div class="kids"></div></div>`;
-    }
-    if (n.k === 'type') {
-      if (t >= T.del && t < T.undo) { // collapse away, then gone until Undo
-        const p = E.io(prog(t, T.del, T.del + .22)); if (p >= 1) return '';
-        st += `height:${(32 * (1 - p)).toFixed(1)}px;opacity:${(1 - p).toFixed(3)};overflow:hidden;`;
-      } else if (t >= T.undo) st += grow(T.undo);
-    }
-    if (n.k === 'saved') st += grow(T.drop);
-    if (/^s-/.test(n.k)) st += grow(T.pick + .1);
-    const open = S.tabs.some((id) => TABS[id].url === n.url) ? ' open-dot' : '';
-    return `<div class="row${open}" data-k="bm-${n.k}" style="${st}">${fi(n.site)}<span class="t">${esc(n.t)}</span><span class="sub">${hostOf(n.url)}</span><span class="acts">${btnIc('edit')}${btnIc('trash')}</span></div>`;
+    const html = nodeHTML(S, n);
+    if (t >= S.spaceAt + 1) return html;
+    const pin = E.out(prog(t, S.spaceAt + i * .05, S.spaceAt + i * .05 + .28)); // rows settle in after a Collection switch
+    return `<div style="opacity:${pin.toFixed(3)};transform:translateY(${((1 - pin) * 10).toFixed(1)}px)">${html}</div>`;
   }).join('');
 }
 
 function tabRow(id, S) {
   const tb = TABS[id], t = S.t;
   const fav = id === 'figma' ? S.figmaFav : id === 'gh' || id === 'gh2' || id === 'yt';
-  const inCol = S.space === 'design' && id === 'figma' && S.saved;
   const sel = S.selTabs.includes(id), asleep = S.asleep.includes(id);
   const dup = (id === 'gh' || id === 'gh2') && S.tabs.includes('gh2');
   let st = '';
   if (id === 'gh2' && t >= T.dupClose) { const p = E.io(prog(t, T.dupClose, T.dupClose + .3)); st = `height:${(32 * (1 - p)).toFixed(1)}px;opacity:${(1 - p).toFixed(3)};overflow:hidden;`; }
   if (asleep) { const p = prog(t, T.miSleep + .05 + S.asleep.indexOf(id) * .07, T.miSleep + .35 + S.asleep.indexOf(id) * .07); st += `--zz:${p.toFixed(3)};`; }
-  const cls = `row${S.active === id ? ' active' : ''}${fav || inCol ? ' is-pinned' : ''}${S.dragging && id === 'figma' ? ' dragging' : ''}${sel ? ' selected' : ''}${asleep ? ' asleep' : ''}`;
-  return `<div class="${cls}" data-k="tab-${id}" style="${st}">${fi(tb.site)}<span class="t">${esc(tb.title)}</span>${asleep ? `<span class="zz">${svg('moon')}</span>` : ''}${dup ? '<span class="dup">×2</span>' : ''}<span class="acts">${btnIc(inCol ? 'colOn' : 'colAdd', '', { on: inCol })}${btnIc('star', `tab-${id}-star`, { on: fav, filled: fav })}${btnIc('close')}</span></div>`;
+  const cls = `row${S.active === id ? ' active' : ''}${fav ? ' is-pinned' : ''}${S.dragTabs && sel ? ' dragging' : ''}${sel ? ' selected' : ''}${asleep ? ' asleep' : ''}`;
+  return `<div class="${cls}" data-k="tab-${id}" style="${st}">${fi(tb.site)}<span class="t">${esc(tb.title)}</span>${asleep ? `<span class="zz">${svg('moon')}</span>` : ''}${dup ? '<span class="dup">×2</span>' : ''}<span class="acts">${btnIc('colAdd')}${btnIc('star', `tab-${id}-star`, { on: fav, filled: fav })}${btnIc('close')}</span></div>`;
 }
 
 /* Fuzzy like the real search: letters in order ("desgn" finds "Design"); the matched word is marked. */
-const fuzzy = (q, s) => { let i = 0; for (const c of s.toLowerCase()) if (c === q[i]) i++; return i === q.length; };
-const markWord = (title, q) => (q.length >= 3 ? esc(title).replace(/^(\w+)/, '<mark>$1</mark>') : esc(title));
+/* Without accents, one letter per letter ("thiết kế" → "thiet ke"), so a match maps straight back onto the title. */
+const bare = (s) => [...s.toLowerCase()].map((c) => (c === 'đ' ? 'd' : c.normalize('NFD').replace(/[̀-ͯ]/g, ''))).join('');
+const fuzzy = (q, s) => { let i = 0; for (const c of bare(s)) if (c === q[i]) i++; return i === q.length; };
+const markWord = (title, q) => {
+  if (q.length < 3) return esc(title);
+  const at = bare(title).indexOf(q); // the typed words, found without accents
+  if (at >= 0) return esc(title.slice(0, at)) + '<mark>' + esc(title.slice(at, at + q.length)) + '</mark>' + esc(title.slice(at + q.length));
+  return esc(title).replace(/^(\w+)/, '<mark>$1</mark>');
+};
 function resultsHTML(S) {
   const q = S.query.toLowerCase();
   const tabs = S.tabs.filter((id) => fuzzy(q, TABS[id].title)).slice(0, 4);
-  const all = [{ ...DESIGN[1], p: 'Design' }, { ...SAVED, p: 'Design' }, { ...DESIGN[0].kids[0], p: 'Design › Moodboard' },
-    ...WORK[0].kids.map((b) => ({ ...b, p: 'Work › Sprint 24' })), { ...WORK[1], p: 'Work' }, { ...DESIGN[2], p: 'Design' }, { ...READING[2], p: 'Reading' }];
+  const N = SPACE_NAMES;
+  const all = [{ ...DESIGN[1], p: N.design }, { ...DESIGN[0].kids[0], p: `${N.design} › Moodboard` }, ...WORK[0].kids[0].kids.map((b) => ({ ...b, p: `${N.work} › Sprint 24 › ${WORK[0].kids[0].f}` })),
+    ...WORK[0].kids.filter((b) => !b.kids).map((b) => ({ ...b, p: `${N.work} › Sprint 24` })), { ...WORK[1], p: N.work }, { ...DESIGN[2], p: N.design }, { ...READING[2], p: N.reading }];
   const bms = all.filter((b) => fuzzy(q, b.t)).slice(0, 4);
   let i = 0, h = '';
   const row = (cls, inner) => `<div class="row ${cls}${i++ === S.sel ? ' sel' : ''}">${inner}</div>`;
-  if (tabs.length && q.length < 3) { h += '<h4>Open tabs</h4>'; for (const id of tabs) h += row('', `${fi(TABS[id].site)}<span class="t">${esc(TABS[id].title)}</span><span class="sub">switch</span>`); }
+  if (tabs.length && q.length < 3) { h += `<h4>${tx('Open tabs', 'Tab đang mở')}</h4>`; for (const id of tabs) h += row('', `${fi(TABS[id].site)}<span class="t">${esc(TABS[id].title)}</span><span class="sub">${tx('switch', 'chuyển tab')}</span>`); }
   if (bms.length) { h += '<h4>Bookmarks</h4>'; for (const b of bms) h += row('two', `${fi(b.site)}<span class="t">${markWord(b.t, q)}<div class="path">${esc(b.p)}</div></span>`); }
-  h += '<h4>Web</h4>' + row('', `${svg('search', 'ic')}<span class="t">Search Google: “${esc(S.query)}”</span>`);
-  h += `<div class="row hist-toggle">${svg('history', 'ic')}<span class="t">Search browsing history too</span><span class="switch"></span></div>`;
+  h += '<h4>Web</h4>' + row('', `${svg('search', 'ic')}<span class="t">${tx('Search Google', 'Tìm Google')}: “${esc(S.query)}”</span>`);
+  h += `<div class="row hist-toggle">${svg('history', 'ic')}<span class="t">${tx('Search browsing history too', 'Tìm cả trong lịch sử duyệt web')}</span><span class="switch"></span></div>`;
   return `<section id="results" class="results">${h}</section>`;
 }
 
 function toastHTML(t) {
   const list = [
-    { a: T.star, b: T.star + 1.7, m: 'Pinned to Favorites' },
-    { a: T.drop, b: T.drop + 1.7, m: 'Saved to bookmarks' },
-    { a: T.sel2, b: T.rclick - .1, m: '2 tabs selected · drag to save, Delete to close' },
-    { a: T.pick + .1, b: T.pick + 1.9, m: 'Saved 2 tabs', act: 'Undo' },
-    { a: T.miSleep + .1, b: T.miSleep + 2.0, m: '4 tabs asleep · memory freed' },
-    { a: T.del, b: T.undo, m: 'Bookmark deleted', act: 'Undo', k: 'toast-undo' },
-    { a: T.undo, b: T.undo + 1.5, m: 'Restored' },
+    { a: T.star, b: T.star + 1.7, m: tx('Pinned to Favorites', 'Đã ghim lên Favorites') },
+    { a: T.sel2, b: T.dragDown, m: tx('2 tabs selected', 'Đã chọn 2 tab') },
+    { a: T.drop + .05, b: T.drop + 1.6, m: tx('Saved 2 tabs', 'Đã lưu 2 tab'), act: tx('Undo', 'Hoàn tác') },
+    { a: T.del, b: T.undo, m: tx('Bookmark deleted', 'Đã xoá bookmark'), act: tx('Undo', 'Hoàn tác'), k: 'toast-undo' },
+    { a: T.undo, b: T.undo + 1.5, m: tx('Restored', 'Đã khôi phục') },
+    { a: T.miSleep + .1, b: T.miSleep + 2.0, m: tx('4 tabs asleep', '4 tab đã ngủ') },
   ];
   const x = list.filter((o) => t >= o.a && t < o.b + .2).pop();
   if (!x) return '';
   const op = Math.min(prog(t, x.a, x.a + .15), 1 - prog(t, x.b, x.b + .2));
   return `<div class="toast show${x.act ? ' has-act' : ''}" style="opacity:${op.toFixed(3)}"><span>${x.m}</span>${x.act ? `<button class="toast-act"${x.k ? ` data-k="${x.k}"` : ''}>${x.act}</button>` : ''}</div>`;
-}
-
-function pickerHTML(S) {
-  const p = E.out(prog(S.t, T.miSave, T.miSave + .2));
-  const opts = [['fav', 'star', 'Favorites', 0], ['work', 'folder', 'Work', 0], ['sprint', 'folder', 'Sprint 24', 1], ['design', 'folder', 'Design', 0], ['mood', 'folder', 'Moodboard', 1],
-    ['reading', 'folder', 'Reading', 0], ['articles', 'folder', 'Articles', 1], ['new', 'folderAdd', 'New Collection', 0]];
-  const over = S.t >= T.pick - .35 ? 'reading' : 'design'; // preselected: the current Collection, then where the pointer is
-  return `<div class="editor-wrap" style="opacity:${p.toFixed(3)}"><div class="editor picker" style="transform:translateY(${((1 - p) * 8).toFixed(1)}px)">
-    <div class="ed-head"><span class="ed-ico">${svg('save')}</span><div class="ed-title"><b>Save to…</b><span>2 tabs</span></div>${btnIc('close')}</div>
-    <div class="pk-filter">Find a Collection or folder</div>
-    <div class="pk-list">${opts.map(([k, ic, n, d]) => `<div class="row pk-row${k === over ? ' sel' : ''}" data-k="pk-${k}" style="padding-left:${8 + d * 16}px">${svg(ic, 'ic')}<span class="t">${n}</span></div>`).join('')}</div>
-    <div class="ed-foot"><span>↑↓ choose · Enter save</span><span>Esc to cancel</span></div></div></div>`;
 }
 
 function panelHTML(S) {
@@ -703,8 +831,8 @@ function panelHTML(S) {
     if (s === 'figma') { const p = prog(t, T.tilePop, T.tilePop + .38); st = t < T.tilePop ? 'opacity:0' : `transform:scale(${lerp(.4, 1, E.back(p)).toFixed(3)})`; }
     return `<button class="fav-tile open" data-k="fav-${s}" style="${st}">${fi(s)}<span class="dot"></span></button>`;
   }).join('');
-  const workN = countLinks(WORK), designN = countLinks(DESIGN) + (S.saved ? 1 : 0), readN = countLinks(READING) + (S.saved2 ? 2 : 0);
-  const chips = [['work', 'Work', workN], ['design', 'Design', designN], ['reading', 'Reading', readN]]
+  const workN = countLinks(WORK), designN = countLinks(DESIGN), readN = countLinks(READING) + (S.saved2 ? 2 : 0);
+  const chips = [['work', SPACE_NAMES.work, workN], ['design', SPACE_NAMES.design, designN], ['reading', SPACE_NAMES.reading, readN]]
     .map(([k, n, c]) => `<button class="chip${S.space === k ? ' on' : ''}" data-k="chip-${k}">${n}<span class="n">${c}</span></button>`).join('');
   const pins = S.tabs.filter((id) => TABS[id].pinned).map((id) => `<button class="pin">${fi(TABS[id].site)}</button>`).join('');
   let rows = '', grp = false;
@@ -712,32 +840,32 @@ function panelHTML(S) {
     if (TABS[id].group) {
       if (grp) continue; grp = true;
       const g = S.tabs.filter((x) => TABS[x].group);
-      rows += `<div class="group${S.collapsed ? ' collapsed' : ''}" style="--gc:#5b8def"><button class="group-head" data-k="grp-res"><span class="sq"></span><span class="gt">Research</span><span class="n">${g.length}</span>${svg('caret', 'caret')}</button><div class="group-tabs">${g.map((x) => tabRow(x, S)).join('')}</div></div>`;
+      rows += `<div class="group${S.collapsed ? ' collapsed' : ''}" style="--gc:#5b8def"><button class="group-head" data-k="grp-res"><span class="sq"></span><span class="gt">${GROUP_NAME}</span><span class="n">${g.length}</span>${svg('caret', 'caret')}</button><div class="group-tabs">${g.map((x) => tabRow(x, S)).join('')}</div></div>`;
       continue;
     }
     rows += tabRow(id, S);
   }
-  const dropInto = S.dragging && S.overSpace;
   const q = S.query;
   const caret = S.focus && (S.typed > 0 && t - T.keys[S.typed - 1] < .5 || Math.floor(t * 2.2) % 2 === 0) ? '<span class="caret"></span>' : '';
-  const search = `<label class="search${S.focus ? ' focus' : ''}" data-k="search">${svg('search')}<span class="qv${q ? '' : ' ph'}">${q ? esc(q) + caret : (S.focus ? caret : '') + (S.focus ? '' : 'Search tabs, bookmarks or URL')}</span><kbd>Ctrl K</kbd></label>`;
+  const search = `<label class="search${S.focus ? ' focus' : ''}" data-k="search">${svg('search')}<span class="qv${q ? '' : ' ph'}">${q ? esc(q) + caret : (S.focus ? caret : '') + (S.focus ? '' : tx('Search tabs, bookmarks or URL', 'Tìm tab, bookmark hoặc gõ URL'))}</span><kbd>Ctrl K</kbd></label>`;
   let h = `<header class="top"><div class="top-row">${search}<button class="btn-ic top-btn" data-k="side-btn">${svg('panelLeft')}</button></div></header>`;
-  const dupBtn = S.tabs.includes('gh2') ? '<button class="link-btn" data-k="dup-btn">Close duplicates (1)</button>' : '';
+  const dupBtn = S.tabs.includes('gh2') ? `<button class="link-btn" data-k="dup-btn">${tx('Close duplicates (1)', 'Đóng 1 tab trùng')}</button>` : '';
   if (q) h += resultsHTML(S);
   else h += `<main id="main">
     <section class="sec" id="favSec"><div class="sec-h"><span>Favorites</span><span>${S.favs.length}</span></div><div class="favs">${favs}</div></section>
-    <section class="sec"><div class="sec-h"><span><span>Collections</span> <span class="hint">ⓘ</span></span><button class="link-btn">＋ New</button></div><nav class="chips">${chips}</nav></section>
-    <section id="space" class="card tree${dropInto ? ' drop-into' : ''}" data-k="space">${treeHTML(S)}</section>
-    <section class="sec"><div class="sec-h"><span><span>Open tabs</span> · <span>${S.tabs.length}</span></span><span class="sec-acts">${dupBtn}<button class="link-btn muted">＋ New tab</button><button class="btn-ic sm">${svg('more')}</button></span></div><div class="pinned">${pins}</div><div class="tabs" id="tabs">${rows}</div></section>
+    <section class="sec"><div class="sec-h"><span><span>Collections</span> <span class="hint">ⓘ</span></span><button class="link-btn">${tx('＋ New', '＋ Mới')}</button></div><nav class="chips">${chips}</nav></section>
+    <section id="space" class="card tree" data-k="space">${treeHTML(S)}</section>
+    <section class="sec"><div class="sec-h"><span><span>${tx('Open tabs', 'Tab đang mở')}</span> · <span>${S.tabs.length}</span></span><span class="sec-acts">${dupBtn}<button class="link-btn muted">${tx('＋ New tab', '＋ Tab mới')}</button><button class="btn-ic sm">${svg('more')}</button></span></div><div class="pinned">${pins}</div><div class="tabs" id="tabs">${rows}</div></section>
   </main>`;
   if (S.menu) {
-    const items = S.menu === 'tabs' ? [['save', 'Save 2 tabs to…', '', 'mi-save'], ['group', 'Group 2 tabs'], ['moon', 'Sleep 2 tabs'], '-', ['close', 'Close 2 tabs', 'danger']]
-      : S.menu === 'tab' ? [['save', 'Save to…'], ['moon', 'Sleep this tab'], ['moon', 'Sleep other tabs', '', 'mi-sleep'], ['copy', 'Close duplicates (1)'], '-', ['close', 'Close tab', 'danger']]
-      : [['arrow', 'Open'], ['arrow', 'Open in background tab'], ['edit', 'Edit name / link'], ['folderAdd', 'New folder'], '-', ['trash', 'Delete', 'danger', 'mi-delete']];
+    const items = S.menu === 'tab'
+      ? [['save', tx('Save to…', 'Lưu vào…')], ['moon', tx('Sleep this tab', 'Cho tab này ngủ')], ['moon', tx('Sleep other tabs', 'Cho các tab khác ngủ'), '', 'mi-sleep'],
+        ['copy', tx('Close duplicates (1)', 'Đóng 1 tab trùng')], '-', ['close', tx('Close tab', 'Đóng tab'), 'danger']]
+      : [['arrow', tx('Open', 'Mở')], ['arrow', tx('Open in background tab', 'Mở trong tab nền')], ['edit', tx('Edit name / link', 'Sửa tên / link')],
+        ['folderAdd', tx('New folder', 'Thư mục mới')], '-', ['trash', tx('Delete', 'Xoá'), 'danger', 'mi-delete']];
     const p = E.out(prog(t, S.menuAt, S.menuAt + .12));
     h += `<div class="ctxmenu" id="ctxmenu" style="opacity:${p.toFixed(3)}">${items.map((it) => it === '-' ? '<div class="sep"></div>' : `<button class="mi${it[2] ? ' danger' : ''}"${it[3] ? ` data-k="${it[3]}"` : ''}>${svg(it[0])}<span>${it[1]}</span></button>`).join('')}</div>`;
   }
-  if (S.picker) h += pickerHTML(S);
   h += toastHTML(t);
   return h;
 }
@@ -799,14 +927,22 @@ function camAt(t) {
 }
 
 /* ================= stage text ================= */
+if (VI) { // the fixed text of the cover and the outro
+  $('#intro .tg').textContent = 'Thanh bên kiểu Arc cho Google Chrome.';
+  $('#outro .tg').textContent = 'Tab và bookmark kiểu Arc, ngay trong Chrome.';
+  $('.cta-t b').textContent = 'Thêm vào Chrome';
+  $('.cta-t span').textContent = 'Miễn phí trên Chrome Web Store';
+}
 $('#caps').innerHTML = SCENES.map((sc, i) => `<div class="cap" id="cap${i}"><div class="kick"><span class="num">${sc.n}</span>${sc.k}</div>
-  <div class="hl">${sc.h.map((l) => `<span class="ln"><span>${l}</span></span>`).join('')}</div><div class="sub">${sc.s}</div></div>`).join('');
+  <div class="hl">${sc.h.map((l) => `<span class="ln"><span>${l}</span></span>`).join('')}</div></div>`).join('');
 $('#prog').innerHTML = SCENES.map(() => '<div class="seg"><i></i></div>').join('');
+/* Keystroke HUD. Shortcuts show Mac and Windows side by side; typed keys appear as they are pressed. */
 const KEYSETS = [
-  { a: 6.5, b: 8.2, combo: true, keys: [['Ctrl', 6.75], ['Shift', 6.75], ['S', 6.75]] },
-  { a: T.sel1 - .3, b: T.sel2 + .45, combo: true, keys: [['Ctrl', T.sel1], ['Click', T.sel1]] },
-  { a: T.ctrlK - .25, b: T.keys[0] - .15, combo: true, keys: [['Ctrl', T.ctrlK], ['K', T.ctrlK]] },
-  { a: T.keys[0] - .08, b: T.enter - .2, keys: 'DESGN'.split('').map((c, i) => [c, T.keys[i]]) },
+  { a: T.hot[0] - .6, b: T.hot[2] + .9, at: T.hot, dual: [['Mac', ['⌘', '⇧', 'S']], ['Windows', ['Ctrl', '⇧', 'S']]] },
+  { a: T.arrows[0] - .1, b: SCENES[1].t[1] - .35, keys: ['↓', '←', '←', '←', '←'].map((c, i) => [c, T.arrows[i]]) },
+  { a: T.sel1 - .3, b: T.sel2 + .35, at: [T.sel1, T.sel2], dual: [['Mac', ['⌘', 'Click']], ['Windows', ['Ctrl', 'Click']]] },
+  { a: T.ctrlK - .3, b: T.keys[0] - .15, at: [T.ctrlK], dual: [['Mac', ['⌘', 'K']], ['Windows', ['Ctrl', 'K']]] },
+  { a: T.keys[0] - .08, b: T.enter - .2, keys: QUERY.toUpperCase().split('').map((c, i) => [c === ' ' ? '␣' : c, T.keys[i]]) },
   { a: T.enter - .15, b: T.enter + .8, keys: [['Enter', T.enter]] },
 ];
 function renderText(t) {
@@ -819,8 +955,6 @@ function renderText(t) {
     const k = E.out(prog(t, a + .05, a + .5));
     el.querySelector('.kick').style.cssText = `opacity:${k.toFixed(3)};transform:translateX(${((1 - k) * -16).toFixed(1)}px)`;
     el.querySelectorAll('.ln > span').forEach((s, j) => { const p = E.out(prog(t, a + .12 + j * .08, a + .62 + j * .08)); s.style.transform = `translateY(${((1 - p) * 105).toFixed(1)}%)`; });
-    const sp = E.out(prog(t, a + .35, a + .85));
-    el.querySelector('.sub').style.cssText = `opacity:${sp.toFixed(3)};transform:translateY(${((1 - sp) * 12).toFixed(1)}px)`;
   });
   // keystroke HUD
   const ks = KEYSETS.find((k) => t >= k.a && t < k.b);
@@ -829,12 +963,18 @@ function renderText(t) {
   else {
     const op = Math.min(E.out(prog(t, ks.a, ks.a + .12)), 1 - prog(t, ks.b - .15, ks.b));
     kel.style.opacity = op.toFixed(3);
-    kel.innerHTML = ks.keys.map(([lbl, at], i) => {
-      if (t < at - .12 && !ks.combo) return '';
-      const down = t >= at && t < at + .14;
-      const p = E.back(prog(t, at - .12, at + .1));
-      return `${i && ks.combo ? '<span class="plus">+</span>' : ''}<span class="key${down ? ' down' : ''}" style="transform:translateY(${down ? 3 : 0}px) scale(${lerp(.7, 1, p).toFixed(3)})">${lbl}</span>`;
-    }).join('');
+    if (ks.dual) {
+      const down = ks.at.some((at) => t >= at && t < at + .14);
+      const key = (k, i) => `${i ? '<span class="plus">+</span>' : ''}<span class="key${down ? ' down' : ''}" style="transform:translateY(${down ? 3 : 0}px)">${k}</span>`;
+      kel.innerHTML = ks.dual.map(([, keys]) => `<div class="krow">${keys.map(key).join('')}</div>`).join('<span class="kdiv"></span>'); // ⌘ | Ctrl says which is which
+    } else {
+      kel.innerHTML = ks.keys.map(([lbl, at]) => {
+        if (t < at - .12) return '';
+        const down = t >= at && t < at + .14;
+        const p = E.back(prog(t, at - .12, at + .1));
+        return `<span class="key${down ? ' down' : ''}" style="transform:translateY(${down ? 3 : 0}px) scale(${lerp(.7, 1, p).toFixed(3)})">${lbl}</span>`;
+      }).join('');
+    }
   }
   // progress + brand
   $('#prog').style.opacity = (prog(t, 3.0, 3.4) * (1 - prog(t, T.outro, T.outro + .4))).toFixed(3);
@@ -845,8 +985,9 @@ function renderText(t) {
   const intro = $('#intro'); intro.style.display = t < 2.8 ? 'flex' : 'none';
   intro.style.opacity = io.toFixed(3); intro.style.transform = `translateY(${((1 - io) * -26).toFixed(1)}px) scale(${lerp(.97, 1, io).toFixed(4)})`;
   const ic = E.back(prog(t, .15, .75));
-  intro.children[0].style.cssText = `opacity:${prog(t, .15, .4).toFixed(3)};transform:scale(${lerp(.55, 1, ic).toFixed(3)}) rotate(${((1 - ic) * -10).toFixed(2)}deg)`;
-  [[1, .35, .85], [2, .5, 1.05], [3, .8, 1.35], [4, 1.05, 1.55]].forEach(([i, a, b]) => { const p = E.out(prog(t, a, b)); intro.children[i].style.cssText = `opacity:${p.toFixed(3)};transform:translateY(${((1 - p) * 26).toFixed(1)}px)`; });
+  intro.children[0].style.cssText = HOOK ? '' : `opacity:${prog(t, .15, .4).toFixed(3)};transform:scale(${lerp(.55, 1, ic).toFixed(3)}) rotate(${((1 - ic) * -10).toFixed(2)}deg)`;
+  // the wordmark first, then "Chrome Extension" under it, then the tagline
+  [[2, .35, .85], [1, .5, 1.05], [3, .8, 1.35]].forEach(([i, a, b]) => { const p = E.out(prog(t, a, b)); intro.children[i].style.cssText = `opacity:${p.toFixed(3)};transform:translateY(${((1 - p) * 26).toFixed(1)}px)`; });
   // outro
   const ou = $('#outro'); ou.style.display = t >= T.outro + .2 ? 'flex' : 'none';
   [...ou.children].forEach((c, i) => { const p = E.out(prog(t, T.outro + .3 + i * .14, T.outro + .9 + i * .14)); c.style.cssText = `opacity:${p.toFixed(3)};transform:translateY(${((1 - p) * 30).toFixed(1)}px)`; });
@@ -856,26 +997,184 @@ function renderText(t) {
   $('#g2').style.transform = `translate(${((V ? 200 : 260) - 550 + 60 * Math.cos(t * .21)).toFixed(1)}px, ${((V ? 1600 : 900) - 550 + 40 * Math.sin(t * .17)).toFixed(1)}px)`;
 }
 
+/* ================= TikTok hook (?v): 3 s of bookmark chaos, swallowed by the Side3 icon ================= */
+Object.assign(SITES, { so: ['S', '#F48024'], jira: ['J', '#2684FF'], pdf: ['P', '#E5484D'], shop: ['a', '#232F3E'], shopee: ['S', '#EE4D2D'], local: ['L', '#5F6368'] });
+ICONS.warn = '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>';
+const HK = { swirl: 2.08, hole: 2.42, pop: 2.5 }; // swallow, open the calm stage, the icon lands
+const hrand = ((s) => () => (s = (s * 16807) % 2147483647) / 2147483647)(11);
+const hr = (a, b) => a + (b - a) * hrand();
+/* Bookmarks rain down faster and faster and pile up. A number is a duplicate badge; no site = folder. */
+const HCHIPS = tx([
+  ['New folder (8)'], ['Untitled', 'chrome', 2], ['Q4 OKRs (old)', 'docs'], ['useful links'], ['PR #1287', 'github'], ['side project ideas', 'notion'],
+  ['fix later'], ['Untitled board', 'figma'], ['meeting notes (3)', 'docs'], ['Inbox', 'gmail', 2],
+  ['Untitled', 'chrome'], ['New folder (7)'], ['Gmail', 'gmail'], ['Gmail', 'gmail', 3], ['read later'], ['IMPORTANT!!'], ['localhost:3000', 'local'],
+  ['Copy of Copy of Q3 plan', 'docs'], ['how to center a div', 'so'], ['that one article', 'medium'], ['asdf', 'chrome'], ['Inbox (1,284)', 'gmail'],
+  ['Figma – Untitled', 'figma'], ['PROJ-4521 – Jira', 'jira'], ['watch later', 'youtube'], ['invoice_final_v3.pdf', 'pdf'], ['misc'], ['New Tab', 'chrome'],
+  ['New Tab', 'chrome', 2], ['recipes maybe', 'notion'], ['tax 2021??', 'docs'], ['Imported from Safari'], ['Notion – Untitled', 'notion'], ['dont delete'],
+  ['YouTube', 'youtube'], ['Dashboard (2)', 'linear'], ['stuff'], ['flights??', 'chrome'], ['React docs', 'docs'], ['Stack Overflow', 'so'],
+  ['old bookmarks'], ['temp'], ['Login', 'chrome'], ['Calendar', 'cal'], ['GitHub', 'github'], ['GitHub', 'github', 4], ['read later (2)'],
+  ['Untitled document', 'docs'], ['Amazon – Cart', 'shop'], ['TO READ!!!'],
+], [
+  ['Thư mục mới (8)'], ['Không có tiêu đề', 'chrome', 2], ['OKR Q4 (cũ)', 'docs'], ['link hay'], ['PR #1287', 'github'], ['ý tưởng dự án phụ', 'notion'],
+  ['sửa sau'], ['Figma – bảng trắng', 'figma'], ['ghi chú họp (3)', 'docs'], ['Hộp thư', 'gmail', 2],
+  ['Không có tiêu đề', 'chrome'], ['Thư mục mới (7)'], ['Gmail', 'gmail'], ['Gmail', 'gmail', 3], ['đọc sau'], ['QUAN TRỌNG!!'], ['localhost:3000', 'local'],
+  ['Bản sao của Kế hoạch Q3', 'docs'], ['cách căn giữa div', 'so'], ['bài viết hôm nọ', 'medium'], ['asdf', 'chrome'], ['Hộp thư (1.284)', 'gmail'],
+  ['Figma – Không tiêu đề', 'figma'], ['PROJ-4521 – Jira', 'jira'], ['xem sau', 'youtube'], ['hoa_don_final_v3.pdf', 'pdf'], ['linh tinh'], ['Tab mới', 'chrome'],
+  ['Tab mới', 'chrome', 2], ['công thức nấu ăn', 'notion'], ['thuế 2021??', 'docs'], ['Nhập từ Safari'], ['Notion – Không tiêu đề', 'notion'], ['đừng xoá'],
+  ['YouTube', 'youtube'], ['Dashboard (2)', 'linear'], ['đồ'], ['vé máy bay??', 'chrome'], ['React docs', 'docs'], ['Stack Overflow', 'so'],
+  ['bookmark cũ'], ['tạm'], ['Đăng nhập', 'chrome'], ['Lịch', 'cal'], ['GitHub', 'github'], ['GitHub', 'github', 4], ['đọc sau (2)'],
+  ['Tài liệu không tiêu đề', 'docs'], ['Shopee – Giỏ hàng', 'shopee'], ['ĐỌC NGAY!!!'],
+]).map(([t, site, dup], i, a) => {
+  const u = i / a.length;
+  // sp: when it starts falling; the first ones have already landed by frame 0
+  return { t, site, dup, sp: -1.3 + 3.1 * Math.pow(u, .62), rx: hr(-60, 720), ry: 1830 - 650 * u + hr(-45, 45), y0: hr(-280, -120), dx: hr(-150, 150), r0: hr(-50, 50), r1: hr(-26, 26) };
+});
+/* Bookmark folders nested forever: each menu opens from the highlighted row of the one before. */
+const HMENUS = tx([
+  ['New folder', 'New folder (2)', 'misc', 'Imported', 'TO READ!!!', 'old stuff', 'Other bookmarks'],
+  ['important', 'important (old)', 'read later', 'temp', 'Copy of temp', 'work?', '2021'],
+  ['dont delete', 'random', 'Untitled folder', 'later', 'asdf', 'keep', 'new'],
+  ['misc (2)', 'tabs from Monday', 'ideas??', 'old', 'old (2)', 'archive', 'archive (old)'],
+  ['New folder', 'stuff', 'more stuff', 'final', 'final (2)', 'final FINAL', 'temp'],
+  ['read later', 'read later (2)', 'misc', 'why is this here', 'untitled', 'backup', 'help'],
+  ['New folder', 'New folder (2)', 'New folder (3)', 'New folder (4)', 'New folder (5)', 'New folder (6)', 'New folder (7)'],
+], [
+  ['Thư mục mới', 'Thư mục mới (2)', 'linh tinh', 'Đã nhập', 'ĐỌC NGAY!!!', 'đồ cũ', 'Bookmark khác'],
+  ['quan trọng', 'quan trọng (cũ)', 'đọc sau', 'tạm', 'Bản sao của tạm', 'công việc?', '2021'],
+  ['đừng xoá', 'ngẫu nhiên', 'Thư mục chưa đặt tên', 'để sau', 'asdf', 'giữ lại', 'mới'],
+  ['linh tinh (2)', 'tab hôm thứ Hai', 'ý tưởng??', 'cũ', 'cũ (2)', 'lưu trữ', 'lưu trữ (cũ)'],
+  ['Thư mục mới', 'đồ', 'thêm đồ', 'final', 'final (2)', 'final THẬT', 'tạm'],
+  ['đọc sau', 'đọc sau (2)', 'linh tinh', 'sao cái này ở đây', 'chưa đặt tên', 'backup', 'cứu'],
+  ['Thư mục mới', 'Thư mục mới (2)', 'Thư mục mới (3)', 'Thư mục mới (4)', 'Thư mục mới (5)', 'Thư mục mới (6)', 'Thư mục mới (7)'],
+]);
+const HHI = [2, 1, 3, 2, 1, 2, 3];
+const HMPOS = [];
+for (let i = 0, y = 812; i < HMENUS.length; y += HHI[i] * 48, i++) HMPOS.push({ x: 80 + i * 112, y, at: -.6 + i * .27, r: [-1.5, 1.2, -2.2, 1.8, -2.8, 2.4, -3.4][i] });
+const HALERTS = [{ at: .8, r: 6 }, { at: 1.3, r: -5 }];
+const HTAB_SITES = ['github', 'gmail', 'youtube', 'docs', 'figma', 'notion', 'chrome', 'so', 'jira', 'medium', 'linear', 'cal'];
+
+const hookEl = $('#hook'), hring = $('#hring');
+if (HOOK) {
+  hookEl.innerHTML = `<div class="abs" id="hswirl"><div class="abs" id="hshake">
+    <div class="abs" id="hwin">
+      <div class="hstrip"><div class="lights"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i></div>
+        <div class="hts" id="hts">${Array.from({ length: 100 }, (_, i) => `<div class="ht${i ? '' : ' on'}">${fi(HTAB_SITES[i % HTAB_SITES.length])}</div>`).join('')}</div><span class="hcount" id="hcount"></span></div>
+      <div class="hbar">${svg('back')}${svg('fwd')}${svg('reload')}<div class="homni">${svg('search')}<span>${tx('where did I save that link', 'link đó lưu ở đâu nhỉ')}<span class="hcaret" id="hcaret"></span></span></div>${svg('star')}${svg('puzzle')}</div>
+      <div class="hbm">${tx(['New folder', 'misc', 'TO READ', 'Imported', 'stuff', 'temp', 'old', 'misc (2)'], ['Thư mục mới', 'linh tinh', 'ĐỌC NGAY', 'Đã nhập', 'đồ', 'tạm', 'cũ', 'linh tinh (2)']).map((n, i) => `<span${i ? '' : ' class="on"'}>${svg('folder')}${n}</span>`).join('')}<span>»</span></div>
+      <div class="hpage">${bars([62, 88, 74, 92, 55, 80])}</div>
+    </div>
+    ${HMENUS.map((rows, i) => `<div class="hmenu" id="hm${i}" style="left:${HMPOS[i].x}px;top:${HMPOS[i].y}px">${rows.map((n, j) => `<div class="r${j === HHI[i] ? ' on' : ''}">${svg('folder')}<span>${esc(n)}</span><span class="ar">›</span></div>`).join('')}</div>`).join('')}
+    <div class="halert" id="ha0" style="left:590px;top:575px">${svg('warn')}${tx('342 duplicates', '342 bookmark trùng')}</div>
+    <div class="halert" id="ha1" style="left:100px;top:1085px">${svg('warn')}${tx('Chrome is using 7.4 GB', 'Chrome ngốn 7,4 GB')}</div>
+    ${HCHIPS.map((c, i) => `<div class="hchip" id="hc${i}">${c.site ? fi(c.site) : svg('folder')}<span>${esc(c.t)}</span>${c.dup ? `<span class="dup">×${c.dup}</span>` : ''}</div>`).join('')}
+  </div>
+  <div id="hcap">
+    <div class="hl">${tx(['<b id="hn1">99+</b> tabs open.', '<b id="hn2">999+</b> bookmarks.', 'Can’t find <em>anything.</em>'],
+      ['<b id="hn1">99+</b> tab đang mở.', '<b id="hn2">999+</b> bookmark.', 'Không tìm <em>thấy gì.</em>']).map((l) => `<span class="ln"><span>${l}</span></span>`).join('')}</div></div>
+  </div><div class="abs" id="hvig"></div>`;
+  /* Sounds: the music now starts after the hook, so every cue moves by MAIN0; the chaos gets its own. */
+  const sh = (xs) => xs.map((x) => +(x + MAIN0).toFixed(3));
+  const S0 = window.SFX;
+  window.SFX = {
+    click: [...HMPOS.map((m) => m.at).filter((x) => x >= 0), ...sh(S0.click)],
+    rclick: sh(S0.rclick),
+    key: sh(S0.key),
+    whoosh: [HK.swirl + .24, ...sh(S0.whoosh)],
+    pop: [HK.pop, ...sh(S0.pop.slice(1))], // the intro's own pop becomes the landing pop
+    drop: HCHIPS.map((c) => +(c.sp + .36).toFixed(3)).filter((x) => x > 0 && x < HK.swirl + .1),
+    err: HALERTS.map((a) => a.at),
+    riser: [.45, HK.hole],
+    impact: [HK.pop],
+    music: MAIN0,
+    end: S0.end + MAIN0,
+  };
+}
+const HEL = HOOK ? { swirl: $('#hswirl'), shake: $('#hshake'), cap: $('#hcap'), vig: $('#hvig'), hts: $('#hts'), count: $('#hcount'), caret: $('#hcaret'), n1: $('#hn1'), n2: $('#hn2'),
+  lines: [...document.querySelectorAll('#hcap .ln > span')], tabs: [...$('#hts').children], menus: HMENUS.map((_, i) => $('#hm' + i)),
+  alerts: HALERTS.map((_, i) => $('#ha' + i)), chips: HCHIPS.map((_, i) => $('#hc' + i)) } : null;
+let HC = null, HTW = 0; // HC: centre of the intro icon, where the chaos is swallowed and Side3 appears
+function renderHook(t) {
+  if (!HOOK) return;
+  const icon = $('#intro').children[0];
+  if (!HC) HC = { x: icon.offsetLeft + icon.offsetWidth / 2, y: icon.offsetTop + icon.offsetHeight / 2 };
+  // shockwave ring as the icon lands
+  const rp = prog(t, HK.pop, HK.pop + .65);
+  if (t >= HK.pop && rp < 1) {
+    const r = lerp(96, 620, E.out(rp));
+    hring.style.cssText = `display:block;left:${(HC.x - r).toFixed(1)}px;top:${(HC.y - r).toFixed(1)}px;width:${(2 * r).toFixed(1)}px;height:${(2 * r).toFixed(1)}px;opacity:${(1 - rp).toFixed(3)};border-width:${lerp(9, 1.5, rp).toFixed(2)}px`;
+  } else hring.style.display = 'none';
+  if (t >= HOOK) { hookEl.style.display = 'none'; return; }
+  hookEl.style.display = 'block';
+  // the Side3 icon pops out of the vortex
+  const ip = prog(t, HK.pop, HOOK);
+  icon.style.cssText = `opacity:${prog(t, HK.pop, HK.pop + .08).toFixed(3)};transform:scale(${lerp(.15, 1, E.back(ip)).toFixed(3)}) rotate(${((1 - E.out(ip)) * -40).toFixed(2)}deg)`;
+  // counters, and a tab strip that keeps squeezing
+  // the counts run up and stop at "99+" and "999+": too many to count
+  const n = Math.round(lerp(24, 99, Math.pow(prog(t, 0, 1.6), 1.15)));
+  const b = Math.round(lerp(560, 999, Math.pow(prog(t, .2, 1.75), 1.1)));
+  HEL.n1.textContent = HEL.count.textContent = n >= 99 ? '99+' : n;
+  HEL.n2.textContent = b >= 999 ? '999+' : b;
+  if (!HTW) HTW = HEL.hts.clientWidth;
+  const w = HTW / n;
+  HEL.tabs.forEach((el, i) => { el.style.display = i < n ? 'grid' : 'none'; el.style.width = w.toFixed(2) + 'px'; });
+  HEL.hts.classList.toggle('tiny', w < 32);
+  HEL.caret.style.opacity = Math.floor(t * 2.4) % 2 ? 0 : 1;
+  HEL.lines.forEach((s, j) => { const a = [-.6, .25, .95][j], p = E.out(prog(t, a, a + .45)); s.style.transform = `translateY(${((1 - p) * 105).toFixed(1)}%)`; });
+  HMPOS.forEach((m, i) => {
+    const el = HEL.menus[i], p = prog(t, m.at, m.at + .16);
+    el.style.display = t < m.at ? 'none' : 'block';
+    el.style.opacity = Math.min(1, p * 3).toFixed(3);
+    el.style.transform = `rotate(${m.r}deg) scale(${lerp(.82, 1, E.back(p)).toFixed(3)})`;
+  });
+  HALERTS.forEach((a, i) => {
+    const el = HEL.alerts[i], p = prog(t, a.at, a.at + .3);
+    el.style.display = t < a.at ? 'none' : 'flex';
+    el.style.opacity = Math.min(1, p * 4).toFixed(3);
+    el.style.transform = `rotate(${a.r}deg) scale(${(lerp(.3, 1, E.back(p)) * (1 + .035 * Math.sin((t - a.at) * 20))).toFixed(3)})`;
+  });
+  HCHIPS.forEach((c, i) => {
+    const el = HEL.chips[i];
+    if (t < c.sp) { el.style.display = 'none'; return; }
+    const p = prog(t, c.sp, c.sp + .5), q = Math.min(1, p / .72); // falls, lands at 72 %, one small bounce
+    const x = lerp(c.rx + c.dx, c.rx, E.out(p)), y = lerp(c.y0, c.ry, q * q) - 34 * Math.sin(Math.PI * prog(p, .72, 1));
+    el.style.display = 'flex';
+    el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${lerp(c.r0, c.r1, E.out(p)).toFixed(2)}deg)`;
+  });
+  // the shake grows with the mess
+  const amp = 5 + 14 * Math.pow(prog(t, .2, 2.05), 2);
+  const sx = amp * (Math.sin(t * 47) + .6 * Math.sin(t * 89 + 1.3)) / 1.6, sy = amp * (Math.cos(t * 53) + .6 * Math.sin(t * 71 + .4)) / 1.6;
+  HEL.shake.style.transform = `translate(${sx.toFixed(2)}px, ${sy.toFixed(2)}px) rotate(${(amp * .045 * Math.sin(t * 61)).toFixed(3)}deg)`;
+  HEL.cap.style.transform = `translate(${(sx * .25).toFixed(2)}px, ${(sy * .25).toFixed(2)}px)`;
+  HEL.vig.style.opacity = (.4 + .6 * prog(t, .3, 2.05)).toFixed(3);
+  // everything is swallowed by the icon, then the calm stage opens from it
+  const s = Math.pow(prog(t, HK.swirl, HK.hole + .06), 3);
+  HEL.swirl.style.transformOrigin = `${HC.x}px ${HC.y}px`;
+  HEL.swirl.style.transform = `rotate(${(-200 * s).toFixed(2)}deg) scale(${(1 - s).toFixed(4)})`;
+  HEL.swirl.style.opacity = (1 - prog(t, HK.hole - .04, HK.hole + .06)).toFixed(3);
+  const hole = 1500 * E.io(prog(t, HK.hole, HOOK - .05));
+  hookEl.style.webkitMaskImage = hookEl.style.maskImage = hole > 0 ? `radial-gradient(circle at ${HC.x}px ${HC.y}px, transparent ${hole.toFixed(1)}px, #000 ${(hole + 2).toFixed(1)}px)` : 'none';
+}
+
 /* ================= frame ================= */
 let lastCursor = { ...CURSOR0 };
 const clickPos = {};
-window.renderAt = function renderAt(t) {
+window.renderAt = function renderAt(gt) {
+  const t = Math.max(0, gt - MAIN0); // the main timeline waits at its first frame while the hook plays
   const S = stateAt(t);
-  // the side panel: hidden until the toolbar icon is clicked, then it slides in on the left
+  // the side panel: hidden until the shortcut, then it slides in on the left (and out, and in again)
   const px = lerp(-370, 8, S.open), pgx = lerp(0, 368, S.open);
   $('#sp').style.left = px + 'px'; $('#page').style.left = pgx + 'px'; $('#page').style.width = (1240 - pgx) + 'px';
   renderChrome(S);
   renderPage(S);
-  // drop-into ring uses last frame's pointer (the pointer moves smoothly, so this is exact enough)
-  const sr = rectWin(find('space'));
-  S.overSpace = !!sr && lastCursor.x > sr.x && lastCursor.x < sr.x + sr.w && lastCursor.y > sr.y && lastCursor.y < sr.y + sr.h;
   pb.innerHTML = panelHTML(S);
+  const mainEl = root.getElementById('main');
+  if (mainEl) mainEl.scrollTop = S.scroll;
   // camera
   const c = camAt(t);
   const rise = (1 - E.out(prog(t, 2.35, 3.25))) * 110;
   const cam = $('#cam');
   cam.style.transform = `translate(${(c.cx - c.fx * c.s).toFixed(2)}px, ${(c.cy - c.fy * c.s + rise).toFixed(2)}px) scale(${c.s.toFixed(4)})`;
-  cam.style.opacity = prog(t, 2.35, 2.95).toFixed(3);
+  cam.style.opacity = (prog(t, 2.35, 2.95) * (V ? 1 - prog(t, T.outro, T.outro + .4) : 1)).toFixed(3); // vertical: the window makes room for the QR
   // hide the window behind the captions once its left edge slides under them
   $('#fade').style.opacity = V ? clamp((c.s - .8) / .3).toFixed(3) : clamp((720 - (c.cx - c.fx * c.s)) / 200).toFixed(3);
   // context menu at the pointer, kept inside the panel like the real one
@@ -886,7 +1185,7 @@ window.renderAt = function renderAt(t) {
     menu.style.top = clamp(p.y - body.y, 4, body.h - mr.h - 4) + 'px';
   }
   // pointer (two passes so buttons revealed by hover can be targeted)
-  const showCursor = t >= 3.3 && t < T.outro + .3;
+  const showCursor = t >= CURSOR_IN && t < T.outro + .3;
   let pt = cursorAt(t);
   applyHover(pt, showCursor && !S.dragging);
   pt = cursorAt(t);
@@ -896,7 +1195,7 @@ window.renderAt = function renderAt(t) {
   const press = CLICKS.some((ct) => t >= ct - .06 && t < ct + .1) || S.dragging;
   const cur = $('#cursor');
   cur.style.transform = `translate(${(pt.x - 3).toFixed(2)}px, ${(pt.y - 2).toFixed(2)}px) scale(${press ? .86 : 1})`;
-  cur.style.opacity = (prog(t, 3.3, 3.5) * (1 - prog(t, T.outro, T.outro + .3))).toFixed(3);
+  cur.style.opacity = (prog(t, CURSOR_IN, CURSOR_IN + .2) * (1 - prog(t, T.outro, T.outro + .3))).toFixed(3);
   // click ripple
   const rip = $('#rip'), last = CLICKS.filter((ct) => t >= ct && t < ct + .5).pop();
   if (last != null && clickPos[last]) {
@@ -905,7 +1204,8 @@ window.renderAt = function renderAt(t) {
   } else rip.style.display = 'none';
   // drag image follows the pointer
   const gh = $('#ghost');
-  if (S.dragging) { gh.style.display = 'flex'; gh.innerHTML = `${fi('figma')}<span class="t">${TABS.figma.title}</span>`; gh.style.left = pt.x - 60 + 'px'; gh.style.top = pt.y - 12 + 'px'; gh.style.opacity = .9; }
+  if (S.dragTabs) { gh.className = 'many'; gh.textContent = tx('2 tabs', '2 tab'); gh.style.cssText = `display:block;left:${(pt.x + 14).toFixed(1)}px;top:${(pt.y + 16).toFixed(1)}px`; } // like the real "N items" badge
+  else if (S.dragType) { gh.className = ''; gh.innerHTML = `${fi('type')}<span class="t">${esc(READING[2].t)}</span>`; gh.style.cssText = `display:flex;left:${(pt.x - 60).toFixed(1)}px;top:${(pt.y - 12).toFixed(1)}px;opacity:.9`; }
   else gh.style.display = 'none';
   // pinned icon flies from the star to its new Favorites tile
   const fly = $('#fly');
@@ -918,6 +1218,7 @@ window.renderAt = function renderAt(t) {
     fly.textContent = 'F';
   } else fly.style.display = 'none';
   renderText(t);
+  renderHook(gt);
 };
 
 /* Scrub by hand: stage.built.html?t=12.5 renders every frame up to t, then stops there. */

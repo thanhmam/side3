@@ -2,7 +2,8 @@
  *   node promo/render.js                 → promo/out/side3-promo-16x9.mp4 (1920x1080, 60 fps, with sound)
  *   node promo/render.js --still 4.6,16  → promo/out/still-4.6.png … (quick checks)
  *   node promo/render.js --fps 30        → faster draft
- *   node promo/render.js --vertical      → promo/out/side3-promo-9x16.mp4 (1080x1920, TikTok safe zone)
+ *   node promo/render.js --vertical      → promo/out/side3-promo-9x16.mp4 (1080x1920, TikTok safe zone, opens with a 3 s hook)
+ *   node promo/render.js --vertical --lang vi → promo/out/side3-promo-9x16-vi.mp4 (Vietnamese)
  * Needs Google Chrome and ffmpeg. The panel uses the real extension/sidepanel.css. */
 const fs = require('fs');
 const path = require('path');
@@ -20,7 +21,8 @@ const STILLS = arg('--still', null);
 const PORT = 9333;
 const VERT = process.argv.includes('--vertical'); // 1080x1920, TikTok safe zone
 const W = VERT ? 1080 : 1920, H = VERT ? 1920 : 1080;
-const NAME = VERT ? 'side3-promo-9x16.mp4' : 'side3-promo-16x9.mp4';
+const LANG = arg('--lang', ''); // 'vi' = Vietnamese overlays and panel
+const NAME = (VERT ? 'side3-promo-9x16' : 'side3-promo-16x9') + (LANG ? '-' + LANG : '') + '.mp4';
 
 function buildStage() {
   const css = fs.readFileSync(path.join(ROOT, 'extension/sidepanel.css'), 'utf8');
@@ -59,17 +61,18 @@ function synth(sfx, seconds, file) {
   const hz = (semi) => 261.63 * Math.pow(2, semi / 12); // semitones from C4
   let seed = 7; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296) * 2 - 1;
 
-  // 96 bpm, one chord per bar (2.5 s): Cmaj7 · Am7 · Fmaj7 · G6
+  // 96 bpm, one chord per bar (2.5 s): Cmaj7 · Am7 · Fmaj7 · G6. The music starts at sfx.music (after the TikTok hook).
+  const OFF = sfx.music || 0;
   const BAR = 2.5, EIGHTH = BAR / 8;
   const CHORDS = [[0, 4, 7, 11, 12, 16], [-3, 0, 4, 7, 9, 12], [-7, -3, 0, 4, 5, 9], [-5, -1, 2, 4, 7, 11]];
   const ARP = [0, 2, 4, 3, 5, 3, 4, 2];
-  const bars = Math.ceil(seconds / BAR);
+  const bars = Math.ceil((seconds - OFF) / BAR);
   // arpeggio pluck (with a ping-pong echo added below)
   const arpL = new Float32Array(N), arpR = new Float32Array(N);
   for (let b = 0; b < bars; b++) {
     const ch = CHORDS[b % 4];
     for (let s = 0; s < 8; s++) {
-      const t0 = b * BAR + s * EIGHTH; if (t0 < 0.15 || t0 > seconds - 1.2) continue;
+      const t0 = OFF + b * BAR + s * EIGHTH; if (t0 - OFF < 0.15 || t0 > seconds - 1.2) continue;
       const f = hz(ch[ARP[s]]), vel = (s % 2 ? .75 : 1) * .11, pan = s % 2 ? .35 : -.35;
       const i0 = Math.round(t0 * SR), len = Math.round(1.3 * SR);
       for (let k = 0; k < len; k++) {
@@ -87,7 +90,7 @@ function synth(sfx, seconds, file) {
   }
   // soft pad: four chord tones an octave down, slow swell per bar, slightly detuned left/right
   for (let b = 0; b < bars; b++) {
-    const ch = CHORDS[b % 4].slice(0, 4), a = b * BAR, i0 = Math.round(Math.max(0, a - .3) * SR), i1 = Math.min(N, Math.round((a + BAR + .6) * SR));
+    const ch = CHORDS[b % 4].slice(0, 4), a = OFF + b * BAR, i0 =Math.round(Math.max(0, a - .3) * SR), i1 = Math.min(N, Math.round((a + BAR + .6) * SR));
     for (let i = i0; i < i1; i++) {
       const t = i / SR, u = t - a;
       const env = Math.min(1, Math.max(0, (u + .3) / .9)) * Math.min(1, Math.max(0, (BAR + .6 - u) / .9));
@@ -98,9 +101,9 @@ function synth(sfx, seconds, file) {
   }
   // bass on beats 1 and 3, soft kick + hat once the features start, quiet again for the outro
   const beat = BAR / 4;
-  for (let b = 0; b * beat < seconds - 1; b++) {
-    const t0 = b * beat, ch = CHORDS[Math.floor(t0 / BAR) % 4], i0 = Math.round(t0 * SR);
-    const groove = t0 >= 2.5 && t0 < 35;
+  for (let b = 0; OFF + b * beat < seconds - 1; b++) {
+    const t0 = OFF + b * beat, ch = CHORDS[Math.floor(b * beat / BAR) % 4], i0 = Math.round(t0 * SR);
+    const groove = t0 - OFF >= 2.5 && t0 - OFF < 35;
     if (b % 2 === 0) {
       const f = hz(ch[0] - 24 + (ch[0] < -4 ? 12 : 0));
       for (let k = 0; k < .9 * SR; k++) { const t = k / SR, env = (1 - Math.exp(-t * 200)) * Math.exp(-t * 2.4); add(i0 + k, .16 * env * (Math.sin(2 * Math.PI * f * t) + .3 * Math.sin(4 * Math.PI * f * t))); }
@@ -116,10 +119,32 @@ function synth(sfx, seconds, file) {
   for (const t of sfx.pop) { const i0 = Math.round(t * SR); for (let k = 0; k < .18 * SR; k++) { const u = k / SR, f = 520 + 700 * (1 - Math.exp(-u * 30)); add(i0 + k, .14 * Math.exp(-u * 22) * Math.sin(2 * Math.PI * f * u)); } }
   for (const t of sfx.whoosh) { let lp = 0; const i0 = Math.round((t - .3) * SR), len = Math.round(.6 * SR); for (let k = 0; k < len; k++) { const u = k / len, a = .02 + .2 * Math.sin(Math.PI * u); lp += a * (rnd() - lp); add(i0 + k, .22 * Math.pow(Math.sin(Math.PI * u), 2) * lp * (1 - u * .3), .22 * Math.pow(Math.sin(Math.PI * u), 2) * lp * (.7 + u * .3)); } }
 
-  // master: fades, gentle saturation, normalise to -1 dBFS
+  // TikTok hook: bookmarks clattering down, error blips, a riser, and the impact as the Side3 icon lands
+  (sfx.drop || []).forEach((t, n) => {
+    tick(t, 600 + (n * 197) % 700, .2, 150);
+    const i0 = Math.round(t * SR); for (let k = 0; k < .08 * SR; k++) { const u = k / SR; add(i0 + k, .12 * Math.exp(-u * 40) * Math.sin(2 * Math.PI * 160 * u)); }
+  });
+  for (const t of sfx.err || []) for (const [d, f] of [[0, 784], [.12, 554]]) {
+    const i0 = Math.round((t + d) * SR); for (let k = 0; k < .14 * SR; k++) { const u = k / SR, env = Math.min(1, u / .004) * Math.exp(-u * 14); add(i0 + k, .09 * env * (Math.sin(2 * Math.PI * f * u) + .3 * Math.sin(6 * Math.PI * f * u))); }
+  }
+  if (sfx.riser) {
+    const [a, b] = sfx.riser, i0 = Math.round(a * SR), len = Math.round((b - a) * SR);
+    let lp = 0, ph = 0;
+    for (let k = 0; k < len; k++) {
+      const u = k / len, f = 180 * Math.pow(2, 2.5 * u), g = u * u * Math.min(1, (len - k) / (.02 * SR));
+      lp += (.02 + .35 * u * u) * (rnd() - lp); ph += 2 * Math.PI * f / SR;
+      add(i0 + k, g * (.22 * lp + .07 * Math.sin(ph)), g * (.22 * lp + .07 * Math.sin(ph * 1.01)));
+    }
+  }
+  for (const t of sfx.impact || []) {
+    const i0 = Math.round(t * SR); let lp = 0;
+    for (let k = 0; k < 1.4 * SR; k++) { const u = k / SR, f = 42 + 90 * Math.exp(-u * 16); lp += .08 * (rnd() - lp); add(i0 + k, .32 * Math.exp(-u * 3.2) * Math.sin(2 * Math.PI * f * u) + .2 * Math.exp(-u * 9) * lp); }
+  }
+
+  // master: fades, gentle saturation, normalise to -1 dBFS (no fade-in when a hook opens the video)
   let peak = 0;
   for (let i = 0; i < N; i++) {
-    const t = i / SR, g = Math.min(1, t / .4) * Math.min(1, (seconds - t) / 1.2);
+    const t = i / SR, g = Math.min(1, t / (OFF ? .02 : .4)) * Math.min(1, (seconds - t) / 1.2);
     L[i] = Math.tanh(L[i] * 1.1) * g; R[i] = Math.tanh(R[i] * 1.1) * g;
     peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
   }
@@ -138,7 +163,8 @@ function run(cmd, args) {
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const url = buildStage() + (VERT ? '?v' : '');
+  const query = [VERT && 'v', LANG && 'lang=' + LANG].filter(Boolean).join('&');
+  const url = buildStage() + (query ? '?' + query : '');
   const { proc, page } = await launch(url);
   const cdp = await connect(page.webSocketDebuggerUrl);
   try {
@@ -154,7 +180,7 @@ function run(cmd, args) {
         const upto = Math.round(ts * FPS);
         await cdp.evaluate(`for (let i = ${f}; i <= ${upto}; i++) renderAt(i / ${FPS}); true`); f = upto + 1;
         const { data } = await cdp.send('Page.captureScreenshot', { format: 'png' });
-        fs.writeFileSync(path.join(OUT, `still-${VERT ? 'v-' : ''}${ts}.png`), Buffer.from(data, 'base64'));
+        fs.writeFileSync(path.join(OUT, `still-${VERT ? 'v-' : ''}${LANG ? LANG + '-' : ''}${ts}.png`), Buffer.from(data, 'base64'));
         console.log('still', ts);
       }
       return;
