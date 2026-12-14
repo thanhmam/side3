@@ -1,0 +1,81 @@
+# Chrome Web Store listing — Side3 1.9.0
+
+Paste these into the dashboard when you upload `side3-1.9.0.zip`. The short summary is also the extension description in `manifest.json` (132 characters max). The name is unchanged from 1.6.3.
+
+## Name
+
+- English: Side3 – Vertical Tabs & Bookmarks Sidebar
+- Tiếng Việt: Side3 – Tab dọc & thanh bên Bookmark
+- Short name: Side3
+
+## Summary
+
+English (113 characters):
+
+Arc-style vertical tabs and bookmarks in Chrome's side panel. Fuzzy search, tidy folders, history and read later.
+
+Tiếng Việt (101 characters):
+
+Tab dọc và bookmark kiểu Arc trong side panel Chrome. Tìm không dấu, dọn thư mục, lịch sử và đọc sau.
+
+## Detailed description — English
+
+Side3 is a sidebar for the tabs and bookmarks you already have. It sits in Chrome's side panel. No account, nothing leaves the browser.
+
+New in 1.9
+
+- Search that knows what you open. Type @ to look only in open tabs, bookmarks or history, and add a time word such as today, last week or hôm qua. A bookmark can have a keyword: type it and press Enter to open it.
+- Folders show up in search with the full path, so you can tell two folders with the same name apart.
+- Tidy a Collection: sort it for real, copy it as Markdown, merge duplicate links, delete empty folders, and move pages you have not opened in 3 months into a folder named 99 Archive. One Undo puts the tidy back.
+- A clock beside search opens History (the last 90 days Chrome keeps), Recently closed, and Read later. Chrome asks for those permissions only when you open the section.
+
+What it does
+
+- Vertical tabs, with pinned tabs and a card for each tab group.
+- Favorites from the links on your Bookmarks Bar.
+- Collections from the folders on your Bookmarks Bar. Nested folders, drag and drop, and select several items at once.
+- Fuzzy search, in any word order, without accents. "ke hoach" finds "Kế hoạch".
+- Save a tab or a whole tab group into a folder. Sleep tabs you are not using.
+- English and Vietnamese, light and dark, following Chrome.
+
+History older than about 90 days is deleted by Chrome itself. There is no setting to keep it longer.
+
+Privacy: Side3 does not collect, send or sell any data. History, recently closed tabs and the reading list are optional. Updating does not ask for them. You can turn each one off in chrome://extensions.
+
+## Detailed description — Tiếng Việt
+
+Side3 là thanh bên cho tab và bookmark bạn đang có, nằm trong side panel của Chrome. Không tài khoản, không gì rời khỏi trình duyệt.
+
+Mới trong 1.9
+
+- Tìm kiếm theo thứ bạn hay mở. Gõ @ để chỉ tìm tab đang mở, bookmark hoặc lịch sử, rồi thêm từ chỉ thời gian như hôm nay, tuần trước. Bookmark có thể đặt từ khóa: gõ từ đó và Enter là mở.
+- Thư mục hiện trong kết quả tìm, kèm đủ đường dẫn từ gốc, để phân biệt hai thư mục trùng tên.
+- Dọn Collection: sắp xếp thật trong Bookmarks, copy thành Markdown, gộp link trùng, xoá thư mục rỗng, và chuyển trang không mở trong 3 tháng vào thư mục 99 Archive. Một lần Hoàn tác trả lại cả lần dọn.
+- Nút đồng hồ cạnh ô tìm mở Lịch sử (90 ngày Chrome còn giữ), Vừa đóng, và Đọc sau. Chrome chỉ hỏi quyền khi bạn mở mục đó.
+
+Side3 làm được gì
+
+- Tab dọc, tab ghim, và mỗi nhóm tab một thẻ riêng.
+- Favorites là các link trên thanh Bookmarks.
+- Collection là các thư mục trên thanh Bookmarks. Thư mục lồng nhau, kéo thả, chọn nhiều mục một lúc.
+- Tìm không dấu, không cần đúng thứ tự từ. "ke hoach" ra "Kế hoạch".
+- Lưu một tab hoặc cả nhóm tab vào thư mục. Cho tab ngủ để giải phóng bộ nhớ.
+- Tiếng Việt và tiếng Anh, sáng và tối, theo Chrome.
+
+Lịch sử cũ hơn khoảng 90 ngày do Chrome tự xoá. Không có mục cài đặt nào để giữ lâu hơn.
+
+Quyền riêng tư: Side3 không thu thập, không gửi, không bán dữ liệu. Lịch sử, tab vừa đóng và danh sách đọc là quyền tuỳ chọn. Cập nhật không hỏi những quyền này. Tắt từng quyền trong chrome://extensions.
+
+## What to paste as the version notes
+
+Shipped since 1.6.3.
+
+- 1.7 — Search ranks pages you open often and recently. @ scopes and time words become tags in the box. Bookmark keywords open on Enter. Folder results show the full path.
+- 1.8 — Sort, Copy as Markdown, and Tidy (duplicates, empty folders, asleep pages moved to 99 Archive, one Undo).
+- 1.9 — History, Recently closed and Read later. Optional permissions, asked only when you open that section.
+
+## Permission justification (if the review form asks)
+
+- history: optional. Used only after the user turns on history search, opens the History screen, or tidies asleep bookmarks. Read on this device to show and filter pages. Never stored or sent.
+- sessions: optional. Used only after the user opens Recently closed and clicks Allow. Lists and restores tabs and windows Chrome already remembers, including other signed-in devices. Never sent.
+- readingList: optional. Used only after the user opens Read later, or chooses Read later on a tab, and clicks Allow. Reads and changes Chrome's reading list. Never sent.
