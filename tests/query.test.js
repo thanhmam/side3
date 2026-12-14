@@ -1,0 +1,175 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { fold, parseQuery, timeRange, boost, whenLabel, resolveKeyword, markdownTree, duplicateGroups, emptyFolders } = require('../extension/query.js');
+
+test('folding Vietnamese', () => {
+  assert.equal(fold('Kế hoạch'), 'ke hoach');
+  assert.equal(fold('đ'), 'd');
+  assert.equal(fold('Đ'), 'd');
+});
+
+test('every time word in both languages', () => {
+  const phrases = {
+    'hom nay': 'today', today: 'today',
+    'hom qua': 'yesterday', yesterday: 'yesterday',
+    'tuan nay': 'thisWeek', 'this week': 'thisWeek',
+    'tuan truoc': 'lastWeek', 'last week': 'lastWeek',
+    'thang nay': 'thisMonth', 'this month': 'thisMonth',
+    'thang truoc': 'lastMonth', 'last month': 'lastMonth',
+    '7 ngay': 'd7', '7 days': 'd7',
+    '30 ngay': 'd30', '30 days': 'd30',
+  };
+  for (const [phrase, key] of Object.entries(phrases)) {
+    assert.equal(parseQuery(phrase + ' x').time, key, phrase);
+  }
+  assert.equal(parseQuery('hom').time, null);
+  assert.equal(parseQuery('hôm nay ăn gì').time, 'today');
+  assert.equal(parseQuery('hôm nay ăn gì').rest, 'ăn gì');
+});
+
+test('parseQuery converts only after a space, and at the end when done', () => {
+  assert.equal(parseQuery('hom nay').time, null);
+  assert.equal(parseQuery('hom nay ').time, 'today');
+  assert.equal(parseQuery('hom nay', { done: true }).time, 'today');
+  assert.equal(parseQuery('hom nay', { done: true }).rest, '');
+  const both = parseQuery('@ls tuần trước hợp đồng');
+  assert.equal(both.scope, 'ls');
+  assert.equal(both.time, 'lastWeek');
+  assert.equal(both.rest, 'hợp đồng');
+  assert.equal(both.pending, false);
+});
+
+test('@b is pending and a suppressed phrase does not convert', () => {
+  const pending = parseQuery('@b');
+  assert.equal(pending.pending, true);
+  assert.equal(pending.scope, null);
+  assert.equal(parseQuery('@').pending, true);
+  assert.equal(parseQuery('@bm figma').scope, 'bm');
+  assert.equal(parseQuery('@bm figma').pending, false);
+  const sup = new Set(['hom nay']);
+  const kept = parseQuery('hôm nay ăn gì', { suppressed: sup });
+  assert.equal(kept.time, null);
+  assert.equal(kept.rest, 'hôm nay ăn gì');
+  assert.equal(parseQuery('@ls hôm nay', { suppressed: sup }).scope, 'ls');
+  assert.equal(parseQuery('@ls hôm nay', { suppressed: sup }).time, null);
+});
+
+test('week boundaries: Monday, Sunday, month end and year end', () => {
+  const mon = new Date(2026, 11, 14, 15, 0, 0); // Monday
+  const tw = timeRange('thisWeek', mon.getTime());
+  assert.equal(new Date(tw.start).getDay(), 1);
+  assert.equal(new Date(tw.start).getDate(), 14);
+  assert.equal(new Date(tw.start).getHours(), 0);
+  assert.equal(tw.end, mon.getTime());
+  const lw = timeRange('lastWeek', mon.getTime());
+  assert.equal(new Date(lw.start).getDate(), 7);
+  assert.equal(new Date(lw.end).getTime(), new Date(tw.start).getTime());
+
+  const sun = new Date(2026, 11, 13, 23, 0, 0); // Sunday
+  const tws = timeRange('thisWeek', sun.getTime());
+  assert.equal(new Date(tws.start).getDate(), 7);
+  assert.equal(new Date(tws.start).getMonth(), 11);
+  const lws = timeRange('lastWeek', sun.getTime());
+  assert.equal(new Date(lws.start).getMonth(), 10);
+  assert.equal(new Date(lws.start).getDate(), 30);
+  assert.equal(new Date(lws.end).getDate(), 7);
+
+  const mar = new Date(2026, 2, 1, 8, 0, 0);
+  const lm = timeRange('lastMonth', mar.getTime());
+  assert.equal(new Date(lm.start).getMonth(), 1);
+  assert.equal(new Date(lm.start).getDate(), 1);
+  assert.equal(new Date(lm.end).getMonth(), 2);
+  assert.equal(new Date(lm.end).getDate(), 1);
+
+  const jan = new Date(2026, 0, 1, 12, 0, 0);
+  const ly = timeRange('lastMonth', jan.getTime());
+  assert.equal(new Date(ly.start).getFullYear(), 2025);
+  assert.equal(new Date(ly.start).getMonth(), 11);
+  assert.equal(new Date(ly.start).getDate(), 1);
+  assert.equal(new Date(ly.end).getFullYear(), 2026);
+  assert.equal(new Date(ly.end).getMonth(), 0);
+  const wy = timeRange('thisWeek', jan.getTime());
+  assert.equal(new Date(wy.start).getFullYear(), 2025);
+  assert.equal(new Date(wy.start).getMonth(), 11);
+  assert.equal(new Date(wy.start).getDate(), 29);
+
+  const today = timeRange('today', mon.getTime());
+  const yday = timeRange('yesterday', mon.getTime());
+  assert.equal(new Date(today.start).getDate(), 14);
+  assert.equal(yday.end, today.start);
+  assert.equal(new Date(yday.start).getDate(), 13);
+  const d7 = timeRange('d7', mon.getTime());
+  assert.equal(d7.end, mon.getTime());
+  assert.equal(d7.start, mon.getTime() - 7 * 864e5);
+});
+
+test('boost: visited often today beats one visit a month ago', () => {
+  const now = Date.now();
+  const often = boost({ visits: 20, typed: 0, last: now, opens: 0, bookmarked: false }, now);
+  const once = boost({ visits: 1, typed: 0, last: now - 30 * 864e5, opens: 0, bookmarked: false }, now);
+  assert.ok(often > once);
+  assert.ok(often < 4);
+  assert.ok(once >= 1);
+});
+
+test('whenLabel', () => {
+  const now = new Date(2026, 11, 14, 15, 0, 0).getTime();
+  assert.equal(whenLabel(now, 'en', now), 'today');
+  assert.equal(whenLabel(now, 'vi', now), 'hôm nay');
+  assert.equal(whenLabel(new Date(2026, 11, 13, 12).getTime(), 'en', now), 'yesterday');
+  assert.equal(whenLabel(new Date(2026, 11, 10, 12).getTime(), 'en', now), 'Thu Dec 10');
+  assert.equal(whenLabel(new Date(2026, 11, 10, 12).getTime(), 'vi', now), 'T5 10/12');
+  assert.equal(whenLabel(new Date(2026, 11, 1, 12).getTime(), 'vi', now), '1/12');
+  assert.equal(whenLabel(new Date(2026, 11, 1, 12).getTime(), 'en', now), 'Dec 1');
+  assert.equal(whenLabel(new Date(2025, 11, 1, 12).getTime(), 'vi', now), '1/12/2025');
+  assert.equal(whenLabel(new Date(2025, 11, 1, 12).getTime(), 'en', now), 'Dec 1 2025');
+});
+
+test('resolveKeyword with and without %s, accents in the rest', () => {
+  const keywords = { wiki: 'https://vi.wikipedia.org/wiki/%s', jira: 'https://jira.example/' };
+  const wiki = resolveKeyword('wiki Đà Lạt', keywords);
+  assert.equal(wiki.keyword, 'wiki');
+  assert.equal(wiki.rest, 'Đà Lạt');
+  assert.equal(wiki.target, 'https://vi.wikipedia.org/wiki/%C4%90%C3%A0%20L%E1%BA%A1t');
+  const jira = resolveKeyword('Jira', keywords);
+  assert.equal(jira.target, 'https://jira.example/');
+  assert.equal(jira.rest, '');
+  assert.equal(resolveKeyword('nope', keywords), null);
+  assert.equal(resolveKeyword('', keywords), null);
+});
+
+test('markdownTree uses headings and keeps a selection', () => {
+  const tree = {
+    id: 'r', title: '02 Tools', children: [
+      { id: 'a', title: 'Công việc', children: [
+        { id: '1', title: 'Jira', url: 'https://jira.example/' },
+        { id: '2', title: 'Lark', url: 'https://lark.example/' },
+      ] },
+      { id: 'b', title: 'Thiết kế', children: [
+        { id: '3', title: 'Coolors', url: 'https://coolors.co' },
+      ] },
+    ],
+  };
+  const all = markdownTree(tree, 2);
+  assert.match(all, /^## 02 Tools\n### Công việc\n- \[Jira\]/);
+  assert.match(all, /### Thiết kế\n- \[Coolors\]\(https:\/\/coolors\.co\)$/);
+  const some = markdownTree(tree, 2, new Set(['2']));
+  assert.equal(some.includes('Jira'), false);
+  assert.match(some, /### Công việc\n- \[Lark\]/);
+  assert.equal(some.includes('Thiết kế'), false);
+});
+
+test('duplicateGroups keeps the earliest and emptyFolders skips nested empties', () => {
+  const groups = duplicateGroups([
+    { id: 'b', url: 'https://a.com/x/', dateAdded: 20 },
+    { id: 'a', url: 'https://a.com/x', dateAdded: 10 },
+    { id: 'c', url: 'https://b.com', dateAdded: 5 },
+  ], (u) => u.replace(/\/$/, ''));
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].keepId, 'a');
+  const root = { id: 'r', children: [
+    { id: 'e1', children: [{ id: 'e2', children: [] }] },
+    { id: 'full', children: [{ id: 'l', url: 'https://a.com' }, { id: 'e3', children: [] }] },
+  ] };
+  assert.deepEqual(emptyFolders(root).map((n) => n.id), ['e1', 'e3']);
+});
