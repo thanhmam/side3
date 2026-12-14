@@ -1,6 +1,6 @@
-# Chrome Web Store listing — Side3 1.9.0
+# Chrome Web Store listing — Side3 1.9.1
 
-Paste these into the dashboard when you upload `side3-1.9.0.zip`. The short summary is also the extension description in `manifest.json` (132 characters max). The name is unchanged from 1.6.3.
+Paste these into the dashboard when you upload `side3-1.9.1.zip`. The short summary is also the extension description in `manifest.json` (132 characters max). The name is unchanged from 1.6.3.
 
 ## Name
 
@@ -26,6 +26,7 @@ New in 1.9
 
 - Search that knows what you open. Type @ to look only in open tabs, bookmarks or history, and add a time word such as today, last week or hôm qua. A bookmark can have a keyword: type it and press Enter to open it.
 - Folders show up in search with the full path, so you can tell two folders with the same name apart.
+- Right-click a bookmark or folder and choose Move to…. Pick the Collection or folder. A folder takes everything inside it.
 - Tidy a Collection: sort it for real, copy it as Markdown, merge duplicate links, delete empty folders, and move pages you have not opened in 3 months into a folder named 99 Archive. One Undo puts the tidy back.
 - A clock beside search opens History (the last 90 days Chrome keeps), Recently closed, and Read later. Chrome asks for those permissions only when you open the section.
 
@@ -50,6 +51,7 @@ Mới trong 1.9
 
 - Tìm kiếm theo thứ bạn hay mở. Gõ @ để chỉ tìm tab đang mở, bookmark hoặc lịch sử, rồi thêm từ chỉ thời gian như hôm nay, tuần trước. Bookmark có thể đặt từ khóa: gõ từ đó và Enter là mở.
 - Thư mục hiện trong kết quả tìm, kèm đủ đường dẫn từ gốc, để phân biệt hai thư mục trùng tên.
+- Chuột phải bookmark hoặc thư mục rồi chọn Chuyển tới…. Chọn Collection hoặc thư mục. Cả nội dung thư mục đi theo.
 - Dọn Collection: sắp xếp thật trong Bookmarks, copy thành Markdown, gộp link trùng, xoá thư mục rỗng, và chuyển trang không mở trong 3 tháng vào thư mục 99 Archive. Một lần Hoàn tác trả lại cả lần dọn.
 - Nút đồng hồ cạnh ô tìm mở Lịch sử (90 ngày Chrome còn giữ), Vừa đóng, và Đọc sau. Chrome chỉ hỏi quyền khi bạn mở mục đó.
 
@@ -73,6 +75,7 @@ Shipped since 1.6.3.
 - 1.7 — Search ranks pages you open often and recently. @ scopes and time words become tags in the box. Bookmark keywords open on Enter. Folder results show the full path.
 - 1.8 — Sort, Copy as Markdown, and Tidy (duplicates, empty folders, asleep pages moved to 99 Archive, one Undo).
 - 1.9 — History, Recently closed and Read later. Optional permissions, asked only when you open that section.
+- 1.9.1 — Right-click Move to… for a bookmark or folder. A folder moves with its contents.
 
 ## Permission justification (if the review form asks)
 

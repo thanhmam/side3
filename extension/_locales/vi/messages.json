@@ -407,6 +407,15 @@
  "pickKeys": {
   "message": "↑↓ chọn · Enter lưu"
  },
+ "menuMove": {
+  "message": "Chuyển tới…"
+ },
+ "pickKeysMove": {
+  "message": "↑↓ chọn · Enter chuyển"
+ },
+ "moveWithContents": {
+  "message": "mọi thứ bên trong chuyển theo"
+ },
  "pickNew": {
   "message": "Collection mới"
  },

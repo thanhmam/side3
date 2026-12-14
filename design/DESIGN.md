@@ -45,7 +45,7 @@ Shadow: only the active tab row (`0 1px 2px`) and popovers (`0 12px 32px`).
 - **Header button**: 30 px icon button next to search; accent on accent-soft while its popover is open. The popover (300 px, 12 radius, pop shadow) has numbered steps (18 px accent-soft circles), a primary button and a "Side3 is on the left" accent-soft chip.
 - **App icon** ("Split Window"): a white browser window with an indigo panel docked left, 24 radius on a 96 grid; the Store PNG is 128 px with 16 px transparent padding, toolbar sizes fill the square.
 - **Tab group card**: bordered card, 13/600 header with color square and count.
-- **Right-click menu**: Open, Open in background tab, New folder, Rename, Delete (danger, after a divider). On a multi-selection: Open N in background tabs, Delete N items.
+- **Right-click menu**: Open, Open in background tab, New folder, Rename, Move to…, Delete (danger, after a divider). Move to… opens the same folder picker as Save to…. On a multi-selection: Open N in background tabs, Move to…, Delete N items. A folder moves with its contents.
 - **Drop markers**: 2 px accent line above or below; ring + accent-soft when dropping into a folder.
 - **Toast**: dark pill at the bottom; Undo link after a delete.
 

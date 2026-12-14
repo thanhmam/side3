@@ -44,6 +44,11 @@ A tab event (a page loading, a title changing) rebuilt the whole bookmark tree, 
 - Copy as Markdown. A selection copies only what is selected.
 - Tidy: duplicate URLs (keep the earliest), delete empty folders, move asleep pages into `99 Archive`. One Undo for the whole pass. Asleep means saved more than 3 months ago and not opened in the last 3 months.
 
+## 1.9.1 — Move from the right-click menu ✅
+
+- Right-click a bookmark, folder, Collection or a multi-selection and choose Move to….
+- The destination picker is the same one as Save to…. A folder moves with its contents, and cannot be dropped into itself. Undo when it leaves its old folder.
+
 ## 1.9.0 — History, Recently closed, Read later ✅
 
 - A clock beside search opens three sections. Esc or the clock again returns. The search box filters the open section.
