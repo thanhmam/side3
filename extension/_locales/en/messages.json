@@ -6,7 +6,7 @@
   "message": "Side3"
  },
  "appDesc": {
-  "message": "Arc-style tab & bookmark manager in Chrome's side panel: vertical tabs, Favorites, folder Collections, drag & drop, fuzzy search."
+  "message": "Arc-style vertical tabs and bookmarks in Chrome's side panel. Fuzzy search, tidy folders, history and read later."
  },
  "actionTitle": {
   "message": "Open Side3"
