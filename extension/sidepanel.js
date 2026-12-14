@@ -14,6 +14,14 @@ let openHosts = new Set();
 let drag = null; // what is being dragged: { kind: 'tab'|'bm', id, folder, parentId, ids?, blocked? }
 let selected = new Set(); // selected bookmark/folder ids in the current Collection
 let anchor = null;        // last ⌘-clicked item, start of a Shift+click range
+let chips = { scope: null, time: null }; // @tab / @bm / @ls and a time word, shown in the search box
+let chipText = { scope: '', time: '' };  // the words the user typed, put back on Backspace
+let suppressed = new Set();               // folded phrases Backspace just removed, so they don't become chips again
+let keywords = {}; // sync: folded keyword → bookmark URL
+let opens = {};    // local: norm(url) → [count, lastTs], this device only
+let opensTimer = null, opensDirty = false;
+let isMac = false;
+let libOn = false, libTab = 'hist', libSeq = 0;
 
 /* Stroke icons (static markup, never user data). */
 const ICONS = {
@@ -37,6 +45,11 @@ const ICONS = {
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
   save: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+  tab: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16 7l3 3"/>',
+  sort: '<path d="M8 7v10M5 14l3 3 3-3M16 17V7M13 10l3-3 3 3"/>',
 };
 function ico(name, cls, filled) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -60,6 +73,26 @@ const favicon = (url, size = 32) => {
 const img = (src) => { const i = el('img', 'fav'); i.src = src; i.alt = ''; i.loading = 'lazy'; return i; };
 const host = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
 const norm = (url) => (url || '').replace(/#.*$/, '').replace(/\/$/, '');
+/* How often a bookmark is opened from Side3. At most one write a second, 3000 URLs kept. */
+function noteOpen(url) {
+  const k = norm(url);
+  if (!k || /^(chrome|chrome-extension):/i.test(k)) return;
+  const cur = opens[k] || [0, 0];
+  opens[k] = [cur[0] + 1, Date.now()];
+  const keys = Object.keys(opens);
+  if (keys.length > 3000) {
+    keys.sort((a, b) => (opens[a][1] || 0) - (opens[b][1] || 0));
+    for (let i = 0; i < keys.length - 3000; i++) delete opens[keys[i]];
+  }
+  opensDirty = true;
+  if (opensTimer) return;
+  opensTimer = setTimeout(async () => {
+    opensTimer = null;
+    if (!opensDirty) return;
+    opensDirty = false;
+    try { await chrome.storage.local.set({ opens }); } catch {}
+  }, 1000);
+}
 
 function toast(msg, action) {
   let t = $('.toast'); if (!t) { t = el('div', 'toast'); document.body.append(t); }
@@ -86,7 +119,7 @@ async function openUrl(url, { background = false } = {}) {
 /* Left click opens, middle click opens in the background. Right click only shows the menu (auxclick also fires for it). */
 const clickOpen = (url) => (e) => {
   if (e.button === 2) return;
-  e.preventDefault(); openUrl(url, { background: e.metaKey || e.ctrlKey || e.button === 1 });
+  e.preventDefault(); noteOpen(url); openUrl(url, { background: e.metaKey || e.ctrlKey || e.button === 1 });
 };
 
 /* ---------- Bookmarks: favorites + spaces ---------- */
@@ -253,7 +286,7 @@ function treeKeys(e) {
       else go(box.parentElement?.closest('.folder')?.querySelector(':scope > .row'));
       break;
     case 'Enter': handled();
-      if (isFolder) box._setOpen(!box.classList.contains('open')); else openUrl(row.dataset.url, { background: mod });
+      if (isFolder) box._setOpen(!box.classList.contains('open')); else { noteOpen(row.dataset.url); openUrl(row.dataset.url, { background: mod }); }
       break;
     case ' ': handled();
       if (selected.has(id)) selected.delete(id); else selected.add(id);
@@ -399,13 +432,17 @@ function menuFor(n) {
   const isLink = !!n.url, isFav = isLink && n.parentId === BAR_ID, isCol = !isLink && n.parentId === BAR_ID;
   const items = [];
   if (isLink) {
-    items.push({ icon: 'arrow', label: T('menuOpen'), fn: () => openUrl(n.url) });
-    items.push({ icon: 'arrow', label: T('menuOpenBg'), fn: () => openUrl(n.url, { background: true }) });
+    items.push({ icon: 'arrow', label: T('menuOpen'), fn: () => { noteOpen(n.url); openUrl(n.url); } });
+    items.push({ icon: 'arrow', label: T('menuOpenBg'), fn: () => { noteOpen(n.url); openUrl(n.url, { background: true }); } });
     items.push({ icon: 'edit', label: T(isFav ? 'editFavorite' : 'editLink'), fn: () => openEditor(n) });
     if (!isFav) items.push({ icon: 'folderAdd', label: T('newFolder'), fn: () => newFolder(n.parentId, n.index + 1) });
   } else {
     items.push({ icon: 'folderAdd', label: T(isCol ? 'newFolderInCol' : 'newFolderInside'), fn: () => (isCol ? (state.space = n.id, newFolder(n.id)) : newFolder(n.id)) });
     items.push({ icon: 'edit', label: T(isCol ? 'renameCollection' : 'renameFolder'), fn: () => openEditor(n) });
+    items.push('-');
+    items.push({ icon: 'sort', label: T('menuSort'), fn: () => openSort(n) });
+    items.push({ icon: 'copy', label: T('menuCopyMd'), fn: () => copyMarkdown(n.id) });
+    items.push({ icon: 'history', label: T('menuTidy'), fn: () => openTidy(n) });
   }
   items.push('-');
   items.push(isFav
@@ -418,7 +455,8 @@ function menuForSelection() {
   const ids = selectedTop();
   const urls = [...document.querySelectorAll('#space .row[data-id]')].filter((x) => ids.includes(x.dataset.id) && !x.matches('.folder > .row')).map((x) => x.title);
   const items = [];
-  if (urls.length) items.push({ icon: 'arrow', label: T('menuOpenNBg', urls.length), fn: async () => { for (const u of urls) await openUrl(u, { background: true }); } }, '-');
+  if (urls.length) items.push({ icon: 'arrow', label: T('menuOpenNBg', urls.length), fn: async () => { for (const u of urls) { noteOpen(u); await openUrl(u, { background: true }); } } }, '-');
+  items.push({ icon: 'copy', label: T('menuCopyMd'), fn: () => copyMarkdownIds(ids) });
   items.push({ icon: 'trash', label: T('menuDeleteN', ids.length), danger: true, fn: () => deleteManyWithUndo(ids) });
   return items;
 }
@@ -455,11 +493,19 @@ function openEditor(n) {
   const fTitle = el('label', 'field', T('fieldName')); const title = el('input');
   title.value = n.title || ''; title.placeholder = isLink ? host(n.url) : T('folderNamePh'); title.spellcheck = false;
   fTitle.append(title); card.append(fTitle);
-  let url = null; const err = el('div', 'ed-err');
+  let url = null, kwInput = null; const err = el('div', 'ed-err');
   if (isLink) {
     const fUrl = el('label', 'field', T('fieldLink')); url = el('input');
     url.value = n.url; url.placeholder = 'https://…'; url.spellcheck = false;
     fUrl.append(url); card.append(fUrl, el('span', 'ed-help', T(isFav ? 'helpFav' : 'helpLink')));
+    const fKw = el('label', 'field');
+    const lab = el('span', 'field-lab');
+    lab.append(document.createTextNode(T('fieldKeyword')), el('span', 'badge-new', T('badgeNew')));
+    const wrap = el('span', 'field-key'); wrap.append(ico('key'));
+    kwInput = el('input'); kwInput.spellcheck = false; kwInput.autocapitalize = 'off';
+    kwInput.value = Object.keys(keywords).find((k) => norm(keywords[k]) === norm(n.url)) || '';
+    wrap.append(kwInput); fKw.append(lab, wrap);
+    card.append(fKw, el('span', 'ed-help', T('helpKeyword1')), el('span', 'ed-help', T('helpKeyword2')));
   }
   card.append(err);
 
@@ -477,7 +523,7 @@ function openEditor(n) {
   const cancel = el('button', 'btn secondary', T('cancel')); cancel.type = 'button';
   const ok = el('button', 'btn primary', T('save')); ok.type = 'submit';
   row.append(cancel, ok); card.append(row);
-  const foot = el('div', 'ed-foot'); foot.append(el('span', null, T('footEnter')), el('span', null, T('footEsc')), el('span', null, T('footRight')));
+  const foot = el('div', 'ed-foot'); foot.append(el('span', null, T('footEnter')), el('span', null, T('footEsc')), el('span', null, T(isLink ? 'footKeyword' : 'footRight')));
   card.append(foot);
 
   cancel.addEventListener('click', closeEditor);
@@ -487,15 +533,43 @@ function openEditor(n) {
     e.preventDefault();
     const changes = { title: title.value.trim() };
     if (!isLink && !changes.title) { err.textContent = T('errFolderName'); title.focus(); return; }
+    let nextKw = null;
     if (isLink) {
       const u = fixUrl(url.value);
       if (!u) { err.textContent = T('errLink'); url.focus(); return; }
       changes.url = u;
+      const rawKw = kwInput.value.trim();
+      const foldedKw = fold(rawKw);
+      if (rawKw && (/\s/.test(rawKw) || rawKw.startsWith('@') || [...rawKw].length > 32)) {
+        err.textContent = T('errKeywordBad'); kwInput.focus(); return;
+      }
+      if (foldedKw) {
+        const owner = keywords[foldedKw];
+        if (owner && norm(owner) !== norm(n.url)) {
+          let name = host(owner);
+          try { const hit = (await bookmarkIndex()).find((b) => norm(b.url) === norm(owner)); if (hit?.title) name = hit.title; } catch {}
+          err.textContent = T('errKeywordTaken', foldedKw, name); kwInput.focus(); return;
+        }
+      }
+      nextKw = foldedKw;
     }
-    try { await chrome.bookmarks.update(n.id, changes); toast(T(isLink ? 'toastSaved' : 'toastRenamed')); closeEditor(); }
+    try {
+      await chrome.bookmarks.update(n.id, changes);
+      if (isLink) {
+        const next = { ...keywords };
+        let changed = false;
+        for (const k of Object.keys(next)) if (norm(next[k]) === norm(n.url)) { delete next[k]; changed = true; }
+        if (nextKw) { next[nextKw] = changes.url; changed = true; }
+        if (changed) {
+          try { await chrome.storage.sync.set({ keywords: next }); keywords = next; }
+          catch (ex) { err.textContent = String(ex.message || ex); return; }
+        }
+      }
+      toast(T(isLink ? 'toastSaved' : 'toastRenamed')); closeEditor();
+    }
     catch (ex) { err.textContent = String(ex.message || ex); }
   });
-  [title, url].forEach((i) => i && i.addEventListener('input', () => { err.textContent = ''; }));
+  [title, url, kwInput].forEach((i) => i && i.addEventListener('input', () => { err.textContent = ''; }));
   wrap.append(card); document.body.append(wrap);
   title.focus(); title.select();
 }
@@ -842,13 +916,15 @@ async function saveTabsTo(tabs, target) {
   revealFolder(parentId);
 }
 /* Show where things were saved: open the folder (and its parents) in its Collection. */
+let pendingReveal = null;
 async function revealFolder(id) {
   try {
     let [n] = await chrome.bookmarks.get(id);
+    pendingReveal = id;
     if (n.parentId === BAR_ID) { state.space = n.id; save(); refresh(); return; }
     while (n.parentId && n.parentId !== BAR_ID) { state.open[n.id] = true; [n] = await chrome.bookmarks.get(n.parentId); }
     state.space = n.id; save(); refresh();
-  } catch {}
+  } catch { pendingReveal = null; }
 }
 function saveTabsPicker(tabs) {
   pickFolder({
@@ -881,6 +957,7 @@ function menuForTab(t) {
   }
   clearTabSel();
   const items = [{ icon: 'save', label: T('menuSaveTo'), fn: () => saveTabsPicker([t]) }];
+  if (savable(t.url || t.pendingUrl)) items.push({ icon: 'clock', label: T('menuReadLater'), fn: () => addReading(t) });
   if (!t.active && !t.discarded) items.push({ icon: 'moon', label: T('menuSleep'), fn: () => sleepTabs([t]) });
   items.push({ icon: 'moon', label: T('menuSleepOthers'), fn: sleepOthers });
   if (dupExtra.length) items.push({ icon: 'copy', label: T('closeDupsN', dupExtra.length), fn: () => closeTabsWithUndo(dupExtra) });
@@ -1009,46 +1086,9 @@ function tabRow(t, dups) {
 }
 
 /* ---------- Search ----------
+   Fuzzy matching, scopes and time words live in query.js (pure, tested).
    Fuzzy: every word you type must match the title, site, folder path or link, in any order,
    ignoring accents (ke hoach finds Kế hoạch), allowing a typo in longer words, or letters in order (gdoc → Google Docs). */
-const fold = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
-/* Folded copy with the same length as the original (one char per char), so matches can be highlighted. */
-const foldKeep = (s) => (s || '').split('').map((c) => fold(c)[0] || c).join(''); // per UTF-16 unit, so indexes line up
-function within1(a, b) { // Damerau-Levenshtein distance ≤ 1
-  if (a === b) return true;
-  const la = a.length, lb = b.length; if (Math.abs(la - lb) > 1) return false;
-  let i = 0; while (i < la && i < lb && a[i] === b[i]) i++;
-  if (la === lb) return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
-  return la > lb ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
-}
-/* How well one typed word matches one field: 0 = no match. Also returns the matched range for highlighting. */
-function wordScore(w, f) {
-  const at = f.indexOf(w);
-  if (at >= 0) return { s: at === 0 || /[^a-z0-9]/.test(f[at - 1]) ? 10 : 7, at, len: w.length };
-  if (w.length >= 4) { // one typo, against each word of the field (or its start)
-    for (const m of f.matchAll(/[a-z0-9]+/g)) {
-      const word = m[0];
-      if (within1(w, word) || within1(w, word.slice(0, w.length)) || within1(w, word.slice(0, w.length + 1))) return { s: 4, at: m.index, len: Math.min(word.length, w.length) };
-    }
-  }
-  if (w.length >= 3) { // letters in order, close together
-    let i = 0, start = -1, pos = 0;
-    for (; i < w.length; i++) { pos = f.indexOf(w[i], pos); if (pos < 0) return null; if (start < 0) start = pos; pos++; }
-    if (pos - start <= w.length * 3) return { s: 2, at: -1 };
-  }
-  return null;
-}
-/* Score an item; fields: [[foldedText, weight], …]. Returns 0 unless every word matches somewhere. */
-function score(words, fields) {
-  let total = 0, hits = [];
-  for (const w of words) {
-    let best = null;
-    for (const [f, wt, k] of fields) { const m = f && wordScore(w, f); if (m && (!best || m.s * wt > best.v)) best = { v: m.s * wt, k, ...m }; }
-    if (!best) return { total: 0 };
-    total += best.v; if (best.k === 0 && best.at >= 0) hits.push([best.at, best.len]);
-  }
-  return { total, hits };
-}
 /* Title with the matched words marked. */
 function marked(text, hits) {
   const span = el('span', 't'); const chars = (text || '').split('');
@@ -1059,17 +1099,60 @@ function marked(text, hits) {
   chars.forEach((c, i) => { if (on[i] !== cur) { flush(); cur = on[i]; } buf += c; });
   flush(); return span;
 }
-let bmIndex = null; // every bookmark with its folder path, built on first search, dropped when bookmarks change
+let bmIndex = null; // every bookmark link, built on first search, dropped when bookmarks change
+let folderIndex = null; // folders in that same walk: full path from the root, and how many links inside
+const joinPath = (nodes) => nodes.map((a) => a.title).filter(Boolean).join(' › ');
 async function bookmarkIndex() {
   if (bmIndex) return bmIndex;
-  const out = [];
-  const walk = (n, path) => {
-    if (n.url) { const p = path.join(' › '); out.push({ id: n.id, title: n.title, url: n.url, path: p, f: [foldKeep(n.title), fold(host(n.url)), fold(p), fold(n.url)] }); return; }
-    for (const c of n.children || []) walk(c, c.url ? path : [...path, c.title]);
+  const links = [], folders = [];
+  // ancestors: every folder from the Chrome root (Bookmarks bar, Other bookmarks, …) down to the parent
+  const walk = (n, ancestors) => {
+    if (n.url) {
+      const p = joinPath(ancestors);
+      const searchPath = joinPath(ancestors.filter((a) => a.id !== BAR_ID));
+      links.push({ id: n.id, title: n.title, url: n.url, path: p, ancestors: ancestors.map((a) => a.id), f: [foldKeep(n.title), fold(host(n.url)), fold(searchPath), fold(n.url)] });
+      return;
+    }
+    const chain = n.id === '0' ? [] : [...ancestors, { id: n.id, title: n.title || '' }];
+    if (n.parentId && n.parentId !== '0') {
+      const full = joinPath(chain);
+      folders.push({ id: n.id, title: n.title || '', path: full, linkCount: countLinks(n), f: [foldKeep(n.title || ''), '', fold(full), ''] });
+    }
+    const next = n.id === '0' ? [] : chain;
+    for (const c of n.children || []) walk(c, next);
   };
-  // Bookmarks Bar folders are Collections, so paths start there; other roots keep their own name
-  for (const root of (await chrome.bookmarks.getTree())[0].children || []) walk(root, root.id === BAR_ID ? [] : [root.title]);
-  return (bmIndex = out);
+  walk((await chrome.bookmarks.getTree())[0], []);
+  folderIndex = folders;
+  return (bmIndex = links);
+}
+/* Folders whose own name matches, each with a few links that live inside it.
+   A link is listed under the deepest matching folder, so a parent and a child don't both repeat it. */
+const CHILD_CAP = 5;
+function folderGroups(words, links, histByUrl, cap) {
+  if (!words.length || !folderIndex || cap <= 0) return { groups: [], matched: new Set(), rows: 0 };
+  const hits = [];
+  for (const it of folderIndex) {
+    const sc = score(words, [[it.f[0], 3, 0]]);
+    if (!sc.total) continue;
+    hits.push({ it, hits: sc.hits || [], total: sc.total });
+  }
+  hits.sort((a, b) => b.total - a.total);
+  const matched = new Set(hits.map((h) => h.it.id));
+  const now = Date.now();
+  const groups = [];
+  let rows = 0;
+  for (const h of hits) {
+    if (rows >= cap) break;
+    rows++;
+    const owned = links.filter((b) => [...b.ancestors].reverse().find((id) => matched.has(id)) === h.it.id);
+    const kids = owned.map((it) => {
+      const sc = score(words, [[it.f[0], 3, 0], [it.f[1], 2, 1], [it.f[3], 1, 3]]);
+      return { it, hits: sc.hits || [], total: (sc.total || 0.01) * boost(sigOfBm(it, histByUrl), now) };
+    }).sort((a, b) => b.total - a.total).slice(0, Math.min(CHILD_CAP, cap - rows));
+    rows += kids.length;
+    groups.push({ it: h.it, hits: h.hits, kids });
+  }
+  return { groups, matched, rows };
 }
 const fieldsOf = (f) => [[f[0], 3, 0], [f[1], 2, 1], [f[2], 1.5, 2], [f[3], 1, 3]];
 let histOK = null; // has the user granted the optional "history" permission?
@@ -1077,74 +1160,368 @@ async function historyAllowed() {
   if (histOK == null) { try { histOK = await chrome.permissions.contains({ permissions: ['history'] }); } catch { histOK = false; } }
   return histOK;
 }
-let histCache = null; // the last 90 days of history, read at most every 30 s while typing
-async function historyIndex() {
-  if (histCache && Date.now() - histCache.at < 30000) return histCache.list;
-  const hs = await chrome.history.search({ text: '', startTime: Date.now() - 90 * 864e5, maxResults: 3000 });
+const histStore = new Map(); // range key → { at, list }, kept 30 s
+function clearHistCache() { histStore.clear(); }
+async function historyList(range) {
+  const key = range ? String(chips.time || range.start) : '90';
+  const hit = histStore.get(key);
+  if (hit && Date.now() - hit.at < 30000) return hit.list;
+  const query = { text: '', startTime: range ? range.start : Date.now() - 90 * 864e5, maxResults: range ? 5000 : 3000 };
+  if (range) query.endTime = range.end;
+  const hs = await chrome.history.search(query);
   const list = hs.map((h) => ({ h, f: [foldKeep(h.title), fold(host(h.url)), '', fold(h.url)] }));
-  histCache = { at: Date.now(), list };
+  histStore.set(key, { at: Date.now(), list });
   return list;
 }
 let sel = 0, items = [], searchSeq = 0;
-async function search(q) {
-  const box = $('#results'); const seq = ++searchSeq;
-  if (!q.trim()) { box.hidden = true; $('#main').hidden = false; return; }
-  const words = fold(q).split(/\s+/).filter(Boolean);
-  const rank = (list) => list.map((it) => ({ it, ...score(words, fieldsOf(it.f)) })).filter((r) => r.total > 0).sort((a, b) => b.total - a.total);
+let menuMode = false, hintKind = null;
 
-  const tabs = (await chrome.tabs.query({ windowId: winId })).map((t) => ({ t, f: [foldKeep(t.title), fold(host(t.url)), '', fold(t.url)] }));
-  const tabHits = rank(tabs).slice(0, 8);
-  const bmHits = rank(await bookmarkIndex()).slice(0, 25);
-  let histHits = [];
-  const histOn = await historyAllowed();
-  if (histOn && q.trim().length > 1) {
-    const seen = new Set([...tabHits.map((r) => norm(r.it.t.url)), ...bmHits.map((r) => norm(r.it.url))]);
-    histHits = rank((await historyIndex()).filter((x) => !seen.has(norm(x.h.url)))).slice(0, 8);
+function rankHits(list, words, sigOf) {
+  const now = Date.now();
+  const out = [];
+  for (const it of list) {
+    const sc = words.length ? score(words, fieldsOf(it.f)) : { total: 0, hits: [] };
+    let total = sc.total;
+    if (words.length && !total && (it.floor || it.chrome)) total = 1; // Chrome's own matcher, ranked last
+    if (!total) continue;
+    out.push({ it, hits: sc.hits || [], total: total * boost(sigOf(it), now) });
   }
-  if (seq !== searchSeq) return; // a newer search started while this one waited
-
+  out.sort((a, b) => b.total - a.total);
+  return out;
+}
+const sigOfTab = (it) => ({ last: it.t.lastAccessed || 0 });
+function sigOfBm(it, histByUrl) {
+  const o = opens[norm(it.url)];
+  const h = histByUrl.get(norm(it.url));
+  return { visits: h?.visitCount || 0, typed: h?.typedCount || 0, last: h?.lastVisitTime || o?.[1] || 0, opens: o?.[0] || 0, bookmarked: true };
+}
+const sigOfHist = (it, bmNorms) => ({
+  visits: it.h.visitCount || 0, typed: it.h.typedCount || 0, last: it.h.lastVisitTime || 0, bookmarked: bmNorms.has(norm(it.h.url)),
+});
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function fmtSpan(range) {
+  const a = new Date(range.start), b = new Date(range.end - 1);
+  const vi = document.documentElement.lang === 'vi';
+  const one = (d) => vi ? d.getDate() + '/' + (d.getMonth() + 1) : MONTHS[d.getMonth()] + ' ' + d.getDate();
+  return one(a) + ' – ' + one(b);
+}
+function histLine(h) {
+  const lang = document.documentElement.lang === 'vi' ? 'vi' : 'en';
+  const n = h.visitCount || 0;
+  return host(h.url) + ' · ' + whenLabel(h.lastVisitTime, lang) + ' · ' + T(n === 1 ? 'visitOne' : 'visitMany', n);
+}
+function bindResult(box, row, act, extra) {
+  items.push(Object.assign({ row, act }, extra));
+  row.addEventListener('click', (e) => act({ background: !!(e.metaKey || e.ctrlKey || e.button === 1) }));
+  row.addEventListener('auxclick', (e) => { if (e.button === 1) { e.preventDefault(); act({ background: true }); } });
+  box.append(row);
+}
+function keyLine(parts) {
+  const line = el('div', 'res-keys');
+  parts.forEach((p, i) => {
+    if (i) line.append(el('span', 'res-dot', '·'));
+    line.append(el('kbd', 'kbd-pill', p.keys), document.createTextNode(p.label));
+  });
+  return line;
+}
+function highlight() {
+  items.forEach((it, i) => it.row.classList.toggle('sel', i === sel));
+  items[sel]?.row.scrollIntoView({ block: 'nearest' });
+  const box = $('#results');
+  box.querySelector('.res-keys')?.remove();
+  if (hintKind === 'menu') box.append(keyLine([
+    { keys: '↑ ↓', label: T('keyChoose') },
+    { keys: 'Tab', label: T('keyUse') },
+    { keys: 'Esc', label: T('keyClose') },
+  ]));
+  else if (hintKind === 'kw' && items[sel]?.kw) box.append(keyLine([
+    { keys: '↵', label: T('keyOpen', items[sel].kwTitle) },
+    { keys: isMac ? '⌘↵' : 'Ctrl↵', label: T('keyBackground') },
+  ]));
+  else if (chips.scope || chips.time) box.append(keyLine([
+    { keys: '⌫', label: T('keyRemoveChip') },
+    { keys: 'Esc', label: T('keyClearAll') },
+  ]));
+}
+const capWord = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+function chipLabel(kind, value) {
+  if (kind === 'time') return capWord(T('time_' + value));
+  if (value === 'bm') return T('resBookmarks');
+  if (value === 'ls') return T('resHistory');
+  return T('openTabs');
+}
+function chipIcon(kind, value) {
+  if (kind === 'time') return 'calendar';
+  return value === 'bm' ? 'save' : value === 'ls' ? 'clock' : 'tab';
+}
+function renderChips() {
+  const input = $('#q');
+  document.querySelectorAll('.search .q-chip').forEach((n) => n.remove());
+  const nodes = [];
+  for (const kind of ['scope', 'time']) {
+    if (!chips[kind]) continue;
+    const label = chipLabel(kind, chips[kind]);
+    const s = el('span', 'q-chip');
+    s.append(ico(chipIcon(kind, chips[kind])), el('span', null, label));
+    const x = el('button'); x.type = 'button';
+    x.setAttribute('aria-label', T('chipRemove', label));
+    x.append(ico('close'));
+    x.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      chips[kind] = null; chipText[kind] = '';
+      renderChips(); search($('#q').value); $('#q').focus();
+    });
+    s.append(x); nodes.push(s);
+  }
+  if (nodes.length) input.before(...nodes);
+  const kbd = $('#kbd');
+  if (kbd) kbd.hidden = !!(chips.scope || chips.time || input.value);
+}
+const joinBack = (raw, rest) => (raw ? (rest ? raw + ' ' + rest : raw) : rest);
+/* Pull scope and time phrases out of the box and into chips. Loops so a paste can make both. */
+function takeChips(text, done) {
+  let value = text, took = false;
+  for (let n = 0; n < 4; n++) {
+    const parsed = parseQuery(value, { done, suppressed });
+    if (!parsed.scope && !parsed.time) return Object.assign(parsed, { rest: value, took });
+    took = true;
+    if (parsed.scope) { chips.scope = parsed.scope; chipText.scope = parsed.scopeText; }
+    if (parsed.time) { chips.time = parsed.time; chipText.time = parsed.timeText; }
+    value = parsed.rest;
+  }
+  return { scope: null, time: null, rest: value, pending: false, took };
+}
+function onQueryInput() {
+  if (libOn) { renderLibrary(); return; }
+  const q = $('#q');
+  const parsed = takeChips(q.value, false);
+  if (parsed.took) q.value = parsed.rest;
+  renderChips();
+  search(q.value);
+}
+function fillExample(text) { const q = $('#q'); q.value = text; q.focus(); onQueryInput(); }
+async function chooseScope(id) {
+  const q = $('#q');
+  q.value = '';
+  chips.scope = id;
+  chipText.scope = id === 'bm' ? '@bm' : id === 'ls' ? '@ls' : '@tab';
+  renderChips();
+  await search('');
+  if (id === 'ls' && !(await historyAllowed())) { const hr = $('#results .hist-toggle'); if (hr) toggleHistGuide(hr); }
+  q.focus();
+}
+function chooseTime(key) {
+  chips.time = key; chipText.time = T('time_' + key);
+  $('#q').value = ''; renderChips(); search(''); $('#q').focus();
+}
+async function renderScopeMenu(box, seq, typed) {
+  const [tabs, bms, histOn] = await Promise.all([
+    chrome.tabs.query({ windowId: winId }), bookmarkIndex(), historyAllowed(),
+  ]);
+  if (seq !== searchSeq) return;
+  menuMode = true; hintKind = 'menu';
   $('#main').hidden = true; box.hidden = false; box.replaceChildren(); items = []; sel = 0;
-  const looksUrl = /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(q.trim());
-  const goUrl = looksUrl ? (/^https?:/.test(q) ? q.trim() : 'https://' + q.trim()) : 'https://www.google.com/search?q=' + encodeURIComponent(q);
-  const add = (row, act) => { items.push({ row, act }); row.addEventListener('click', act); box.append(row); };
-
-  if (tabHits.length) {
-    box.append(el('h4', null, T('openTabs')));
-    for (const { it: { t }, hits } of tabHits) {
-      const r = el('div', 'row'); r.append(img(t.favIconUrl || favicon(t.url)), marked(t.title || host(t.url), hits), el('span', 'sub', T('resSwitch')));
-      add(r, () => { chrome.tabs.update(t.id, { active: true }); clearSearch(); });
-    }
+  const rows = [
+    { id: 'tab', token: '@tab', aliases: ['@tab', '@tabs'], icon: 'tab', label: T('openTabs'), sub: T('scopeTabSub', tabs.length) },
+    { id: 'bm', token: '@bm', aliases: ['@bm', '@bookmark', '@bookmarks'], icon: 'save', label: T('resBookmarks'), sub: T('scopeBmSub', bms.length) },
+    { id: 'ls', token: '@ls', aliases: ['@ls', '@history', '@lichsu'], icon: 'clock', label: T('resHistory'), sub: histOn ? T('scopeLsSub') : T('scopeLsOff') },
+  ].filter((s) => typed === '@' || s.aliases.some((a) => a.startsWith(typed)));
+  box.append(el('h4', null, T('scopeHead')));
+  for (const s of rows) {
+    const r = el('div', 'row');
+    r.append(ico(s.icon, 'ic'), el('span', 'scope-key', s.token), el('span', 't', s.label), el('span', 'scope-n', s.sub));
+    bindResult(box, r, () => chooseScope(s.id));
   }
-  if (bmHits.length) {
-    box.append(el('h4', null, T('resBookmarks')));
-    for (const { it: b, hits } of bmHits) {
-      const r = el('div', 'row two'); const tt = marked(b.title || host(b.url), b.title ? hits : []);
-      tt.append(el('div', 'path', b.path || host(b.url)));
-      r.append(img(favicon(b.url)), tt);
-      add(r, () => { openUrl(b.url); clearSearch(); });
-    }
+  box.append(el('h4', null, T('timeHead')));
+  const times = el('div', 'time-chips');
+  for (const key of ['today', 'yesterday', 'thisWeek', 'lastWeek', 'thisMonth', 'lastMonth', 'd7', 'd30']) {
+    const b = el('button', 'chip', T('time_' + key)); b.type = 'button';
+    b.addEventListener('click', () => chooseTime(key));
+    times.append(b);
   }
-  if (histHits.length) {
-    box.append(el('h4', null, T('resHistory')));
-    for (const { it: { h }, hits } of histHits) {
-      const r = el('div', 'row two'); const tt = marked(h.title || host(h.url), h.title ? hits : []);
-      tt.append(el('div', 'path', host(h.url)));
-      r.append(img(favicon(h.url)), tt);
-      add(r, () => { openUrl(h.url); clearSearch(); });
-    }
-  }
-  box.append(el('h4', null, T(looksUrl ? 'resOpenUrl' : 'resWeb')));
-  const r = el('div', 'row'); r.append(ico(looksUrl ? 'arrow' : 'search', 'ic'), el('span', 't', looksUrl ? goUrl : T('resSearchGoogle', q)));
-  add(r, () => { openUrl(goUrl); clearSearch(); });
-  if (chrome.permissions) { // on/off switch for history search, always last
-    const hr = el('div', 'row hist-toggle'); hr.setAttribute('role', 'switch'); hr.setAttribute('aria-checked', String(histOn));
-    hr.append(ico('history', 'ic'), el('span', 't', T('histToggle')), el('span', 'switch' + (histOn ? ' on' : '')));
-    add(hr, () => toggleHistGuide(hr));
+  box.append(times, el('h4', null, T('examplesHead')));
+  for (const n of [1, 2, 3]) {
+    const r = el('div', 'row two');
+    const tt = el('span', 't', T('ex' + n)); tt.append(el('div', 'path', T('ex' + n + 'Sub')));
+    r.append(ico('search', 'ic'), tt);
+    bindResult(box, r, () => fillExample(T('ex' + n)));
   }
   highlight();
 }
-function highlight() { items.forEach((it, i) => it.row.classList.toggle('sel', i === sel)); items[sel]?.row.scrollIntoView({ block: 'nearest' }); }
-function clearSearch() { closeHistGuide(); const q = $('#q'); q.value = ''; search(''); q.blur(); }
+function histToggleRow(box, histOn) {
+  if (!chrome.permissions) return;
+  const hr = el('div', 'row hist-toggle'); hr.setAttribute('role', 'switch'); hr.setAttribute('aria-checked', String(histOn));
+  hr.append(ico('history', 'ic'), el('span', 't', T('histToggle')), el('span', 'switch' + (histOn ? ' on' : '')));
+  bindResult(box, hr, () => toggleHistGuide(hr));
+}
+async function search(text) {
+  if (libOn) return;
+  const box = $('#results'); const seq = ++searchSeq;
+  const raw = String(text || '');
+  const pending = parseQuery(raw, { suppressed }).pending && !chips.scope;
+  if (!raw.trim() && !chips.scope && !chips.time) {
+    menuMode = false; hintKind = null; box.hidden = true; $('#main').hidden = false; return;
+  }
+  if (pending) { await renderScopeMenu(box, seq, fold(raw.trim())); return; }
+
+  const scope = chips.scope || (chips.time ? 'ls' : null);
+  const range = chips.time ? timeRange(chips.time) : null;
+  const words = fold(raw).split(/\s+/).filter(Boolean);
+  const kw = (!chips.scope && !chips.time) ? resolveKeyword(raw, keywords) : null;
+  const histOn = await historyAllowed();
+  if (seq !== searchSeq) return;
+
+  let histByUrl = new Map(), histCands = [];
+  if (histOn && scope !== 'tab') {
+    const idx90 = await historyList(null);
+    for (const x of idx90) histByUrl.set(norm(x.h.url), x.h);
+    if (!scope || scope === 'ls') {
+      const base = range ? await historyList(range) : idx90;
+      let extra = [];
+      if (raw.trim().length >= 3) {
+        const query = { text: raw.trim(), startTime: range?.start ?? 0, maxResults: 100 };
+        if (range?.end != null) query.endTime = range.end;
+        try { extra = await chrome.history.search(query); } catch { extra = []; }
+      }
+      const map = new Map();
+      for (const x of base) map.set(norm(x.h.url), x);
+      for (const h of extra) {
+        const k = norm(h.url), prev = map.get(k);
+        if (prev) prev.chrome = true;
+        else map.set(k, { h, f: [foldKeep(h.title), fold(host(h.url)), '', fold(h.url)], floor: true });
+      }
+      histCands = [...map.values()];
+    }
+  }
+  if (seq !== searchSeq) return;
+
+  const capT = scope ? 50 : 8, capB = scope ? 50 : 25, capH = scope ? 50 : 8;
+  let tabHits = [], bmHits = [], histHits = [], kwBm = null;
+  if (kw) kwBm = (await bookmarkIndex()).find((b) => norm(b.url) === norm(kw.url)) || null;
+  if (!scope || scope === 'tab') {
+    const tabs = (await chrome.tabs.query({ windowId: winId })).sort((a, b) => a.index - b.index)
+      .map((t) => ({ t, f: [foldKeep(t.title), fold(host(t.url || t.pendingUrl)), '', fold(t.url || t.pendingUrl)] }));
+    if (!words.length && scope === 'tab') tabHits = tabs.slice(0, 50).map((it) => ({ it, hits: [] }));
+    else if (words.length) tabHits = rankHits(tabs, words, sigOfTab).slice(0, capT);
+  }
+  let bmGroups = [];
+  if (!scope || scope === 'bm') {
+    const bms = await bookmarkIndex();
+    if (!words.length && scope === 'bm') {
+      const recent = await chrome.bookmarks.getRecent(20);
+      const byId = new Map(bms.map((b) => [b.id, b]));
+      bmHits = recent.filter((n) => n.url).map((n) => byId.get(n.id)).filter(Boolean).slice(0, 50).map((it) => ({ it, hits: [] }));
+    } else if (words.length) {
+      const grouped = folderGroups(words, bms, histByUrl, capB);
+      bmGroups = grouped.groups;
+      const shown = new Set(bmGroups.flatMap((g) => g.kids.map((k) => k.it.id)));
+      bmHits = rankHits(bms, words, (it) => sigOfBm(it, histByUrl)).filter((h) => {
+        if (shown.has(h.it.id)) return false;
+        if (!h.it.ancestors?.some((id) => grouped.matched.has(id))) return true;
+        return score(words, [[h.it.f[0], 3, 0], [h.it.f[1], 2, 1], [h.it.f[3], 1, 3]]).total > 0;
+      }).slice(0, Math.max(0, capB - grouped.rows));
+    }
+  }
+  if (histOn && (!scope || scope === 'ls')) {
+    if (!scope) {
+      const seen = new Set([
+        ...tabHits.map((r) => norm(r.it.t.url)),
+        ...bmHits.map((r) => norm(r.it.url)),
+        ...bmGroups.flatMap((g) => g.kids.map((k) => norm(k.it.url))),
+      ]);
+      histCands = histCands.filter((x) => !seen.has(norm(x.h.url)));
+    }
+    const bmNorms = new Set((await bookmarkIndex()).map((b) => norm(b.url)));
+    if (!words.length && scope === 'ls') {
+      histCands.sort((a, b) => (b.h.lastVisitTime || 0) - (a.h.lastVisitTime || 0));
+      histHits = histCands.slice(0, 50).map((it) => ({ it, hits: [] }));
+    } else if (words.length && (scope === 'ls' || raw.trim().length > 1)) {
+      histHits = rankHits(histCands, words, (it) => sigOfHist(it, bmNorms)).slice(0, capH);
+    }
+  }
+  if (seq !== searchSeq) return;
+
+  menuMode = false; hintKind = kwBm ? 'kw' : null;
+  $('#main').hidden = true; box.hidden = false; box.replaceChildren(); items = []; sel = 0;
+  if (scope === 'ls' && !histOn) {
+    box.append(el('p', 'hist-needed', T('histNeeded')));
+    histToggleRow(box, false);
+    highlight();
+    return;
+  }
+  if (kwBm) {
+    box.append(el('h4', null, T('resKeyword')));
+    const r = el('div', 'row two kw');
+    const title = kwBm.title || host(kwBm.url);
+    const tt = el('span', 't', title);
+    tt.append(el('div', 'path', kw.url.includes('%s') ? kw.target.replace(/^https?:\/\//, '') : (kwBm.path || host(kwBm.url))));
+    const pill = el('span', 'kw-pill'); pill.append(ico('key'), document.createTextNode(kw.keyword));
+    r.append(img(favicon(kwBm.url)), tt, pill, el('kbd', 'kbd-pill', '↵'));
+    bindResult(box, r, (opts) => { noteOpen(kwBm.url); openUrl(kw.target, { background: !!opts?.background }); clearSearch(); }, { kw: true, kwTitle: title });
+  }
+  if ((!scope || scope === 'tab') && tabHits.length) {
+    box.append(el('h4', null, T('openTabs')));
+    for (const { it: { t }, hits } of tabHits) {
+      const r = el('div', 'row');
+      r.append(img(t.favIconUrl || favicon(t.url || t.pendingUrl)), marked(t.title || host(t.url), hits), el('span', 'sub', T('resSwitch')));
+      bindResult(box, r, (opts) => { if (!opts?.background) chrome.tabs.update(t.id, { active: true }); clearSearch(); });
+    }
+  }
+  if ((!scope || scope === 'bm') && (bmGroups.length || bmHits.length)) {
+    box.append(el('h4', null, T('resBookmarks')));
+    for (const g of bmGroups) {
+      const r = el('div', 'row two folder-hit');
+      const tt = marked(g.it.title, g.hits);
+      const where = [g.it.path, T('nItems', g.it.linkCount)].filter(Boolean).join(' · ');
+      tt.append(el('div', 'path', where));
+      r.title = g.it.path;
+      r.append(ico('folder', 'ic'), tt);
+      bindResult(box, r, () => { revealFolder(g.it.id); clearSearch(); });
+      for (const { it: b, hits } of g.kids) {
+        const c = el('div', 'row two in-folder');
+        const ct = marked(b.title || host(b.url), b.title ? hits : []);
+        ct.append(el('div', 'path', host(b.url)));
+        c.append(img(favicon(b.url)), ct);
+        bindResult(box, c, (opts) => { noteOpen(b.url); openUrl(b.url, { background: !!opts?.background }); clearSearch(); });
+      }
+    }
+    for (const { it: b, hits } of bmHits) {
+      const r = el('div', 'row two');
+      const tt = marked(b.title || host(b.url), b.title ? hits : []);
+      tt.append(el('div', 'path', b.path || host(b.url)));
+      r.append(img(favicon(b.url)), tt);
+      bindResult(box, r, (opts) => { noteOpen(b.url); openUrl(b.url, { background: !!opts?.background }); clearSearch(); });
+    }
+  }
+  if (histOn && (!scope || scope === 'ls') && (histHits.length || (scope === 'ls' && chips.time))) {
+    const label = chips.time && range ? T('resInRange', T('time_' + chips.time), fmtSpan(range), histHits.length) : T('resHistory');
+    box.append(el('h4', null, label));
+    for (const { it: { h }, hits } of histHits) {
+      const r = el('div', 'row two');
+      const tt = marked(h.title || host(h.url), h.title ? hits : []);
+      tt.append(el('div', 'path', histLine(h)));
+      r.append(img(favicon(h.url)), tt);
+      bindResult(box, r, (opts) => { noteOpen(h.url); openUrl(h.url, { background: !!opts?.background }); clearSearch(); });
+    }
+  }
+  if (!scope) {
+    const looksUrl = /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(raw.trim());
+    const goUrl = looksUrl ? (/^https?:/.test(raw) ? raw.trim() : 'https://' + raw.trim()) : 'https://www.google.com/search?q=' + encodeURIComponent(raw);
+    box.append(el('h4', null, T(looksUrl ? 'resOpenUrl' : 'resWeb')));
+    const r = el('div', 'row'); r.append(ico(looksUrl ? 'arrow' : 'search', 'ic'), el('span', 't', looksUrl ? goUrl : T('resSearchGoogle', raw)));
+    bindResult(box, r, (opts) => { noteOpen(goUrl); openUrl(goUrl, { background: !!opts?.background }); clearSearch(); });
+    histToggleRow(box, histOn);
+  }
+  highlight();
+}
+function clearSearch() {
+  closeHistGuide();
+  chips = { scope: null, time: null };
+  chipText = { scope: '', time: '' };
+  suppressed = new Set();
+  const q = $('#q'); q.value = '';
+  renderChips(); search(''); q.blur();
+}
 
 /* ---------- History search: a switch with a short guide ----------
    Chrome only grants the optional "history" permission after its own prompt, so the switch opens
@@ -1172,7 +1549,7 @@ async function toggleHistGuide(anchor) {
       if (on) { await chrome.permissions.remove({ permissions: ['history'] }); now = false; }
       else now = await chrome.permissions.request({ permissions: ['history'] }); // Chrome shows its own prompt
     } catch (err) { console.warn(err); }
-    histOK = now; histCache = null; closeHistGuide();
+    histOK = now; clearHistCache(); closeHistGuide();
     if (now !== on) toast(T(now ? 'histToastOn' : 'histToastOff'));
     search($('#q').value); $('#q').focus();
   });
@@ -1224,6 +1601,445 @@ function toggleGuide() {
   });
 }
 
+/* ---------- 1.8: sort, copy Markdown, tidy a Collection ---------- */
+const ARCHIVE = '99 Archive';
+async function writeClipboard(text) {
+  if (!text) { toast(T('toastNothingToCopy')); return; }
+  try { await navigator.clipboard.writeText(text); toast(T('toastCopied')); }
+  catch (err) { console.warn(err); toast(T('toastNothingToCopy')); }
+}
+async function copyMarkdown(id) {
+  const [tree] = await chrome.bookmarks.getSubTree(id);
+  const sel = selected.size && treeHas(tree, selected) ? selected : null;
+  await writeClipboard(markdownTree(tree, 2, sel));
+}
+async function copyMarkdownIds(ids) {
+  const parts = [];
+  for (const id of ids) {
+    try {
+      const [n] = await chrome.bookmarks.getSubTree(id);
+      parts.push(n.url ? '- [' + (n.title || n.url) + '](' + n.url + ')' : markdownTree(n, 2));
+    } catch {}
+  }
+  await writeClipboard(parts.filter(Boolean).join('\n'));
+}
+function treeHas(n, ids) {
+  if (ids.has(n.id)) return true;
+  return (n.children || []).some((c) => treeHas(c, ids));
+}
+function openSort(n) {
+  closeEditor(); closeMenu();
+  const wrap = el('div', 'editor-wrap'); wrap.id = 'editor';
+  const card = el('div', 'editor'); card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', T('sortTitle'));
+  const head = el('div', 'ed-head');
+  const icon = el('span', 'ed-ico'); icon.append(ico('sort'));
+  const tt = el('div', 'ed-title'); tt.append(el('b', null, T('sortTitle')), el('span', null, n.title || ''));
+  const x = iconBtn('close', T('close')); x.type = 'button'; x.addEventListener('click', closeEditor);
+  head.append(icon, tt, x);
+  const list = el('div', 'pk-list');
+  for (const opt of [
+    ['sortName', (a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })],
+    ['sortNameDesc', (a, b) => b.title.localeCompare(a.title, undefined, { sensitivity: 'base' })],
+    ['sortNewest', (a, b) => (b.dateAdded || 0) - (a.dateAdded || 0)],
+    ['sortOldest', (a, b) => (a.dateAdded || 0) - (b.dateAdded || 0)],
+  ]) {
+    const r = el('button', 'row pk-row'); r.type = 'button';
+    r.append(ico('sort', 'ic'), el('span', 't', T(opt[0])));
+    r.addEventListener('click', () => { closeEditor(); runSort(n.id, opt[1]); });
+    list.append(r);
+  }
+  card.append(head, el('span', 'ed-help', T('sortSub')), list);
+  wrap.append(card); document.body.append(wrap);
+  list.querySelector('button')?.focus();
+}
+async function runSort(id, cmp) {
+  const [tree] = await chrome.bookmarks.getSubTree(id);
+  const snaps = [];
+  const collect = (node) => {
+    if (node.url) return;
+    const kids = node.children || [];
+    if (kids.length > 1) snaps.push({ parentId: node.id, ids: kids.map((c) => c.id), sorted: [...kids].sort(cmp).map((c) => c.id) });
+    kids.forEach(collect);
+  };
+  collect(tree);
+  const changed = snaps.some((s) => s.sorted.some((cid, i) => cid !== s.ids[i]));
+  if (!changed) { toast(T('toastAlreadySorted')); return; }
+  await batch(async () => {
+    for (const s of snaps) for (let i = 0; i < s.sorted.length; i++) await chrome.bookmarks.move(s.sorted[i], { parentId: s.parentId, index: i });
+  });
+  toast(T('toastSorted'), { label: T('undo'), fn: () => batch(async () => {
+    for (const s of snaps) for (let i = 0; i < s.ids.length; i++) await chrome.bookmarks.move(s.ids[i], { parentId: s.parentId, index: i });
+    toast(T('toastRestored'));
+  }) });
+}
+async function findArchive() {
+  const kids = await chrome.bookmarks.getChildren(BAR_ID);
+  const hit = kids.find((k) => !k.url && k.title === ARCHIVE);
+  if (hit) return { id: hit.id, created: false };
+  const made = await chrome.bookmarks.create({ parentId: BAR_ID, title: ARCHIVE });
+  return { id: made.id, created: true };
+}
+function collectLinks(n, out = []) {
+  if (n.url) out.push(n); else (n.children || []).forEach((c) => collectLinks(c, out));
+  return out;
+}
+function underArchive(n, flag = false) {
+  const here = flag || n.title === ARCHIVE;
+  const ids = new Set();
+  const walk = (node, on) => {
+    const next = on || node.title === ARCHIVE;
+    if (next && node.url) ids.add(node.id);
+    (node.children || []).forEach((c) => walk(c, next));
+  };
+  walk(n, n.title === ARCHIVE);
+  return ids;
+}
+async function tidyPlan(id) {
+  const [tree] = await chrome.bookmarks.getSubTree(id);
+  const links = collectLinks(tree);
+  const dupes = duplicateGroups(links, norm);
+  const drop = new Set(dupes.flatMap((g) => g.items.filter((it) => it.id !== g.keepId).map((it) => it.id)));
+  const empty = emptyFolders(tree);
+  const archived = underArchive(tree);
+  let stale = [], histOn = await historyAllowed();
+  if (histOn && tree.title !== ARCHIVE) {
+    const cut = new Date(); cut.setMonth(cut.getMonth() - 3);
+    let hs = [];
+    try { hs = await chrome.history.search({ text: '', startTime: cut.getTime(), maxResults: 5000 }); } catch { hs = []; }
+    const recent = new Set(hs.map((h) => norm(h.url)));
+    stale = links.filter((n) => !drop.has(n.id) && !archived.has(n.id) && (n.dateAdded || 0) < cut.getTime() && !recent.has(norm(n.url)));
+  }
+  return { tree, dupes, empty, stale, histOn };
+}
+function openTidy(n) {
+  closeEditor(); closeMenu();
+  const wrap = el('div', 'editor-wrap'); wrap.id = 'editor';
+  const card = el('form', 'editor tidy'); card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', T('tidyTitle'));
+  const head = el('div', 'ed-head');
+  const icon = el('span', 'ed-ico'); icon.append(ico('history'));
+  const tt = el('div', 'ed-title'); tt.append(el('b', null, T('tidyTitle')), el('span', null, n.title || ''));
+  const x = iconBtn('close', T('close')); x.type = 'button'; x.addEventListener('click', closeEditor);
+  head.append(icon, tt, x);
+  const body = el('div', 'tidy-body');
+  const row = el('div', 'ed-btns');
+  const cancel = el('button', 'btn secondary', T('cancel')); cancel.type = 'button';
+  const ok = el('button', 'btn primary', T('tidyApply')); ok.type = 'submit';
+  row.append(el('span', 'sp'), cancel, ok);
+  card.append(head, body, row); wrap.append(card); document.body.append(wrap);
+  cancel.addEventListener('click', closeEditor);
+  wrap.addEventListener('mousedown', (e) => { if (e.target === wrap) closeEditor(); });
+  let plan = null;
+  const fill = async () => {
+    plan = await tidyPlan(n.id);
+    if (!wrap.isConnected) return;
+    body.replaceChildren();
+    if (!plan.dupes.length && !plan.empty.length && !plan.stale.length && plan.histOn) {
+      closeEditor(); toast(T('tidyNone')); return;
+    }
+    if (plan.dupes.length) {
+      body.append(el('h4', null, T('tidyDupes')));
+      plan.dupes.forEach((g, gi) => {
+        for (const it of g.items) {
+          const lab = el('label', 'tidy-row');
+          const radio = el('input'); radio.type = 'radio'; radio.name = 'dup' + gi; radio.value = it.id; radio.checked = it.id === g.keepId;
+          radio.addEventListener('change', () => { g.keepId = it.id; });
+          lab.append(radio, el('span', 't', it.title || host(it.url)), el('span', 'sub', host(it.url)));
+          body.append(lab);
+        }
+      });
+    }
+    if (plan.empty.length) {
+      body.append(el('h4', null, T('tidyEmpty')));
+      for (const f of plan.empty) {
+        const lab = el('label', 'tidy-row');
+        const box = el('input'); box.type = 'checkbox'; box.checked = true; box.dataset.empty = f.id;
+        lab.append(box, el('span', 't', f.title || T('folderNamePh')));
+        body.append(lab);
+      }
+    }
+    body.append(el('h4', null, T('tidyStale')));
+    body.append(el('p', 'ed-help', T('tidyStaleHint')));
+    if (!plan.histOn) {
+      const b = el('button', 'btn secondary', T('tidyAllow')); b.type = 'button';
+      b.addEventListener('click', async () => {
+        const okp = await chrome.permissions.request({ permissions: ['history'] });
+        histOK = okp; if (okp) fill();
+      });
+      body.append(el('p', 'ed-help', T('tidyNeedHist')), b);
+    } else for (const it of plan.stale) {
+      const lab = el('label', 'tidy-row');
+      const box = el('input'); box.type = 'checkbox'; box.checked = true; box.dataset.stale = it.id;
+      lab.append(box, el('span', 't', it.title || host(it.url)), el('span', 'sub', host(it.url)));
+      body.append(lab);
+    }
+  };
+  card.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!plan) return;
+    const keep = new Map(plan.dupes.map((g) => [g, g.keepId]));
+    const emptyIds = new Set([...body.querySelectorAll('[data-empty]:checked')].map((i) => i.dataset.empty));
+    const staleIds = new Set([...body.querySelectorAll('[data-stale]:checked')].map((i) => i.dataset.stale));
+    closeEditor();
+    await applyTidy(plan, emptyIds, staleIds, keep);
+  });
+  fill();
+}
+async function applyTidy(plan, emptyIds, staleIds, keep) {
+  const removed = [], moved = [];
+  let archive = null;
+  await batch(async () => {
+    if (staleIds.size) {
+      archive = await findArchive();
+      for (const it of plan.stale) if (staleIds.has(it.id)) {
+        moved.push({ id: it.id, parentId: it.parentId, index: it.index });
+        await chrome.bookmarks.move(it.id, { parentId: archive.id });
+      }
+    }
+    for (const g of plan.dupes) {
+      const keepId = keep.get(g);
+      for (const it of g.items) if (it.id !== keepId) {
+        try { removed.push((await chrome.bookmarks.getSubTree(it.id))[0]); await chrome.bookmarks.remove(it.id); } catch {}
+      }
+    }
+    for (const f of plan.empty) if (emptyIds.has(f.id)) {
+      try { removed.push((await chrome.bookmarks.getSubTree(f.id))[0]); await chrome.bookmarks.removeTree(f.id); } catch {}
+    }
+  });
+  if (!removed.length && !moved.length) { toast(T('tidyNone')); return; }
+  toast(T('toastTidied'), { label: T('undo'), fn: () => batch(async () => {
+    for (const s of [...removed].sort((a, b) => a.index - b.index)) await restoreTree(s, s.parentId, s.index);
+    for (const m of [...moved].sort((a, b) => a.index - b.index)) { try { await chrome.bookmarks.move(m.id, { parentId: m.parentId, index: m.index }); } catch {} }
+    if (archive?.created) { try { if (!(await chrome.bookmarks.getChildren(archive.id)).length) await chrome.bookmarks.remove(archive.id); } catch {} }
+    toast(T('toastRestored'));
+  }) });
+}
+
+/* ---------- 1.9: History, Recently closed, Read later ---------- */
+function matchesQuery(parts) {
+  const words = fold($('#q').value).split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  return score(words, parts.map((p, i) => [fold(p || ''), 1, i])).total > 0;
+}
+async function permOn(name) {
+  try { return await chrome.permissions.contains({ permissions: [name] }); } catch { return false; }
+}
+function setLibrary(on) {
+  libOn = on;
+  const btn = $('#libBtn');
+  if (btn) { btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', String(on)); }
+  const box = $('#library'); if (box) box.hidden = !on;
+  if (on) {
+    $('#main').hidden = true; $('#results').hidden = true;
+    closeGuide(); closeMenu(); closeHistGuide();
+    $('#q').placeholder = T('libFilter'); $('#kbd').hidden = true;
+    renderLibrary();
+  } else {
+    $('#q').placeholder = T('searchPlaceholder');
+    renderChips();
+    search($('#q').value);
+  }
+}
+function permAsk(parent, body, name) {
+  parent.append(el('p', 'hist-needed', body));
+  const b = el('button', 'btn primary', T('libAllow')); b.type = 'button';
+  b.addEventListener('click', async () => {
+    const ok = await chrome.permissions.request({ permissions: [name] });
+    if (name === 'history') histOK = ok;
+    if (ok) renderLibrary();
+  });
+  parent.append(b);
+}
+function libLink(url, title, sub, acts, extra) {
+  const r = el('div', 'row two' + (extra || ''));
+  const tt = el('span', 't', title || host(url));
+  if (sub) tt.append(el('div', 'path', sub));
+  r.append(img(favicon(url)), tt);
+  if (acts?.length) {
+    const box = el('span', 'acts');
+    for (const a of acts) {
+      const b = iconBtn(a.icon, a.label);
+      b.addEventListener('click', (e) => { e.stopPropagation(); a.fn(); });
+      box.append(b);
+    }
+    r.append(box);
+  }
+  return r;
+}
+async function renderLibrary() {
+  const box = $('#library'); if (!box || !libOn) return;
+  const seq = ++libSeq;
+  box.replaceChildren();
+  const tabs = el('div', 'lib-tabs');
+  for (const [id, key] of [['hist', 'libHist'], ['closed', 'libClosed'], ['read', 'libRead']]) {
+    const b = el('button', 'chip' + (libTab === id ? ' on' : ''), T(key)); b.type = 'button';
+    b.addEventListener('click', () => { libTab = id; renderLibrary(); });
+    tabs.append(b);
+  }
+  box.append(tabs);
+  const body = el('div', 'lib-body'); box.append(body);
+  if (libTab === 'hist') await renderHistLib(body, seq);
+  else if (libTab === 'closed') await renderClosedLib(body, seq);
+  else await renderReadLib(body, seq);
+}
+async function renderHistLib(body, seq) {
+  if (!(await historyAllowed())) { if (seq === libSeq) permAsk(body, T('libHistHelp'), 'history'); return; }
+  let hs = [];
+  try { hs = await chrome.history.search({ text: '', startTime: Date.now() - 90 * 864e5, maxResults: 2000 }); } catch { hs = []; }
+  if (seq !== libSeq) return;
+  hs = hs.filter((h) => matchesQuery([h.title, h.url, host(h.url)]));
+  if (!hs.length) { body.append(el('p', 'hist-needed', T('libEmpty'))); return; }
+  const days = new Map();
+  for (const h of hs) {
+    const d = new Date(h.lastVisitTime || 0);
+    const key = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+    if (!days.has(key)) days.set(key, []);
+    days.get(key).push(h);
+  }
+  const lang = document.documentElement.lang === 'vi' ? 'vi' : 'en';
+  for (const list of days.values()) {
+    body.append(el('h4', null, whenLabel(list[0].lastVisitTime, lang)));
+    const byHost = new Map();
+    for (const h of list) { const k = host(h.url); if (!byHost.has(k)) byHost.set(k, []); byHost.get(k).push(h); }
+    const seen = new Set();
+    for (const h of list) {
+      const hostname = host(h.url);
+      const pages = byHost.get(hostname);
+      if (pages.length < 2) { body.append(histLibRow(h)); continue; }
+      if (seen.has(hostname)) continue;
+      seen.add(hostname);
+      const head = el('div', 'lib-host');
+      head.append(el('span', 't', hostname), el('span', 'sub', String(pages.length)));
+      const forget = el('button', 'link-btn', T('forgetSite')); forget.type = 'button';
+      forget.addEventListener('click', () => forgetHost(hostname));
+      head.append(forget); body.append(head);
+      for (const page of pages) body.append(histLibRow(page));
+    }
+  }
+}
+function histLibRow(h) {
+  const r = libLink(h.url, h.title || host(h.url), histLine(h), [
+    { icon: 'save', label: T('menuSaveTo'), fn: () => pickFolder({ heading: T('menuSaveTo'), sub: h.title || host(h.url), onPick: (target) => saveHistoryTo(h, target) }) },
+    { icon: 'trash', label: T('delete'), fn: () => deleteHistoryUrl(h.url) },
+  ]);
+  r.addEventListener('click', () => { noteOpen(h.url); openUrl(h.url); });
+  return r;
+}
+async function deleteHistoryUrl(url) {
+  try { await chrome.history.deleteUrl({ url }); } catch (err) { console.warn(err); return; }
+  toast(T('histNoUndo')); renderLibrary();
+}
+function forgetHost(hostname) {
+  askConfirm(T('forgetSite'), T('forgetAsk', hostname), T('forgetDo'), async () => {
+    let hs = [];
+    try { hs = await chrome.history.search({ text: hostname, startTime: 0, maxResults: 10000 }); } catch { hs = []; }
+    for (const h of hs) if (host(h.url) === hostname) { try { await chrome.history.deleteUrl({ url: h.url }); } catch {} }
+    toast(T('histNoUndo')); renderLibrary();
+  });
+}
+function askConfirm(title, body, okLabel, fn) {
+  closeEditor();
+  const wrap = el('div', 'editor-wrap'); wrap.id = 'editor';
+  const card = el('div', 'editor'); card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', title);
+  const head = el('div', 'ed-head');
+  const tt = el('div', 'ed-title'); tt.append(el('b', null, title));
+  const x = iconBtn('close', T('close')); x.type = 'button'; x.addEventListener('click', closeEditor);
+  head.append(tt, x);
+  const row = el('div', 'ed-btns');
+  const cancel = el('button', 'btn secondary', T('cancel')); cancel.type = 'button';
+  const yes = el('button', 'btn danger', okLabel); yes.type = 'button';
+  cancel.addEventListener('click', closeEditor);
+  yes.addEventListener('click', async () => { closeEditor(); await fn(); });
+  row.append(el('span', 'sp'), cancel, yes);
+  card.append(head, el('p', 'ed-help', body), row);
+  wrap.append(card); document.body.append(wrap); yes.focus();
+}
+async function saveHistoryTo(h, target) {
+  let parentId = target.id;
+  if (target.kind === 'new') {
+    const f = await chrome.bookmarks.create({ parentId: BAR_ID, title: target.title || T('newCollectionName') });
+    parentId = f.id; state.space = f.id; save();
+  }
+  if (target.kind === 'fav') parentId = BAR_ID;
+  await chrome.bookmarks.create({ parentId, title: h.title || host(h.url), url: h.url });
+  toast(T('toastSaved')); revealFolder(parentId);
+}
+async function renderClosedLib(body, seq) {
+  if (!(await permOn('sessions'))) { if (seq === libSeq) permAsk(body, T('libSessionsHelp'), 'sessions'); return; }
+  let recent = [], devices = [];
+  try { recent = await chrome.sessions.getRecentlyClosed({ maxResults: 25 }); } catch { recent = []; }
+  try { devices = await chrome.sessions.getDevices(); } catch { devices = []; }
+  if (seq !== libSeq) return;
+  const drawSession = (s) => {
+    if (s.tab) { const row = drawClosedTab(s.tab); if (row) body.append(row); return; }
+    if (s.window) {
+      const tabs = (s.window.tabs || []).filter((t) => matchesQuery([t.title, t.url]));
+      if (!tabs.length && !matchesQuery([T('libWindow', (s.window.tabs || []).length)])) return;
+      const head = el('div', 'lib-host');
+      head.append(el('span', 't', T('libWindow', (s.window.tabs || []).length)));
+      head.addEventListener('click', () => { if (s.window.sessionId) chrome.sessions.restore(s.window.sessionId); });
+      body.append(head);
+      for (const t of tabs) { const row = drawClosedTab(t); if (row) body.append(row); }
+    }
+  };
+  let any = false;
+  for (const s of recent) {
+    const before = body.childNodes.length;
+    drawSession(s);
+    if (body.childNodes.length !== before) any = true;
+  }
+  for (const d of devices) {
+    const sessions = d.sessions || [];
+    if (!sessions.length) continue;
+    const before = body.childNodes.length;
+    body.append(el('h4', null, d.deviceName || T('libOther')));
+    sessions.forEach(drawSession);
+    if (body.childNodes.length === before + 1) body.lastChild.remove();
+    else any = true;
+  }
+  if (!any) body.append(el('p', 'hist-needed', T('libEmpty')));
+}
+function drawClosedTab(t) {
+  if (!matchesQuery([t.title, t.url])) return null;
+  const r = libLink(t.url || '', t.title || host(t.url), host(t.url || ''));
+  r.addEventListener('click', () => { if (t.sessionId) chrome.sessions.restore(t.sessionId); else if (t.url) openUrl(t.url); });
+  return r;
+}
+async function renderReadLib(body, seq) {
+  if (!(await permOn('readingList'))) { if (seq === libSeq) permAsk(body, T('libReadingHelp'), 'readingList'); return; }
+  const add = el('button', 'link-btn', T('libAddTab')); add.type = 'button';
+  add.addEventListener('click', async () => {
+    const [tab] = await chrome.tabs.query({ active: true, windowId: winId });
+    if (tab) await addReading(tab);
+    renderLibrary();
+  });
+  body.append(add);
+  let entries = [];
+  try { entries = await chrome.readingList.query({}); } catch { entries = []; }
+  if (seq !== libSeq) return;
+  entries = entries.filter((e) => matchesQuery([e.title, e.url]));
+  if (!entries.length) { body.append(el('p', 'hist-needed', T('libEmpty'))); return; }
+  entries.sort((a, b) => (a.hasBeenRead - b.hasBeenRead) || ((b.creationTime || 0) - (a.creationTime || 0)));
+  for (const e of entries) {
+    const r = libLink(e.url, e.title || host(e.url), host(e.url), [
+      { icon: e.hasBeenRead ? 'clock' : 'check', label: T(e.hasBeenRead ? 'libMarkUnread' : 'libMarkRead'), fn: async () => { await chrome.readingList.updateEntry({ url: e.url, hasBeenRead: !e.hasBeenRead }); renderLibrary(); } },
+      { icon: 'trash', label: T('libRemove'), fn: async () => { await chrome.readingList.removeEntry({ url: e.url }); renderLibrary(); } },
+    ], e.hasBeenRead ? ' read' : '');
+    r.addEventListener('click', () => { noteOpen(e.url); openUrl(e.url); });
+    body.append(r);
+  }
+}
+async function addReading(tab) {
+  const url = tab.url || tab.pendingUrl;
+  if (!savable(url)) return;
+  let ok = await permOn('readingList');
+  if (!ok) { try { ok = await chrome.permissions.request({ permissions: ['readingList'] }); } catch { ok = false; } }
+  if (!ok) return;
+  try {
+    await chrome.readingList.addEntry({ url, title: tab.title || host(url), hasBeenRead: false });
+    toast(T('toastReadAdded'));
+  } catch (err) { console.warn(err); toast(String(err.message || err)); }
+}
+
 /* ---------- Wiring ---------- */
 let pend = null;
 let quiet = 0; // > 0 while a batch of bookmark changes runs: render once at the end, not after every step
@@ -1236,10 +2052,14 @@ async function render() {
   if (full) await renderBookmarks(); else paintOpen();
   if (fid) document.querySelector(`#space [data-id="${fid}"]`)?.focus({ preventScroll: true });
   m.scrollTop = top; // keep the user where they were editing
+  if (pendingReveal) {
+    const id = pendingReveal; pendingReveal = null;
+    document.querySelector(`#space [data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' });
+  }
 }
 const schedule = () => { clearTimeout(pend); if (quiet) return; pend = setTimeout(render, 60); };
 /* Bookmarks changed (or the Collection switched): rebuild everything. */
-const refresh = () => { pendFull = true; bmIndex = null; schedule(); };
+const refresh = () => { pendFull = true; bmIndex = null; folderIndex = null; schedule(); };
 /* Tabs changed: a page loading or a title changing must not rebuild the bookmark tree,
    only the tab list and the "open" dots on bookmarks and Favorites. */
 const refreshTabs = () => schedule();
@@ -1273,6 +2093,9 @@ async function init() {
   const stored = (await chrome.storage.local.get('sidebar')).sidebar;
   if (stored) state = { space: stored.space || null, open: stored.open || {}, lastSaveTo: stored.lastSaveTo || null };
   introSeen = !!(await chrome.storage.local.get('introSeen')).introSeen;
+  try { keywords = (await chrome.storage.sync.get('keywords')).keywords || {}; } catch { keywords = {}; }
+  try { opens = (await chrome.storage.local.get('opens')).opens || {}; } catch { opens = {}; }
+  chrome.storage.onChanged.addListener((ch, area) => { if (area === 'sync' && ch.keywords) keywords = ch.keywords.newValue || {}; });
   winId = (await chrome.windows.getCurrent()).id;
   connectPanel();
   chrome.runtime.onMessage.addListener((m) => { if (m && m.type === 'close-panel' && m.windowId === winId) window.close(); });
@@ -1281,7 +2104,7 @@ async function init() {
   for (const ev of ['onCreated', 'onRemoved', 'onUpdated', 'onActivated', 'onMoved', 'onAttached', 'onDetached']) chrome.tabs[ev].addListener(refreshTabs);
   for (const ev of ['onCreated', 'onRemoved', 'onUpdated', 'onMoved']) chrome.tabGroups[ev].addListener(refreshTabs);
   for (const ev of ['onCreated', 'onRemoved', 'onChanged', 'onMoved', 'onChildrenReordered']) chrome.bookmarks[ev].addListener(refresh);
-  for (const ev of ['onAdded', 'onRemoved']) chrome.permissions?.[ev]?.addListener(() => { histOK = null; histCache = null; if ($('#q').value) search($('#q').value); });
+  for (const ev of ['onAdded', 'onRemoved']) chrome.permissions?.[ev]?.addListener(() => { histOK = null; clearHistCache(); if (libOn) renderLibrary(); else if ($('#q').value || chips.scope || chips.time) search($('#q').value); });
 
   // Drop on empty space: end of Favorites, or end of the current Collection.
   dropTarget($('#favs'), { accepts: (d) => d.kind === 'tab' || !d.folder, mode: () => 'into', onDrop: (d) => placeAt(d, BAR_ID, lastFavIndex() + 1, true) });
@@ -1305,6 +2128,7 @@ async function init() {
   });
   $('#spaces').addEventListener('contextmenu', (e) => showMenu(e, [{ icon: 'folderAdd', label: T('newCollectionName'), fn: newCollection }]));
   $('#sideBtn').addEventListener('click', toggleGuide);
+  $('#libBtn').addEventListener('click', () => setLibrary(!libOn));
   document.addEventListener('mousedown', (e) => {
     if (!e.target.closest('#ctxmenu')) closeMenu();
     if (!e.target.closest('#guide, #sideBtn')) closeGuide();
@@ -1314,7 +2138,11 @@ async function init() {
     if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.target.closest('#tabs .row, #ctxmenu, .toast')) clearTabSel();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { closeMenu(); if (!$('#editor')) { clearSelection(); clearTabSel(); } }
+    if (e.key === 'Escape') {
+      closeMenu();
+      if (libOn && !$('#editor')) { setLibrary(false); return; }
+      if (!$('#editor')) { clearSelection(); clearTabSel(); }
+    }
     const typing = e.target.closest?.('input, textarea, [contenteditable]') || $('#editor');
     if ((e.key === 'Delete' || e.key === 'Backspace') && !typing && tabSel.size) { e.preventDefault(); closeTabsWithUndo(selTabs()); return; }
     const focusRow = e.target.closest?.('#space [data-id]');
@@ -1324,15 +2152,41 @@ async function init() {
   });
   window.addEventListener('blur', () => { closeMenu(); closeGuide(); closeHistGuide(); });
   $('#main').addEventListener('scroll', closeMenu, { passive: true });
-  const mac = /Mac/i.test(navigator.platform || navigator.userAgent);
-  $('#kbd').textContent = mac ? '⌘K' : 'Ctrl K';
+  isMac = /Mac/i.test(navigator.platform || navigator.userAgent);
+  $('#kbd').textContent = isMac ? '⌘K' : 'Ctrl K';
   const q = $('#q');
-  q.addEventListener('input', () => search(q.value));
-  q.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, items.length - 1); highlight(); }
+  q.addEventListener('input', onQueryInput);
+  q.addEventListener('keydown', async (e) => {
+    if (libOn) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setLibrary(false); }
+      return;
+    }
+    if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, Math.max(items.length - 1, 0)); highlight(); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(sel - 1, 0); highlight(); }
-    else if (e.key === 'Enter') { e.preventDefault(); items[sel]?.act(); }
-    else if (e.key === 'Escape') clearSearch();
+    else if (e.key === 'Tab' && menuMode) { e.preventDefault(); items[sel]?.act({}); }
+    else if (e.key === 'Enter') {
+      e.preventDefault();
+      const background = e.metaKey || e.ctrlKey;
+      if (!menuMode) {
+        const parsed = takeChips(q.value, true);
+        if (parsed.took) q.value = parsed.rest;
+        renderChips();
+        await search(q.value);
+      }
+      items[sel]?.act({ background });
+    } else if (e.key === 'Backspace' && q.selectionStart === 0 && q.selectionEnd === 0 && (chips.time || chips.scope)) {
+      e.preventDefault();
+      const kind = chips.time ? 'time' : 'scope';
+      suppressed.add(fold(chipText[kind]));
+      q.value = joinBack(chipText[kind], q.value);
+      chips[kind] = null; chipText[kind] = '';
+      renderChips(); search(q.value);
+    } else if (e.key === 'Escape') {
+      if (q.value || chips.scope || chips.time) {
+        chips = { scope: null, time: null }; chipText = { scope: '', time: '' }; suppressed = new Set();
+        q.value = ''; renderChips(); closeHistGuide(); search('');
+      } else q.blur();
+    }
   });
   document.addEventListener('keydown', (e) => {
     if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); q.focus(); q.select(); return; }

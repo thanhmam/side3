@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_appName__",
   "short_name": "__MSG_appShort__",
-  "version": "1.6.2",
+  "version": "1.9.0",
   "description": "__MSG_appDesc__",
   "permissions": [
     "sidePanel",
@@ -13,7 +13,9 @@
     "storage"
   ],
   "optional_permissions": [
-    "history"
+    "history",
+    "sessions",
+    "readingList"
   ],
   "background": {
     "service_worker": "background.js"

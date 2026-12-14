@@ -18,7 +18,10 @@ Works with the tabs and bookmarks you already have. No account, no tracking.</p>
 - **Edit and delete in place**: right-click any bookmark, folder, Favorite or Collection to rename it, change its link or delete it. Hover a row for quick edit and delete buttons; every delete can be undone.
 - **Drag and drop**: reorder Favorites, Collections, bookmarks, folders and tabs. Drop onto a folder or Collection to move it inside; drop a tab onto Favorites or a folder to save it.
 - **Select several at once**: in a Collection, ⌘+click (Ctrl+click on Windows) picks bookmarks and folders, Shift+click picks a range. Drag any of them to move them all, or press Delete; right-click to open them all in background tabs.
-- **Search** (⌘K): tabs, bookmarks and, if you allow it, history. Fuzzy, in any word order, without accents (ke hoach → Kế hoạch).
+- **Search** (⌘K): tabs, bookmarks and, if you allow it, history. Fuzzy, in any word order, without accents (ke hoach → Kế hoạch). Type @ to search only tabs (@tab), bookmarks (@bm) or history (@ls), and a time word (today, last week, hôm qua…) to search history from then. A matching folder shows its full path and the pages inside it. Pages you open often and recently come first. ⌘/Ctrl+Enter opens a result in the background.
+- **Tidy**: right-click a Collection or folder to sort it, copy it as Markdown, or tidy duplicates, empty folders and pages you have not opened in 3 months (moved to 99 Archive).
+- **History**: the clock beside search opens History, Recently closed and Read later. The search box filters whichever section is open.
+- **Keywords**: in a bookmark or Favorite's Edit dialog, set a keyword (jira). Type it in search and press Enter to open it. Put %s in the link and the words after the keyword replace it.
 - **Tabs**: select several tabs (⌘/Shift+click) to save, group, sleep or close them together; close duplicate tabs in one click; save a tab group into a Collection and close it.
 - **Keyboard**: in a Collection, ↑ ↓ to move, → ← to open and close folders, Enter to open, Space to select, F2 to rename, Delete to delete. Moves and deletes can be undone.
 - **Smart opening**: a bookmark that's already open switches to its tab instead of opening a duplicate.
@@ -43,8 +46,8 @@ Tip: to put the side panel on the left like Arc, click the panel button next to 
 
 ## Install
 
-- **Chrome Web Store**: coming soon.
-- **Download** (works today): get the `side3-x.y.z.zip` file from the [latest release](https://github.com/thanhmam/side3/releases/latest) and unzip it, or clone this repo and use its `extension` folder. Then:
+- **Chrome Web Store**: [Add Side3 to Chrome](https://chromewebstore.google.com/detail/side3/cappnaklnoafgaohbocppplpjiflngao). Free, updates itself.
+- **Download**: get the `side3-x.y.z.zip` file from the [latest release](https://github.com/thanhmam/side3/releases/latest) and unzip it, or clone this repo and use its `extension` folder. Then:
   1. Open `chrome://extensions` and turn on **Developer mode**.
   2. Click **Load unpacked** and pick the unzipped folder.
   3. Click the Side3 icon in the toolbar, or press ⌘⇧S / Ctrl+Shift+S.
@@ -61,8 +64,10 @@ Side3 does not collect, send or sell any data. Everything stays in your browser.
 | `tabs`, `tabGroups` | List, switch, reorder and close your tabs and groups |
 | `bookmarks` | Show and edit Favorites and Collections |
 | `favicon` | Show site icons |
-| `storage` | Remember the selected Collection and open folders |
-| `history` (optional) | Only if you turn on history search: show matching pages from your history in search results |
+| `storage` | Remember the selected Collection and open folders, your bookmark keywords (synced with your Chrome account) and how often you open bookmarks (this device only) |
+| `history` (optional) | Only if you turn on history search, open the History screen, or tidy asleep bookmarks: read matching pages on this device |
+| `sessions` (optional) | Only if you open Recently closed: list and restore tabs and windows Chrome remembers, including other signed-in devices |
+| `readingList` (optional) | Only if you open Read later or choose Read later on a tab: read and change Chrome's reading list |
 
 Full policy: [docs/privacy-policy.html](docs/privacy-policy.html).
 
@@ -73,12 +78,19 @@ extension/        the Chrome extension (Manifest V3, plain HTML/CSS/JS, no build
   manifest.json
   background.js   toolbar click and keyboard shortcut
   sidepanel.*     the sidebar UI
+  query.js        search parsing, frecency and keywords (no Chrome APIs)
   _locales/       English and Vietnamese strings
   fonts/          Inter (SIL Open Font License)
 docs/             screenshots, promo tile, privacy policy
 design/           design system (DESIGN.md) and the design canvas source
+plans/            implementation plans for 1.7–1.9
+tests/            node --test
 promo/            store screenshots (shots.js) and promo videos (render.js), built from the real CSS
 ```
+
+## Tests
+
+`node --test tests/`
 
 ## Contributing
 

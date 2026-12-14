@@ -1,0 +1,27 @@
+{"v": 3, "createdOnFiles": {"v": 1, "at": "2026-12-14T09:30:00Z"}, "title": "Side3 1.7–1.9", "launch": {"view": "canvas"}, "pages": [],
+"boards": {
+"Main.dc.html": {"x": 0, "y": 260, "w": 380, "h": 1010, "title": "1.7 · Gõ @: chọn phạm vi"},
+"SearchFilter.dc.html": {"x": 460, "y": 260, "w": 380, "h": 1010, "title": "1.7 · Phạm vi + thời gian"},
+"KeywordEdit.dc.html": {"x": 920, "y": 260, "w": 380, "h": 1010, "title": "1.7 · Đặt từ khóa cho bookmark"},
+"KeywordGo.dc.html": {"x": 1380, "y": 260, "w": 380, "h": 1010, "title": "1.7 · Gõ từ khóa rồi Enter"},
+"SortMenu.dc.html": {"x": 0, "y": 1650, "w": 380, "h": 1010, "title": "1.8 · Menu: Sắp xếp, Copy Markdown, Dọn"},
+"Tidy.dc.html": {"x": 460, "y": 1650, "w": 380, "h": 1010, "title": "1.8 · Dọn Collection: bản trùng"},
+"TidyStale.dc.html": {"x": 920, "y": 1650, "w": 380, "h": 1010, "title": "1.8 · Dọn Collection: ngủ quên"},
+"History.dc.html": {"x": 0, "y": 3040, "w": 380, "h": 1010, "title": "1.9 · Lịch sử"},
+"Closed.dc.html": {"x": 460, "y": 3040, "w": 380, "h": 1010, "title": "1.9 · Vừa đóng"},
+"ClosedAsk.dc.html": {"x": 920, "y": 3040, "w": 380, "h": 1010, "title": "1.9 · Vừa đóng: chưa cho phép"},
+"Reading.dc.html": {"x": 1380, "y": 3040, "w": 380, "h": 1010, "title": "1.9 · Đọc sau"}
+},
+"order": ["Main.dc.html", "SearchFilter.dc.html", "KeywordEdit.dc.html", "KeywordGo.dc.html", "SortMenu.dc.html", "Tidy.dc.html", "TidyStale.dc.html", "History.dc.html", "Closed.dc.html", "ClosedAsk.dc.html", "Reading.dc.html"],
+"notes": {
+"t17": {"x": 0, "y": 0, "text": "1.7 · Tìm kiếm", "kind": "title1", "maxW": 1760},
+"s17": {"x": 1840, "y": 260, "w": 360, "fill": "blue", "text": "Cần duyệt – 1.7 (không thêm quyền nào)\n• Gõ @ hiện 3 phạm vi: @tab, @bm, @ls. Nhận cả @tabs, @bookmarks, @history như thanh địa chỉ Chrome.\n• Phạm vi và thời gian biến thành thẻ trong ô tìm. Backspace bỏ thẻ cuối, × bỏ từng thẻ.\n• Từ chỉ thời gian: hôm nay, hôm qua, tuần này, tuần trước, tháng này, tháng trước, 7 ngày, 30 ngày (bản tiếng Anh: today, yesterday, this week…).\n• Xếp hạng = độ khớp chữ × lượt mở × độ mới. Trang gõ tay và trang đã bookmark được cộng thêm. Dòng lịch sử hiện “ngày · N lần”.\n• Từ khóa: ô mới trong hộp Sửa bookmark, lưu ở chrome.storage.sync. Gõ đúng từ khóa thì bookmark đó lên đầu, Enter là mở."},
+"s17b": {"x": 1840, "y": 790, "w": 360, "fill": "orange", "text": "Sửa lại so với đề xuất trước\nChrome chỉ giữ lịch sử 90 ngày trên máy. Vì vậy “tìm toàn bộ lịch sử” là bỏ giới hạn 3000 trang mà Side3 đang đọc sẵn: khi gõ từ 3 ký tự, Side3 hỏi thêm chrome.history.search với đúng chữ đang gõ. Việc này không cần màn hình riêng.\n\nCần thử: bộ tìm của Chrome có khớp khi gõ không dấu không. Nếu không, phần kết quả thêm này chỉ hiện khi gõ đúng dấu."},
+"t18": {"x": 0, "y": 1390, "text": "1.8 · Dọn Collections", "kind": "title1", "maxW": 1300},
+"s18": {"x": 1380, "y": 1650, "w": 360, "fill": "blue", "text": "Cần duyệt – 1.8\n• Mở từ menu chuột phải của Collection hoặc thư mục: Sắp xếp, Copy thành Markdown, Dọn Collection…\n• Sắp xếp là làm một lần: đổi thứ tự thật trong Bookmarks (thanh Bookmarks của Chrome cũng đổi theo), có Hoàn tác. Không phải chế độ xem.\n• Bản trùng: so URL đã chuẩn hoá, mỗi nhóm chọn một bản để giữ. Mặc định giữ bản lưu sớm nhất.\n• Thư mục rỗng: xoá. Ngủ quên: chuyển vào 99 Archive (tạo mới nếu chưa có), không xoá.\n• Ngủ quên = đã lưu hơn 3 tháng và không mở lần nào trong 3 tháng qua. Cần quyền lịch sử; chưa bật thì mục này hiện nút Bật.\n• Cả lần Dọn là một Hoàn tác."},
+"s18b": {"x": 1380, "y": 2180, "w": 360, "fill": "green", "text": "Copy thành Markdown (bấm là copy, hiện toast)\n\n## 02 Tools\n### Công việc\n- [Jira – Board VIXEX](https://…)\n- [Lark – BO user story](https://…)\n- [Supabase – Dashboard](https://…)\n### Thiết kế\n- …\n- [Coolors](https://coolors.co)\n\nThư mục con thành tiêu đề ###. Chọn nhiều bookmark rồi copy thì chỉ copy những cái đã chọn."},
+"t19": {"x": 0, "y": 2780, "text": "1.9 · Lịch sử", "kind": "title1", "maxW": 1760},
+"s19": {"x": 1840, "y": 3040, "w": 360, "fill": "blue", "text": "Cần duyệt – 1.9\n• Nút đồng hồ mới cạnh ô tìm mở màn Lịch sử. Bấm lại hoặc Esc để về.\n• 3 mục: Lịch sử · Vừa đóng · Đọc sau. Ô tìm lọc trong mục đang mở.\n• Lịch sử: chia theo ngày, gom theo trang web khi có từ 2 trang. Rê chuột: Lưu vào…, Xoá.\n• Xoá khỏi lịch sử không hoàn tác được (Chrome không cho thêm lại đúng giờ cũ). Xoá 1 trang thì làm ngay; “Quên cả trang web” thì hỏi xác nhận.\n• Vừa đóng: tối đa 25 mục Chrome nhớ, có cả cửa sổ. Thêm tab trên máy khác nếu bật đồng bộ.\n• Đọc sau = Danh sách đọc của Chrome. Thêm bằng “＋ Thêm tab này” hoặc menu chuột phải của tab."},
+"s19b": {"x": 1840, "y": 3570, "w": 360, "fill": "orange", "text": "Quyền mới (đều là tùy chọn)\n• Lịch sử: dùng quyền history đã có từ 1.6.\n• Vừa đóng: thêm quyền sessions, hỏi khi mở mục này lần đầu (artboard “Vừa đóng: chưa cho phép”).\n• Đọc sau: thêm quyền readingList, hỏi giống vậy.\n• Cập nhật lên 1.9 không hỏi ai gì cả; Chrome chỉ hỏi khi bấm Cho phép.\n\nCần kiểm tra: câu cảnh báo Chrome hiện khi xin quyền sessions."}
+},
+"designSystems": []}

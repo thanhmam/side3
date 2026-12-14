@@ -30,6 +30,27 @@ A tab event (a page loading, a title changing) rebuilt the whole bookmark tree, 
 - Optional history search. `history` is an *optional* permission: Chrome asks only when the user clicks "Also search your browsing history…", so updating Side3 asks nobody for anything.
 - Fuzzy search ignores Vietnamese accents (ke hoach → Kế hoạch).
 
+## 1.7.0 — Search: frecency, scopes and keywords ✅
+
+- Results you open often and recently come first.
+- `@tab`, `@bm` and `@ls`, plus a time word (today, last week, hôm nay, tuần trước…), narrow the search and become tags in the box.
+- A bookmark keyword (set in Edit) opens that bookmark from search. `%s` in the link is replaced by the words typed after the keyword.
+- History search reads all of Chrome's on-device history (90 days), not only the latest 3000 pages.
+
+## 1.8.0 — Tidy Collections ✅
+
+- Right-click a Collection or folder: Sort, Copy as Markdown, Tidy Collection.
+- Sort writes a new order into Bookmarks (name or date) and can be undone. It is not a view mode.
+- Copy as Markdown. A selection copies only what is selected.
+- Tidy: duplicate URLs (keep the earliest), delete empty folders, move asleep pages into `99 Archive`. One Undo for the whole pass. Asleep means saved more than 3 months ago and not opened in the last 3 months.
+
+## 1.9.0 — History, Recently closed, Read later ✅
+
+- A clock beside search opens three sections. Esc or the clock again returns. The search box filters the open section.
+- History grouped by day, and by site when a site has two or more pages. Save into a folder, or delete. Deleting history cannot be undone; forgetting a whole site asks first.
+- Recently closed: up to 25 tabs and windows, plus other devices when sync is on. Optional `sessions` permission, asked the first time you open it.
+- Read later is Chrome's reading list. Optional `readingList` permission, asked the same way. Updating to 1.9 asks for nothing by itself.
+
 ## AI 💭 still being decided
 
 On-device only (Chrome's built-in Gemini Nano through the Prompt and Summarizer APIs): no key, no cost, nothing leaves the computer, so the privacy policy stays true. It only runs on capable machines, so every AI feature must be optional.
