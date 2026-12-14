@@ -407,6 +407,15 @@
  "pickKeys": {
   "message": "↑↓ choose · Enter save"
  },
+ "menuMove": {
+  "message": "Move to…"
+ },
+ "pickKeysMove": {
+  "message": "↑↓ choose · Enter move"
+ },
+ "moveWithContents": {
+  "message": "everything inside moves with it"
+ },
  "pickNew": {
   "message": "New Collection"
  },

@@ -14,7 +14,7 @@ Search without accents, tidy folders, reopen what you just closed, and read late
 - **Vertical tabs**: every open tab in a clean list. Pinned tabs show as icons and each tab group gets its own collapsible card in its color.
 - **Favorites**: links on your Bookmarks Bar become icon tiles at the top. Click ☆ on a tab to pin it, ★ to unpin.
 - **Collections**: folders on your Bookmarks Bar become Collections. Switch with one click, browse nested folders, click ＋ on a tab to save it (✓ to remove), or drag a tab onto a folder.
-- **Right-click menu**: New folder (on empty space, a folder, a bookmark or a Collection), Open, Open in background tab, Rename, Delete.
+- **Right-click menu**: New folder (on empty space, a folder, a bookmark or a Collection), Open, Open in background tab, Rename, Move to…, Delete. Move to… picks a Collection or folder; a folder takes everything inside it.
 - **Edit and delete in place**: right-click any bookmark, folder, Favorite or Collection to rename it, change its link or delete it. Hover a row for quick edit and delete buttons; every delete can be undone.
 - **Drag and drop**: reorder Favorites, Collections, bookmarks, folders and tabs. Drop onto a folder or Collection to move it inside; drop a tab onto Favorites or a folder to save it.
 - **Select several at once**: in a Collection, ⌘+click (Ctrl+click on Windows) picks bookmarks and folders, Shift+click picks a range. Drag any of them to move them all, or press Delete; right-click to open them all in background tabs.

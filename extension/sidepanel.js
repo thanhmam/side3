@@ -50,6 +50,7 @@ const ICONS = {
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   key: '<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16 7l3 3"/>',
   sort: '<path d="M8 7v10M5 14l3 3 3-3M16 17V7M13 10l3-3 3 3"/>',
+  move: '<path d="M5 12h11M12 7l5 5-5 5"/>',
 };
 function ico(name, cls, filled) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -436,9 +437,11 @@ function menuFor(n) {
     items.push({ icon: 'arrow', label: T('menuOpenBg'), fn: () => { noteOpen(n.url); openUrl(n.url, { background: true }); } });
     items.push({ icon: 'edit', label: T(isFav ? 'editFavorite' : 'editLink'), fn: () => openEditor(n) });
     if (!isFav) items.push({ icon: 'folderAdd', label: T('newFolder'), fn: () => newFolder(n.parentId, n.index + 1) });
+    items.push({ icon: 'move', label: T('menuMove'), fn: () => moveBookmarks([n.id]) });
   } else {
     items.push({ icon: 'folderAdd', label: T(isCol ? 'newFolderInCol' : 'newFolderInside'), fn: () => (isCol ? (state.space = n.id, newFolder(n.id)) : newFolder(n.id)) });
     items.push({ icon: 'edit', label: T(isCol ? 'renameCollection' : 'renameFolder'), fn: () => openEditor(n) });
+    items.push({ icon: 'move', label: T('menuMove'), fn: () => moveBookmarks([n.id]) });
     items.push('-');
     items.push({ icon: 'sort', label: T('menuSort'), fn: () => openSort(n) });
     items.push({ icon: 'copy', label: T('menuCopyMd'), fn: () => copyMarkdown(n.id) });
@@ -456,6 +459,7 @@ function menuForSelection() {
   const urls = [...document.querySelectorAll('#space .row[data-id]')].filter((x) => ids.includes(x.dataset.id) && !x.matches('.folder > .row')).map((x) => x.title);
   const items = [];
   if (urls.length) items.push({ icon: 'arrow', label: T('menuOpenNBg', urls.length), fn: async () => { for (const u of urls) { noteOpen(u); await openUrl(u, { background: true }); } } }, '-');
+  items.push({ icon: 'move', label: T('menuMove'), fn: () => moveBookmarks(ids) });
   items.push({ icon: 'copy', label: T('menuCopyMd'), fn: () => copyMarkdownIds(ids) });
   items.push({ icon: 'trash', label: T('menuDeleteN', ids.length), danger: true, fn: () => deleteManyWithUndo(ids) });
   return items;
@@ -842,18 +846,18 @@ async function saveAndCloseGroup(g, target) {
    A Collection or any folder inside one, Favorites (tabs only), or a new Collection.
    The current Collection is preselected, so Enter saves there right away. Type to filter;
    typing a name that matches nothing offers a new Collection with that name. */
-function pickFolder({ heading, sub, favorites, onPick }) {
+function pickFolder({ heading, sub, favorites, onPick, exclude, iconName, keysLabel, allowNew = true }) {
   closeEditor(); closeMenu();
   const wrap = el('div', 'editor-wrap'); wrap.id = 'editor';
   const card = el('div', 'editor picker'); card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-label', heading);
   const head = el('div', 'ed-head');
-  const icon = el('span', 'ed-ico'); icon.append(ico('save'));
+  const icon = el('span', 'ed-ico'); icon.append(ico(iconName || 'save'));
   const tt = el('div', 'ed-title'); tt.append(el('b', null, heading), el('span', null, sub));
   const x = iconBtn('close', T('close')); x.type = 'button'; x.addEventListener('click', closeEditor);
   head.append(icon, tt, x);
   const filter = el('input', 'pk-filter'); filter.placeholder = T('pickFilter'); filter.spellcheck = false; filter.setAttribute('aria-label', T('pickFilter'));
   const list = el('div', 'pk-list'); list.setAttribute('role', 'listbox');
-  const foot = el('div', 'ed-foot'); foot.append(el('span', null, T('pickKeys')), el('span', null, T('footEsc')));
+  const foot = el('div', 'ed-foot'); foot.append(el('span', null, keysLabel || T('pickKeys')), el('span', null, T('footEsc')));
   card.append(head, filter, list, foot); wrap.append(card); document.body.append(wrap);
 
   let all = [], rows = [], cur = 0;
@@ -865,7 +869,7 @@ function pickFolder({ heading, sub, favorites, onPick }) {
     list.replaceChildren(); rows = [];
     const name = filter.value.trim();
     const opts = [...shown];
-    if (name && !all.some((o) => o.kind === 'folder' && fold(o.title) === fold(name))) opts.push({ kind: 'new', title: name, label: T('pickNewNamed', name) });
+    if (allowNew && name && !all.some((o) => o.kind === 'folder' && fold(o.title) === fold(name))) opts.push({ kind: 'new', title: name, label: T('pickNewNamed', name) });
     for (const o of opts) {
       const r = el('div', 'row pk-row' + (o.depth ? ' sub' : '')); r.setAttribute('role', 'option');
       r.style.paddingLeft = 8 + (words.length ? 0 : o.depth || 0) * 16 + 'px';
@@ -883,14 +887,14 @@ function pickFolder({ heading, sub, favorites, onPick }) {
     if (favorites) all.push({ kind: 'fav', id: BAR_ID, title: T('favorites'), path: T('favorites'), depth: 0 });
     const walk = (n, depth, path) => {
       for (const c of n.children || []) {
-        if (c.url) continue;
+        if (c.url || exclude?.has(c.id)) continue;
         const p = [...path, c.title];
         all.push({ kind: 'folder', id: c.id, title: c.title, path: p.join(' › '), depth });
         walk(c, depth + 1, p);
       }
     };
     walk(bar, 0, []);
-    all.push({ kind: 'new', label: T('pickNew') });
+    if (allowNew) all.push({ kind: 'new', label: T('pickNew') });
     draw();
   });
   filter.addEventListener('input', draw);
@@ -902,6 +906,48 @@ function pickFolder({ heading, sub, favorites, onPick }) {
   });
   wrap.addEventListener('mousedown', (e) => { if (e.target === wrap) closeEditor(); });
   filter.focus();
+}
+/* A folder and everything inside it, so Move can refuse dropping a folder into itself. */
+async function blockedMoveTargets(ids) {
+  const block = new Set(ids);
+  for (const id of ids) {
+    try {
+      const [n] = await chrome.bookmarks.getSubTree(id);
+      if (n.url) continue;
+      const walk = (node) => { block.add(node.id); for (const c of node.children || []) walk(c); };
+      walk(n);
+    } catch {}
+  }
+  return block;
+}
+/* Right-click Move: the same folder picker as Save to…. A folder moves with its contents. */
+async function moveBookmarks(ids) {
+  const nodes = [];
+  for (const id of ids) { try { nodes.push((await chrome.bookmarks.get(id))[0]); } catch {} }
+  if (!nodes.length) return;
+  const anyFolder = nodes.some((n) => !n.url);
+  const block = await blockedMoveTargets(nodes.map((n) => n.id));
+  const name = nodes.length > 1 ? T('nItems', nodes.length) : (nodes[0].title || (nodes[0].url ? host(nodes[0].url) : T('folderNamePh')));
+  pickFolder({
+    heading: T('menuMove'),
+    sub: anyFolder ? name + ' · ' + T('moveWithContents') : name,
+    favorites: !anyFolder,
+    exclude: block,
+    iconName: 'move',
+    keysLabel: T('pickKeysMove'),
+    onPick: async (target) => {
+      let parentId = target.id;
+      if (target.kind === 'new') {
+        const f = await chrome.bookmarks.create({ parentId: BAR_ID, title: target.title || T('newCollectionName') });
+        parentId = f.id; state.space = f.id; save();
+      }
+      if (target.kind === 'fav') parentId = BAR_ID;
+      if (block.has(parentId)) { toast(T('toastCantMove')); return; }
+      clearSelection();
+      await placeAt({ kind: 'bm', id: nodes[0].id, ids: nodes.map((n) => n.id), folder: anyFolder }, parentId);
+      if (parentId !== BAR_ID) revealFolder(parentId);
+    },
+  });
 }
 /* Save tabs where the user picked: a folder, Favorites, or a new Collection. */
 async function saveTabsTo(tabs, target) {
