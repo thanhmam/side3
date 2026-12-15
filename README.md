@@ -64,7 +64,7 @@ Side3 does not collect, send or sell any data. Everything stays in your browser.
 | `tabs`, `tabGroups` | List, switch, reorder and close your tabs and groups |
 | `bookmarks` | Show and edit Favorites and Collections |
 | `favicon` | Show site icons |
-| `storage` | Remember the selected Collection and open folders, your bookmark keywords (synced with your Chrome account) and how often you open bookmarks (this device only) |
+| `storage` | Remember the selected Collection and open folders, your bookmark keywords (synced with your Chrome account) how often you open bookmarks and the icon address each open tab shows (both this device only) |
 | `history` (optional) | Only if you turn on history search, open the History screen, or tidy asleep bookmarks: read matching pages on this device |
 | `sessions` (optional) | Only if you open Recently closed: list and restore tabs and windows Chrome remembers, including other signed-in devices |
 | `readingList` (optional) | Only if you open Read later or choose Read later on a tab: read and change Chrome's reading list |

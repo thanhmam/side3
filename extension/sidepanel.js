@@ -66,12 +66,63 @@ function iconBtn(name, label, { on = false, filled = false } = {}) {
   b.append(ico(name, null, filled)); return b;
 }
 
-const favicon = (url, size = 32) => {
+const chromeIcon = (url, size = 32) => {
   const u = new URL(chrome.runtime.getURL('/_favicon/'));
   u.searchParams.set('pageUrl', url); u.searchParams.set('size', String(size));
   return u.toString();
 };
-const img = (src) => { const i = el('img', 'fav'); i.src = src; i.alt = ''; i.loading = 'lazy'; return i; };
+/* Bookmark icons. Chrome's _favicon only knows URLs it has opened letter for letter: a Sheets link shared
+   as ?usp=sharing or #gid=0, or a doc never opened on this device, gets a grey globe. So Side3 remembers
+   the icon each tab shows, per page (no query, no hash), and for a page it hasn't seen uses the icon most
+   pages of the same app show: host + first path part, so docs.google.com/spreadsheets and /document
+   keep their own. */
+let tabIcons = {};   // local: page key → [favIconUrl, last seen], at most 3000
+let tabIconsTimer = null, appIcons = null;
+const pageKey = (url) => { try { const u = new URL(url); return /^https?:$/.test(u.protocol) ? u.host + u.pathname.replace(/\/$/, '') : ''; } catch { return ''; } };
+const appOf = (key) => { const [h, first = ''] = key.split('/'); return h + '/' + first; };
+function appIcon(app) {
+  if (!appIcons) { // an app's icon = the one at least 2 in 3 of its known pages show (a site with an icon per page has none)
+    const tally = {};
+    for (const [k, [icon]] of Object.entries(tabIcons)) { const a = (tally[appOf(k)] ||= {}); a[icon] = (a[icon] || 0) + 1; }
+    appIcons = {};
+    for (const [a, counts] of Object.entries(tally)) {
+      const all = Object.values(counts).reduce((s, n) => s + n, 0);
+      const [icon, n] = Object.entries(counts).sort((x, y) => y[1] - x[1])[0];
+      if (n * 3 >= all * 2) appIcons[a] = icon;
+    }
+  }
+  return appIcons[app];
+}
+function favicon(url, size = 32) {
+  const k = pageKey(url);
+  return (k && (tabIcons[k]?.[0] || appIcon(appOf(k)))) || chromeIcon(url, size);
+}
+/* Remember a tab's icon. Returns true when it is new, so bookmark icons can be repainted. */
+function noteIcon(t) {
+  const icon = t.favIconUrl, k = pageKey(t.url);
+  if (!k || !icon || icon.length > 4096 || !/^(https?:|data:image\/)/.test(icon)) return false;
+  const cur = tabIcons[k], now = Date.now();
+  if (cur && cur[0] === icon && now - cur[1] < 864e5) return false; // same icon: refresh its date once a day
+  tabIcons[k] = [icon, now]; appIcons = null;
+  const keys = Object.keys(tabIcons);
+  if (keys.length > 3000) {
+    keys.sort((a, b) => tabIcons[a][1] - tabIcons[b][1]);
+    for (let i = 0; i < keys.length - 3000; i++) delete tabIcons[keys[i]];
+  }
+  if (!tabIconsTimer) tabIconsTimer = setTimeout(async () => { tabIconsTimer = null; try { await chrome.storage.local.set({ tabIcons }); } catch {} }, 1000);
+  return !cur || cur[0] !== icon;
+}
+/* A remembered icon that fails to load (offline, moved) falls back to Chrome's. */
+const img = (src, page) => {
+  const i = el('img', 'fav'); i.src = src; i.alt = ''; i.loading = 'lazy';
+  if (page) i.addEventListener('error', () => { const c = chromeIcon(page); if (i.src !== c) i.src = c; });
+  return i;
+};
+/* Tabs taught Side3 new icons: swap them into the bookmarks already drawn. */
+function repaintIcons() {
+  document.querySelectorAll('#space .row[data-url] > img.fav').forEach((i) => { const s = favicon(i.parentNode.dataset.url); if (i.src !== s) i.src = s; });
+  document.querySelectorAll('#favs .fav-tile[data-url] > img').forEach((i) => { const s = favicon(i.parentNode.dataset.url, 64); if (i.src !== s) i.src = s; });
+}
 const host = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
 const norm = (url) => (url || '').replace(/#.*$/, '').replace(/\/$/, '');
 /* How often a bookmark is opened from Side3. At most one write a second, 3000 URLs kept. */
@@ -142,6 +193,7 @@ async function renderBookmarks() {
     const t = el('button', 'fav-tile' + (favOpen(b.url) ? ' open' : '')); t.dataset.url = b.url;
     t.title = T('favTileTip', b.title || host(b.url)); t.setAttribute('aria-label', b.title || host(b.url));
     const i = el('img'); i.src = favicon(b.url, 64); i.alt = ''; t.append(i, el('span', 'dot'));
+    i.addEventListener('error', () => { const c = chromeIcon(b.url, 64); if (i.src !== c) i.src = c; });
     t.addEventListener('click', clickOpen(b.url)); t.addEventListener('auxclick', clickOpen(b.url));
     onEdit(t, b);
     dragSource(t, () => ({ kind: 'bm', id: b.id, folder: false, parentId: BAR_ID }));
@@ -316,7 +368,7 @@ function bmNode(n, depth = 1) {
   if (n.url) {
     const r = el('div', 'row' + (openUrls.has(norm(n.url)) ? ' open-dot' : ''));
     r.title = n.url; r.dataset.url = n.url;
-    r.append(img(favicon(n.url)), el('span', 't', n.title || host(n.url)), el('span', 'sub', host(n.url)), editActs(n));
+    r.append(img(favicon(n.url), n.url), el('span', 't', n.title || host(n.url)), el('span', 'sub', host(n.url)), editActs(n));
     selectable(r, n); r.setAttribute('aria-level', depth);
     r.addEventListener('click', clickOpen(n.url)); r.addEventListener('auxclick', clickOpen(n.url));
     onEdit(r, n);
@@ -486,7 +538,7 @@ function openEditor(n) {
 
   const head = el('div', 'ed-head');
   const icon = el('span', 'ed-ico');
-  if (isLink) icon.append(img(favicon(n.url, 64))); else icon.append(ico('folder'));
+  if (isLink) icon.append(img(favicon(n.url, 64), n.url)); else icon.append(ico('folder'));
   const tt = el('div', 'ed-title');
   const heading = T(isFav ? 'editFavorite' : isLink ? 'editBookmark' : isCol ? 'renameCollection' : 'renameFolder');
   const sub = isFav ? T('favSub') : isLink ? host(n.url) : isCol ? T('colSub') : T('folderSub');
@@ -710,6 +762,7 @@ let tabAnchor = null;
 let dupExtra = [];            // tabs that repeat a page already open in another tab
 async function renderTabs() {
   const tabs = await chrome.tabs.query({ windowId: winId });
+  if (tabs.map(noteIcon).some(Boolean)) repaintIcons();
   const groups = Object.fromEntries((await chrome.tabGroups.query({ windowId: winId })).map((g) => [g.id, g]));
   tabsNow = tabs; groupsNow = groups;
   openUrls = new Set(tabs.map((t) => norm(t.url)));
@@ -738,7 +791,7 @@ async function renderTabs() {
   for (const t of tabs) {
     if (t.pinned) {
       const p = el('button', 'pin' + (t.active ? ' active' : '') + (t.discarded ? ' asleep' : '')); p.title = t.title; p.setAttribute('aria-label', t.title);
-      p.append(img(t.favIconUrl || favicon(t.url)));
+      p.append(img(t.favIconUrl || favicon(t.url), t.url));
       p.addEventListener('click', () => chrome.tabs.update(t.id, { active: true }));
       pinned.append(p); continue;
     }
@@ -1087,7 +1140,7 @@ function tabRow(t, dups) {
   const r = el('div', 'row' + (t.active ? ' active' : '') + (isFav || inSpace ? ' is-pinned' : '') + (t.discarded ? ' asleep' : ''));
   r.dataset.tid = t.id;
   r.title = t.discarded ? T('asleepTip', t.url) : t.url;
-  r.append(img(t.favIconUrl || favicon(t.url)), el('span', 't', t.title || host(t.url)));
+  r.append(img(t.favIconUrl || favicon(t.url), t.url), el('span', 't', t.title || host(t.url)));
   if (t.discarded) { const z = el('span', 'zz'); z.append(ico('moon')); z.title = T('asleep'); r.append(z); }
   if (dups) { const b = el('span', 'dup', '×' + dups); b.title = T('dupTip', dups); r.append(b); }
   const acts = el('span', 'acts');
@@ -1502,14 +1555,14 @@ async function search(text) {
     const tt = el('span', 't', title);
     tt.append(el('div', 'path', kw.url.includes('%s') ? kw.target.replace(/^https?:\/\//, '') : (kwBm.path || host(kwBm.url))));
     const pill = el('span', 'kw-pill'); pill.append(ico('key'), document.createTextNode(kw.keyword));
-    r.append(img(favicon(kwBm.url)), tt, pill, el('kbd', 'kbd-pill', '↵'));
+    r.append(img(favicon(kwBm.url), kwBm.url), tt, pill, el('kbd', 'kbd-pill', '↵'));
     bindResult(box, r, (opts) => { noteOpen(kwBm.url); openUrl(kw.target, { background: !!opts?.background }); clearSearch(); }, { kw: true, kwTitle: title });
   }
   if ((!scope || scope === 'tab') && tabHits.length) {
     box.append(el('h4', null, T('openTabs')));
     for (const { it: { t }, hits } of tabHits) {
       const r = el('div', 'row');
-      r.append(img(t.favIconUrl || favicon(t.url || t.pendingUrl)), marked(t.title || host(t.url), hits), el('span', 'sub', T('resSwitch')));
+      r.append(img(t.favIconUrl || favicon(t.url || t.pendingUrl), t.url || t.pendingUrl), marked(t.title || host(t.url), hits), el('span', 'sub', T('resSwitch')));
       bindResult(box, r, (opts) => { if (!opts?.background) chrome.tabs.update(t.id, { active: true }); clearSearch(); });
     }
   }
@@ -1527,7 +1580,7 @@ async function search(text) {
         const c = el('div', 'row two in-folder');
         const ct = marked(b.title || host(b.url), b.title ? hits : []);
         ct.append(el('div', 'path', host(b.url)));
-        c.append(img(favicon(b.url)), ct);
+        c.append(img(favicon(b.url), b.url), ct);
         bindResult(box, c, (opts) => { noteOpen(b.url); openUrl(b.url, { background: !!opts?.background }); clearSearch(); });
       }
     }
@@ -1535,7 +1588,7 @@ async function search(text) {
       const r = el('div', 'row two');
       const tt = marked(b.title || host(b.url), b.title ? hits : []);
       tt.append(el('div', 'path', b.path || host(b.url)));
-      r.append(img(favicon(b.url)), tt);
+      r.append(img(favicon(b.url), b.url), tt);
       bindResult(box, r, (opts) => { noteOpen(b.url); openUrl(b.url, { background: !!opts?.background }); clearSearch(); });
     }
   }
@@ -1546,7 +1599,7 @@ async function search(text) {
       const r = el('div', 'row two');
       const tt = marked(h.title || host(h.url), h.title ? hits : []);
       tt.append(el('div', 'path', histLine(h)));
-      r.append(img(favicon(h.url)), tt);
+      r.append(img(favicon(h.url), h.url), tt);
       bindResult(box, r, (opts) => { noteOpen(h.url); openUrl(h.url, { background: !!opts?.background }); clearSearch(); });
     }
   }
@@ -1899,7 +1952,7 @@ function libLink(url, title, sub, acts, extra) {
   const r = el('div', 'row two' + (extra || ''));
   const tt = el('span', 't', title || host(url));
   if (sub) tt.append(el('div', 'path', sub));
-  r.append(img(favicon(url)), tt);
+  r.append(img(favicon(url), url), tt);
   if (acts?.length) {
     const box = el('span', 'acts');
     for (const a of acts) {
@@ -2141,6 +2194,7 @@ async function init() {
   introSeen = !!(await chrome.storage.local.get('introSeen')).introSeen;
   try { keywords = (await chrome.storage.sync.get('keywords')).keywords || {}; } catch { keywords = {}; }
   try { opens = (await chrome.storage.local.get('opens')).opens || {}; } catch { opens = {}; }
+  try { tabIcons = (await chrome.storage.local.get('tabIcons')).tabIcons || {}; } catch { tabIcons = {}; }
   chrome.storage.onChanged.addListener((ch, area) => { if (area === 'sync' && ch.keywords) keywords = ch.keywords.newValue || {}; });
   winId = (await chrome.windows.getCurrent()).id;
   connectPanel();
@@ -2148,6 +2202,8 @@ async function init() {
   await renderTabs(); await renderBookmarks(); await renderTabs();
 
   for (const ev of ['onCreated', 'onRemoved', 'onUpdated', 'onActivated', 'onMoved', 'onAttached', 'onDetached']) chrome.tabs[ev].addListener(refreshTabs);
+  // tabs in other windows teach icons too
+  chrome.tabs.onUpdated.addListener((id, info, tab) => { if (info.favIconUrl && tab.windowId !== winId && noteIcon(tab)) repaintIcons(); });
   for (const ev of ['onCreated', 'onRemoved', 'onUpdated', 'onMoved']) chrome.tabGroups[ev].addListener(refreshTabs);
   for (const ev of ['onCreated', 'onRemoved', 'onChanged', 'onMoved', 'onChildrenReordered']) chrome.bookmarks[ev].addListener(refresh);
   for (const ev of ['onAdded', 'onRemoved']) chrome.permissions?.[ev]?.addListener(() => { histOK = null; clearHistCache(); if (libOn) renderLibrary(); else if ($('#q').value || chips.scope || chips.time) search($('#q').value); });
