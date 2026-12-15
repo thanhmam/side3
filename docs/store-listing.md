@@ -1,6 +1,6 @@
-# Chrome Web Store listing — Side3 1.9.1
+# Chrome Web Store listing — Side3 1.9.2
 
-Paste these into the dashboard when you upload `side3-1.9.1.zip`. The short summary is also the extension description in `manifest.json` (132 characters max). The name is unchanged from 1.6.3.
+Paste these into the dashboard when you upload `side3-1.9.2.zip` (built with `git archive --format=zip -o dist/side3-1.9.2.zip v1.9.2:extension`). The short summary is also the extension description in `manifest.json` (132 characters max). The name is unchanged from 1.6.3, and the permissions are unchanged from 1.9.0, so updating asks users nothing.
 
 ## Name
 
@@ -29,6 +29,7 @@ New in 1.9
 - Right-click a bookmark or folder and choose Move to…. Pick the Collection or folder. A folder takes everything inside it.
 - Tidy a Collection: sort it for real, copy it as Markdown, merge duplicate links, delete empty folders, and move pages you have not opened in 3 months into a folder named 99 Archive. One Undo puts the tidy back.
 - A clock beside search opens History (the last 90 days Chrome keeps), Recently closed, and Read later. Chrome asks for those permissions only when you open the section.
+- Bookmarks to Google Docs, Sheets and similar pages show their own icon, even a link you have not opened on this device.
 
 What it does
 
@@ -43,6 +44,8 @@ History older than about 90 days is deleted by Chrome itself. There is no settin
 
 Privacy: Side3 does not collect, send or sell any data. History, recently closed tabs and the reading list are optional. Updating does not ask for them. You can turn each one off in chrome://extensions.
 
+Free and open source: github.com/thanhmam/side3
+
 ## Detailed description — Tiếng Việt
 
 Side3 là thanh bên cho tab và bookmark bạn đang có, nằm trong side panel của Chrome. Không tài khoản, không gì rời khỏi trình duyệt.
@@ -54,6 +57,7 @@ Mới trong 1.9
 - Chuột phải bookmark hoặc thư mục rồi chọn Chuyển tới…. Chọn Collection hoặc thư mục. Cả nội dung thư mục đi theo.
 - Dọn Collection: sắp xếp thật trong Bookmarks, copy thành Markdown, gộp link trùng, xoá thư mục rỗng, và chuyển trang không mở trong 3 tháng vào thư mục 99 Archive. Một lần Hoàn tác trả lại cả lần dọn.
 - Nút đồng hồ cạnh ô tìm mở Lịch sử (90 ngày Chrome còn giữ), Vừa đóng, và Đọc sau. Chrome chỉ hỏi quyền khi bạn mở mục đó.
+- Bookmark tới Google Docs, Sheets và các trang tương tự hiện đúng icon, kể cả link bạn chưa mở trên máy này.
 
 Side3 làm được gì
 
@@ -68,17 +72,38 @@ Lịch sử cũ hơn khoảng 90 ngày do Chrome tự xoá. Không có mục cà
 
 Quyền riêng tư: Side3 không thu thập, không gửi, không bán dữ liệu. Lịch sử, tab vừa đóng và danh sách đọc là quyền tuỳ chọn. Cập nhật không hỏi những quyền này. Tắt từng quyền trong chrome://extensions.
 
+Miễn phí, mã nguồn mở: github.com/thanhmam/side3
+
 ## What to paste as the version notes
 
-Shipped since 1.6.3.
+Shipped since 1.6.3. If the store already has 1.9.1, only the 1.9.2 line is new.
 
 - 1.7 — Search ranks pages you open often and recently. @ scopes and time words become tags in the box. Bookmark keywords open on Enter. Folder results show the full path.
 - 1.8 — Sort, Copy as Markdown, and Tidy (duplicates, empty folders, asleep pages moved to 99 Archive, one Undo).
 - 1.9 — History, Recently closed and Read later. Optional permissions, asked only when you open that section.
 - 1.9.1 — Right-click Move to… for a bookmark or folder. A folder moves with its contents.
+- 1.9.2 — Bookmarks to Google Docs, Sheets and similar pages show their own icon. Side3 remembers the icon each open tab shows (stored locally, never sent) and uses it for bookmarks Chrome's favicon cache does not match. No new permissions.
 
-## Permission justification (if the review form asks)
+## Privacy practices
 
-- history: optional. Used only after the user turns on history search, opens the History screen, or tidies asleep bookmarks. Read on this device to show and filter pages. Never stored or sent.
-- sessions: optional. Used only after the user opens Recently closed and clicks Allow. Lists and restores tabs and windows Chrome already remembers, including other signed-in devices. Never sent.
-- readingList: optional. Used only after the user opens Read later, or chooses Read later on a tab, and clicks Allow. Reads and changes Chrome's reading list. Never sent.
+Single purpose:
+
+Side3 shows the user's open tabs and bookmarks in Chrome's side panel, so they can find, open and organize them in one place.
+
+Permission justification, one field per permission:
+
+- sidePanel: Side3's whole interface is a page in Chrome's side panel.
+- tabs: To list the open tabs of the window with their titles, addresses and icons, and to switch to, close, reorder, sleep (discard) or save them as bookmarks when the user asks.
+- tabGroups: To show Chrome's tab groups as cards in the list, collapse them, and save, sleep, ungroup or close a group when the user asks.
+- bookmarks: To show the links on the Bookmarks Bar as Favorites and its folders as Collections, and to open, create, rename, move, sort, tidy and delete bookmarks when the user asks.
+- favicon: To show each website's icon next to its tab or bookmark, from Chrome's favicon cache.
+- storage: To remember the selected Collection and expanded folders, the keywords the user gives bookmarks, how often bookmarks are opened from Side3, and the icon address each open tab shows. Kept in chrome.storage; never sent anywhere.
+- history: Optional. Used only after the user turns on history search, opens the History screen, or tidies asleep bookmarks, and approves Chrome's prompt. Read on this device to show and filter pages. Never stored or sent.
+- sessions: Optional. Used only after the user opens Recently closed and clicks Allow. Lists and restores tabs and windows Chrome already remembers, including other signed-in devices. Never sent.
+- readingList: Optional. Used only after the user opens Read later, or chooses Read later on a tab, and clicks Allow. Reads and changes Chrome's reading list. Never sent.
+
+Remote code: No, I am not using remote code.
+
+Data usage: tick no data type, and tick all three certifications.
+
+Privacy policy: the same text as [privacy-policy.html](privacy-policy.html) (updated December 15, 2026), published at https://claude.ai/artifact/LJHziEi3Uaax6i2LVHAzw2.
