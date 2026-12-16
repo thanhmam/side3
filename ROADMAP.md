@@ -62,6 +62,16 @@ A tab event (a page loading, a title changing) rebuilt the whole bookmark tree, 
 - A count shows only when it went up since you last looked, so old unread mail stays quiet.
 - Noticed by the background worker, so it works while the panel is closed. Off per site (right-click) or for all (⋯). No new permissions.
 
+## 1.10.1 — Two Bookmarks Bars ✅
+
+Chrome can keep two Bookmarks Bars: one in the Google Account (`syncing: true`) and one only on this computer. Side3 used to read only the folder with id `1`.
+
+- The account bar is the main bar. The local bar is shown after it when both exist. One bar, which is most people, looks the same as before.
+- Favorites and Collections from both bars are listed, main first. A local item has a laptop icon and its tooltip says it is only on this computer.
+- New Collections, Favorites, Save to… and 99 Archive go to the account bar. Dragging reorders inside the item's own bar. Dropping a tab on Favorites adds it to the account bar.
+- Right-click a local Favorite or Collection to move it to the Google Account. Undo puts it back.
+- The first time both bars have bookmarks, a note explains this. Dismissing it is remembered on this device. No new permissions.
+
 ## AI 💭 still being decided
 
 On-device only (Chrome's built-in Gemini Nano through the Prompt and Summarizer APIs): no key, no cost, nothing leaves the computer, so the privacy policy stays true. It only runs on capable machines, so every AI feature must be optional.

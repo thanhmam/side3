@@ -12,10 +12,10 @@ Search without accents, tidy folders, reopen what you just closed, and read late
 ## Features
 
 - **Vertical tabs**: every open tab in a clean list. Pinned tabs show as icons and each tab group gets its own collapsible card in its color.
-- **Favorites**: links on your Bookmarks Bar become icon tiles at the top. Click ☆ on a tab to pin it, ★ to unpin.
+- **Favorites**: links on your Bookmarks Bar become icon tiles at the top. Click ☆ on a tab to pin it, ★ to unpin. If Chrome also keeps a bar only on this computer, those links show too, with a laptop icon, and a new pin goes to your Google Account.
 - **Unread badges**: when a Favorite or pinned tab gets a new message while you are elsewhere, its tile shows a red count (read from the site's title: WhatsApp, Messenger, Gmail…) or a dot when it changed in the background. Showing the tab clears it. Right-click to turn it off for a site.
-- **Collections**: folders on your Bookmarks Bar become Collections. Switch with one click, browse nested folders, click ＋ on a tab to save it (✓ to remove), or drag a tab onto a folder.
-- **Right-click menu**: New folder (on empty space, a folder, a bookmark or a Collection), Open, Open in background tab, Rename, Move to…, Delete. Move to… picks a Collection or folder; a folder takes everything inside it.
+- **Collections**: folders on your Bookmarks Bar become Collections. Switch with one click, browse nested folders, click ＋ on a tab to save it (✓ to remove), or drag a tab onto a folder. Folders on a local bar are included and marked the same way; a new Collection is saved to your account.
+- **Right-click menu**: New folder (on empty space, a folder, a bookmark or a Collection), Open, Open in background tab, Rename, Move to…, Move to your Google Account (a Favorite or Collection only on this computer), Delete. Move to… picks a Collection or folder; a folder takes everything inside it.
 - **Edit and delete in place**: right-click any bookmark, folder, Favorite or Collection to rename it, change its link or delete it. Hover a row for quick edit and delete buttons; every delete can be undone.
 - **Drag and drop**: reorder Favorites, Collections, bookmarks, folders and tabs. Drop onto a folder or Collection to move it inside; drop a tab onto Favorites or a folder to save it.
 - **Select several at once**: in a Collection, ⌘+click (Ctrl+click on Windows) picks bookmarks and folders, Shift+click picks a range. Drag any of them to move them all, or press Delete; right-click to open them all in background tabs.
@@ -65,7 +65,7 @@ Side3 does not collect, send or sell any data. Everything stays in your browser.
 | `tabs`, `tabGroups` | List, switch, reorder and close your tabs and groups |
 | `bookmarks` | Show and edit Favorites and Collections |
 | `favicon` | Show site icons |
-| `storage` | Remember the selected Collection and open folders, your bookmark keywords and the sites you turned unread badges off for (synced with your Chrome account), how often you open bookmarks and the icon address each open tab shows (this device only), and, while Chrome is open, which tabs have something new (memory only) |
+| `storage` | Remember the selected Collection and open folders, your bookmark keywords and the sites you turned unread badges off for (synced with your Chrome account), how often you open bookmarks and the icon address each open tab shows (this device only), whether you have seen the two-bookmarks-bars note (this device only), and, while Chrome is open, which tabs have something new (memory only) |
 | `history` (optional) | Only if you turn on history search, open the History screen, or tidy asleep bookmarks: read matching pages on this device |
 | `sessions` (optional) | Only if you open Recently closed: list and restore tabs and windows Chrome remembers, including other signed-in devices |
 | `readingList` (optional) | Only if you open Read later or choose Read later on a tab: read and change Chrome's reading list |
@@ -91,7 +91,7 @@ promo/            store screenshots (shots.js) and promo videos (render.js), bui
 
 ## Tests
 
-`node --test tests/`
+`node --test tests/query.test.js`
 
 ## Contributing
 
