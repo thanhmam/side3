@@ -564,5 +564,15 @@
  "libWindow": { "message": "Cửa sổ · $1 tab" },
  "libOther": { "message": "Máy khác" },
  "menuReadLater": { "message": "Đọc sau" },
- "toastReadAdded": { "message": "Đã lưu để đọc sau" }
+ "toastReadAdded": { "message": "Đã lưu để đọc sau" },
+ "actUnread": { "message": "$1 chưa đọc" },
+ "actNew": { "message": "Có cập nhật" },
+ "menuActOff": { "message": "Tắt thông báo cho trang này" },
+ "menuActOn": { "message": "Bật thông báo cho trang này" },
+ "menuActAllOff": { "message": "Tắt mọi thông báo chưa đọc" },
+ "menuActAllOn": { "message": "Bật thông báo chưa đọc" },
+ "toastActOff": { "message": "Đã tắt thông báo cho $1" },
+ "toastActOn": { "message": "Đã bật thông báo cho $1" },
+ "toastActAllOff": { "message": "Đã tắt thông báo chưa đọc" },
+ "toastActAllOn": { "message": "Đã bật thông báo chưa đọc" }
 }

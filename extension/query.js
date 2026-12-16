@@ -225,4 +225,22 @@ function emptyFolders(root) {
   return out;
 }
 
-if (typeof module !== 'undefined') module.exports = { fold, foldKeep, within1, wordScore, score, parseQuery, timeRange, boost, whenLabel, resolveKeyword, markdownTree, duplicateGroups, emptyFolders };
+/* Unread count a site puts in its title: "(3) WhatsApp", "[2] Chat", "Inbox (1,234) - … - Gmail", "3 unread", "5 chưa đọc".
+   strict: only a count at the start, for ordinary tabs whose titles hold numbers for other reasons.
+   Returns a number (99+ is 100) or null. */
+function parseCount(title, opts) {
+  const t = String(title || '').trim();
+  const num = (d, plus) => +String(d).replace(/[.,]/g, '') + (plus ? 1 : 0);
+  let m = t.match(/^[(\[]\s*(\d{1,4})(\+?)\s*[)\]]/);
+  if (m) return num(m[1], m[2]);
+  if (opts && opts.strict) return null;
+  m = t.match(/\((\d{1,3}(?:[.,]\d{3})*)(\+?)\)/); // 1–3 digits, so "Report (2026)" is not a count
+  if (m) return num(m[1], m[2]);
+  m = fold(t).match(/(?:^|\D)(\d{1,4})\+?\s+(?:unread|new|chua doc|moi)\b/);
+  return m ? +m[1] : null;
+}
+/* A title change that is only a running clock or a percentage ("12:04", "45%") is not news. */
+const NOISE = /\d{1,2}:\d{2}(?::\d{2})?|\d{1,3}(?:[.,]\d+)?\s?%/g;
+function isNoiseChange(a, b) { return String(a || '').replace(NOISE, '#') === String(b || '').replace(NOISE, '#'); }
+
+if (typeof module !== 'undefined') module.exports = { fold, foldKeep, within1, wordScore, score, parseQuery, timeRange, boost, whenLabel, resolveKeyword, markdownTree, duplicateGroups, emptyFolders, parseCount, isNoiseChange };

@@ -564,5 +564,15 @@
  "libWindow": { "message": "Window · $1 tabs" },
  "libOther": { "message": "Another device" },
  "menuReadLater": { "message": "Read later" },
- "toastReadAdded": { "message": "Saved to Read later" }
+ "toastReadAdded": { "message": "Saved to Read later" },
+ "actUnread": { "message": "$1 unread" },
+ "actNew": { "message": "New activity" },
+ "menuActOff": { "message": "Hide unread badges for this site" },
+ "menuActOn": { "message": "Show unread badges for this site" },
+ "menuActAllOff": { "message": "Turn off unread badges" },
+ "menuActAllOn": { "message": "Turn on unread badges" },
+ "toastActOff": { "message": "Badges off for $1" },
+ "toastActOn": { "message": "Badges on for $1" },
+ "toastActAllOff": { "message": "Unread badges off" },
+ "toastActAllOn": { "message": "Unread badges on" }
 }
