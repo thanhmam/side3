@@ -110,6 +110,10 @@ main::-webkit-scrollbar-thumb, .results::-webkit-scrollbar-thumb { background: v
 .chip .n { opacity: .6; margin-left: 3px; }
 .chip:hover { border-color: var(--muted); }
 .chip.on { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.fav-tile > .loc { position: absolute; left: 4px; bottom: 3px; color: var(--muted); display: flex; pointer-events: none; }
+.fav-tile > .loc svg { width: 11px; height: 11px; }
+.chip .loc { display: inline-flex; margin-right: 4px; color: inherit; vertical-align: middle; }
+.chip .loc svg { width: 12px; height: 12px; }
 
 /* ---------- tree card ---------- */
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 6px; }
@@ -203,7 +207,7 @@ main::-webkit-scrollbar-thumb, .results::-webkit-scrollbar-thumb { background: v
   padding: 16px; box-shadow: var(--shadow-pop); display: flex; flex-direction: column; gap: 12px; user-select: text;
 }
 .ed-head { display: flex; align-items: center; gap: 10px; }
-.ed-ico { width: 28px; height: 28px; border-radius: var(--r); background: var(--hover); display: grid; place-items: center; color: var(--muted); }
+.ed-ico { width: 28px; height: 28px; border-radius: var(--r); background: var(--hover); display: grid; place-items: center; color: var(--muted); flex: none; }
 .ed-ico img { width: 18px; height: 18px; border-radius: 4px; }
 .ed-ico svg { width: 16px; height: 16px; }
 .ed-title { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
@@ -292,6 +296,7 @@ main::-webkit-scrollbar-thumb, .results::-webkit-scrollbar-thumb { background: v
 .guide .g-btns .btn { justify-content: center; }
 
 /* ---------- first run (1.6.0) ---------- */
+#intro { display: flex; flex-direction: column; gap: 14px; }
 .intro { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
 .intro .ed-ico { color: var(--accent); background: var(--accent-soft); }
 .intro .ed-title span { white-space: normal; }
