@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { fold, parseQuery, timeRange, boost, whenLabel, resolveKeyword, markdownTree, duplicateGroups, emptyFolders, parseCount, isNoiseChange } = require('../extension/query.js');
+const { fold, parseQuery, timeRange, boost, whenLabel, resolveKeyword, markdownTree, duplicateGroups, emptyFolders, parseCount, isNoiseChange, pickBars } = require('../extension/query.js');
 
 test('folding Vietnamese', () => {
   assert.equal(fold('Kế hoạch'), 'ke hoach');
@@ -206,4 +206,16 @@ test('isNoiseChange ignores clocks and percentages only', () => {
   assert.equal(isNoiseChange('Uploading 45%', 'Uploading 46%'), true);
   assert.equal(isNoiseChange('Messenger', 'Lan sent you a message'), false);
   assert.equal(isNoiseChange('(1) Chat', '(2) Chat'), false);
+});
+
+test('pickBars: account bar, local bar, old Chrome', () => {
+  assert.deepEqual(pickBars([{ id: '1' }, { id: '2' }]), { main: '1', local: null });
+  assert.deepEqual(pickBars([{ id: '1', folderType: 'bookmarks-bar', syncing: false }]), { main: '1', local: null });
+  assert.deepEqual(pickBars([
+    { id: '1', folderType: 'bookmarks-bar', syncing: false },
+    { id: '7', folderType: 'bookmarks-bar', syncing: true },
+    { id: '2', folderType: 'other' },
+  ]), { main: '7', local: '1' });
+  assert.deepEqual(pickBars([{ id: '7', folderType: 'bookmarks-bar', syncing: true }]), { main: '7', local: null });
+  assert.deepEqual(pickBars([]), { main: '1', local: null });
 });
