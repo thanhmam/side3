@@ -13,6 +13,8 @@
   --accent-ring: rgba(91, 91, 214, .15);
   --danger: #C9373C;
   --danger-soft: rgba(229, 72, 77, .08);
+  --badge: #D93036;       /* unread count, same in dark: white text stays 4.7:1 */
+  --badge-ink: #FFFFFF;
   --tip: #17181C;
   --tip-ink: #FFFFFF;
   --shadow-1: 0 1px 2px rgba(16, 18, 24, .06);
@@ -359,4 +361,16 @@ main::-webkit-scrollbar-thumb, .results::-webkit-scrollbar-thumb { background: v
 .lib-host { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 8px; color: var(--muted); font-size: var(--fs-sm); }
 .lib-host .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: var(--ink); }
 .library .row.read .t { color: var(--muted); font-weight: 400; }
+
+/* ---------- news on tabs: unread counts and new-activity dots (1.10) ---------- */
+.fav-tile, .pin { position: relative; }
+.act-badge {
+  flex: none; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+  background: var(--badge); color: var(--badge-ink); font-size: 10px; font-weight: 600; line-height: 16px;
+  text-align: center; font-variant-numeric: tabular-nums;
+}
+.act-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+/* on a tile: the top-right corner, cut out from the tile by a ring of the panel's background */
+.fav-tile > .act, .pin > .act { position: absolute; top: -5px; right: -5px; box-shadow: 0 0 0 2px var(--bg); pointer-events: none; }
+.fav-tile > .act-dot, .pin > .act-dot { top: -3px; right: -3px; }
 

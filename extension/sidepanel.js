@@ -22,6 +22,8 @@ let opens = {};    // local: norm(url) → [count, lastTs], this device only
 let opensTimer = null, opensDirty = false;
 let isMac = false;
 let libOn = false, libTab = 'hist', libSeq = 0;
+let tabAct = {};                     // session, kept by background.js: what each tab has that you haven't seen (1.10)
+let actOff = {}, actAllOff = false;  // sync: sites whose badges are off, or all off
 
 /* Stroke icons (static markup, never user data). */
 const ICONS = {
@@ -51,6 +53,8 @@ const ICONS = {
   key: '<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16 7l3 3"/>',
   sort: '<path d="M8 7v10M5 14l3 3 3-3M16 17V7M13 10l3-3 3 3"/>',
   move: '<path d="M5 12h11M12 7l5 5-5 5"/>',
+  bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  bellOff: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M3 3l18 18"/>',
 };
 function ico(name, cls, filled) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -101,6 +105,11 @@ function favicon(url, size = 32) {
 function noteIcon(t) {
   const icon = t.favIconUrl, k = pageKey(t.url);
   if (!k || !icon || icon.length > 4096 || !/^(https?:|data:image\/)/.test(icon)) return false;
+  // A favicon wearing an unread badge is not the site's icon: skip a tab with news, or whose icon just changed
+  // in the background (background.js may not have said so yet), or an icon named like a badge.
+  const a = tabAct[t.id];
+  const moved = a && !t.active && a.i && icon !== a.i && Date.now() >= (a.r || 0);
+  if (moved || (a && (a.f || (parseCount(a.t) || 0) > (a.s || 0))) || /unread|badge|notif/i.test(icon)) return false;
   const cur = tabIcons[k], now = Date.now();
   if (cur && cur[0] === icon && now - cur[1] < 864e5) return false; // same icon: refresh its date once a day
   tabIcons[k] = [icon, now]; appIcons = null;
@@ -224,6 +233,7 @@ async function renderBookmarks() {
   $('#favs').replaceChildren(fv); $('#favCount').textContent = favs.length || '';
   $('#spaces').replaceChildren(nav); $('#space').replaceChildren(box);
   paintSelection();
+  paintActivity();
   renderIntro(spaces.length);
 }
 
@@ -490,6 +500,7 @@ function menuFor(n) {
     items.push({ icon: 'edit', label: T(isFav ? 'editFavorite' : 'editLink'), fn: () => openEditor(n) });
     if (!isFav) items.push({ icon: 'folderAdd', label: T('newFolder'), fn: () => newFolder(n.parentId, n.index + 1) });
     items.push({ icon: 'move', label: T('menuMove'), fn: () => moveBookmarks([n.id]) });
+    if (isFav) items.push(actItem(n.url));
   } else {
     items.push({ icon: 'folderAdd', label: T(isCol ? 'newFolderInCol' : 'newFolderInside'), fn: () => (isCol ? (state.space = n.id, newFolder(n.id)) : newFolder(n.id)) });
     items.push({ icon: 'edit', label: T(isCol ? 'renameCollection' : 'renameFolder'), fn: () => openEditor(n) });
@@ -791,8 +802,10 @@ async function renderTabs() {
   for (const t of tabs) {
     if (t.pinned) {
       const p = el('button', 'pin' + (t.active ? ' active' : '') + (t.discarded ? ' asleep' : '')); p.title = t.title; p.setAttribute('aria-label', t.title);
+      p.dataset.tid = t.id;
       p.append(img(t.favIconUrl || favicon(t.url), t.url));
       p.addEventListener('click', () => chrome.tabs.update(t.id, { active: true }));
+      p.addEventListener('contextmenu', (e) => { clearTabSel(); showMenu(e, menuForTab(t)); });
       pinned.append(p); continue;
     }
     const row = tabRow(t, dupCount.get(t.id));
@@ -813,6 +826,7 @@ async function renderTabs() {
     } else { curGroup = null; list.append(row); }
   }
   paintTabSel();
+  paintActivity();
 }
 
 /* ---------- Several tabs at once ---------- */
@@ -1060,6 +1074,7 @@ function menuForTab(t) {
   if (!t.active && !t.discarded) items.push({ icon: 'moon', label: T('menuSleep'), fn: () => sleepTabs([t]) });
   items.push({ icon: 'moon', label: T('menuSleepOthers'), fn: sleepOthers });
   if (dupExtra.length) items.push({ icon: 'copy', label: T('closeDupsN', dupExtra.length), fn: () => closeTabsWithUndo(dupExtra) });
+  if (t.pinned) items.push(actItem(t.url));
   items.push('-', { icon: 'close', label: T('closeTab'), danger: true, fn: () => chrome.tabs.remove(t.id) });
   return items;
 }
@@ -1078,7 +1093,68 @@ function tabsMenu(e) {
   if (dupExtra.length) items.push({ icon: 'copy', label: T('closeDupsN', dupExtra.length), fn: () => closeTabsWithUndo(dupExtra) });
   items.push({ icon: 'moon', label: T('menuSleepOthers'), fn: sleepOthers });
   items.push({ icon: 'folderAdd', label: T('menuTabsToCol'), fn: tabsToCollection });
+  items.push({ icon: actAllOff ? 'bell' : 'bellOff', label: T(actAllOff ? 'menuActAllOn' : 'menuActAllOff'), fn: async () => {
+    actAllOff = !actAllOff;
+    try { await chrome.storage.sync.set({ actAllOff }); } catch {}
+    toast(T(actAllOff ? 'toastActAllOff' : 'toastActAllOn')); paintActivity();
+  } });
   showMenu(e, items);
+}
+
+/* ---------- News on tabs: unread counts and new-activity dots (1.10) ----------
+   background.js keeps, per tab, the title and the count you last saw. A count shows when it went up since;
+   a dot (Favorites and pinned tabs only) when the title or favicon changed in the background. */
+function actOf(t, loose) {
+  const a = t && tabAct[t.id];
+  if (!a || actAllOff || actOff[host(t.url)]) return null;
+  const c = parseCount(a.t, { strict: !loose }); // ordinary tabs: only a count at the start of the title
+  if (c && c > (a.s || 0)) return { n: c };
+  return loose && a.f ? { dot: true } : null;
+}
+/* The tabs a Favorite tile stands for: the same page, or any page of the site for a home-page Favorite. */
+function favTabs(url) {
+  let fu; try { fu = new URL(url); } catch { return []; }
+  const home = (fu.pathname === '/' || !fu.pathname) && !fu.search;
+  return tabsNow.filter((t) => {
+    if (norm(t.url) === norm(url)) return true;
+    try { return home && new URL(t.url).hostname === fu.hostname; } catch { return false; }
+  });
+}
+function setAct(node, info, tile) {
+  const key = info ? String(info.n || 'dot') : '';
+  const old = node.querySelector(':scope > .act');
+  if ((old ? old.dataset.k : '') === key) return;
+  old?.remove();
+  const text = info ? (info.n ? T('actUnread', info.n > 99 ? '99+' : info.n) : T('actNew')) : '';
+  if (tile) {
+    if (node.dataset.label == null) node.dataset.label = node.getAttribute('aria-label') || '';
+    node.setAttribute('aria-label', node.dataset.label + (text ? ' · ' + text : ''));
+  }
+  if (!info) return;
+  const b = el('span', 'act ' + (info.n ? 'act-badge' : 'act-dot'), info.n ? (info.n > 99 ? '99+' : String(info.n)) : null);
+  b.dataset.k = key; b.title = text;
+  if (!tile) b.setAttribute('aria-label', text);
+  const acts = !tile && node.querySelector(':scope > .acts');
+  if (acts) node.insertBefore(b, acts); else node.append(b);
+}
+function paintActivity() {
+  const byId = new Map(tabsNow.map((t) => [t.id, t]));
+  document.querySelectorAll('#favs .fav-tile[data-url]').forEach((tile) => {
+    let best = null;
+    for (const t of favTabs(tile.dataset.url)) { const x = actOf(t, true); if (x && (!best || (x.n || 0) > (best.n || 0))) best = x; }
+    setAct(tile, best, true);
+  });
+  document.querySelectorAll('#pinned .pin[data-tid]').forEach((p) => setAct(p, actOf(byId.get(+p.dataset.tid), true), true));
+  document.querySelectorAll('#tabs .row[data-tid]').forEach((r) => setAct(r, actOf(byId.get(+r.dataset.tid), false), false));
+}
+/* Right-click item on a Favorite or pinned tab: badges for this site on or off. */
+function actItem(url) {
+  const h = host(url), off = !!actOff[h];
+  return { icon: off ? 'bell' : 'bellOff', label: T(off ? 'menuActOn' : 'menuActOff'), fn: async () => {
+    if (off) delete actOff[h]; else actOff[h] = true;
+    try { await chrome.storage.sync.set({ actOff }); } catch {}
+    toast(T(off ? 'toastActOn' : 'toastActOff', h)); paintActivity();
+  } };
 }
 
 /* Pin = bookmark in the current Space (or a Favorite on the Bookmarks Bar).
@@ -2195,7 +2271,17 @@ async function init() {
   try { keywords = (await chrome.storage.sync.get('keywords')).keywords || {}; } catch { keywords = {}; }
   try { opens = (await chrome.storage.local.get('opens')).opens || {}; } catch { opens = {}; }
   try { tabIcons = (await chrome.storage.local.get('tabIcons')).tabIcons || {}; } catch { tabIcons = {}; }
-  chrome.storage.onChanged.addListener((ch, area) => { if (area === 'sync' && ch.keywords) keywords = ch.keywords.newValue || {}; });
+  try { tabAct = (await chrome.storage.session.get('activity')).activity || {}; } catch { tabAct = {}; }
+  try { const s = await chrome.storage.sync.get(['actOff', 'actAllOff']); actOff = s.actOff || {}; actAllOff = !!s.actAllOff; } catch {}
+  chrome.storage.onChanged.addListener((ch, area) => {
+    if (area === 'sync' && ch.keywords) keywords = ch.keywords.newValue || {};
+    if (area === 'sync' && (ch.actOff || ch.actAllOff)) {
+      if (ch.actOff) actOff = ch.actOff.newValue || {};
+      if (ch.actAllOff) actAllOff = !!ch.actAllOff.newValue;
+      paintActivity();
+    }
+    if (area === 'session' && ch.activity) { tabAct = ch.activity.newValue || {}; paintActivity(); }
+  });
   winId = (await chrome.windows.getCurrent()).id;
   connectPanel();
   chrome.runtime.onMessage.addListener((m) => { if (m && m.type === 'close-panel' && m.windowId === winId) window.close(); });
