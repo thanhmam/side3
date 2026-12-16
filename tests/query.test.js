@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { fold, parseQuery, timeRange, boost, whenLabel, resolveKeyword, markdownTree, duplicateGroups, emptyFolders } = require('../extension/query.js');
+const { fold, parseQuery, timeRange, boost, whenLabel, resolveKeyword, markdownTree, duplicateGroups, emptyFolders, parseCount, isNoiseChange } = require('../extension/query.js');
 
 test('folding Vietnamese', () => {
   assert.equal(fold('Kế hoạch'), 'ke hoach');
@@ -172,4 +172,38 @@ test('duplicateGroups keeps the earliest and emptyFolders skips nested empties',
     { id: 'full', children: [{ id: 'l', url: 'https://a.com' }, { id: 'e3', children: [] }] },
   ] };
   assert.deepEqual(emptyFolders(root).map((n) => n.id), ['e1', 'e3']);
+});
+
+test('parseCount reads the unread count sites put in their title', () => {
+  assert.equal(parseCount('(3) WhatsApp'), 3);
+  assert.equal(parseCount('(2) Messenger'), 2);
+  assert.equal(parseCount('[5] Chat'), 5);
+  assert.equal(parseCount('(1) Discord | #general | Team'), 1);
+  assert.equal(parseCount('Inbox (12) - me@example.com - Gmail'), 12);
+  assert.equal(parseCount('Inbox (1,234) - me@example.com - Gmail'), 1234);
+  assert.equal(parseCount('(99+) Facebook'), 100);
+  assert.equal(parseCount('3 unread messages'), 3);
+  assert.equal(parseCount('Zalo - 5 tin chưa đọc'), null);
+  assert.equal(parseCount('5 chưa đọc · Zalo'), 5);
+  assert.equal(parseCount('2 mới'), 2);
+  assert.equal(parseCount('(0) Messenger'), 0);
+  assert.equal(parseCount('WhatsApp'), null);
+  assert.equal(parseCount('Report (2026)'), null);
+  assert.equal(parseCount('Version (1.5) notes'), null);
+  assert.equal(parseCount(''), null);
+});
+
+test('parseCount strict only trusts a count at the start', () => {
+  assert.equal(parseCount('(4) WhatsApp', { strict: true }), 4);
+  assert.equal(parseCount('Inbox (12) - Gmail', { strict: true }), null);
+  assert.equal(parseCount('Episode (12) - Show', { strict: true }), null);
+  assert.equal(parseCount('3 unread', { strict: true }), null);
+});
+
+test('isNoiseChange ignores clocks and percentages only', () => {
+  assert.equal(isNoiseChange('Focus 12:04', 'Focus 12:05'), true);
+  assert.equal(isNoiseChange('05:23 - Pomodoro', '05:22 - Pomodoro'), true);
+  assert.equal(isNoiseChange('Uploading 45%', 'Uploading 46%'), true);
+  assert.equal(isNoiseChange('Messenger', 'Lan sent you a message'), false);
+  assert.equal(isNoiseChange('(1) Chat', '(2) Chat'), false);
 });
