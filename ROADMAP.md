@@ -56,6 +56,12 @@ A tab event (a page loading, a title changing) rebuilt the whole bookmark tree, 
 - Recently closed: up to 25 tabs and windows, plus other devices when sync is on. Optional `sessions` permission, asked the first time you open it.
 - Read later is Chrome's reading list. Optional `readingList` permission, asked the same way. Updating to 1.9 asks for nothing by itself.
 
+## 1.10.0 — Unread badges ✅
+
+- Like Arc: a Favorite or pinned tab that gets something new while you are elsewhere shows a red count, read from the site's title, or a dot when its title or icon changed in the background. Tab rows show the count. Showing the tab clears it.
+- A count shows only when it went up since you last looked, so old unread mail stays quiet.
+- Noticed by the background worker, so it works while the panel is closed. Off per site (right-click) or for all (⋯). No new permissions.
+
 ## AI 💭 still being decided
 
 On-device only (Chrome's built-in Gemini Nano through the Prompt and Summarizer APIs): no key, no cost, nothing leaves the computer, so the privacy policy stays true. It only runs on capable machines, so every AI feature must be optional.

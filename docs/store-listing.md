@@ -1,6 +1,6 @@
-# Chrome Web Store listing — Side3 1.9.2
+# Chrome Web Store listing — Side3 1.10.0
 
-Paste these into the dashboard when you upload `side3-1.9.2.zip` (built with `git archive --format=zip -o dist/side3-1.9.2.zip v1.9.2:extension`). The short summary is also the extension description in `manifest.json` (132 characters max). The name is unchanged from 1.6.3, and the permissions are unchanged from 1.9.0, so updating asks users nothing.
+Paste these into the dashboard when you upload `side3-1.10.0.zip` (built with `git archive --format=zip -o dist/side3-1.10.0.zip v1.10.0:extension`). The short summary is also the extension description in `manifest.json` (132 characters max). The name is unchanged from 1.6.3, and the permissions are unchanged from 1.9.0, so updating asks users nothing.
 
 ## Name
 
@@ -22,8 +22,9 @@ Tab dọc và bookmark kiểu Arc trong side panel Chrome. Tìm không dấu, d�
 
 Side3 is a sidebar for the tabs and bookmarks you already have. It sits in Chrome's side panel. No account, nothing leaves the browser.
 
-New in 1.9
+New in 1.10 and 1.9
 
+- Unread badges, like Arc: when a Favorite or pinned tab gets a new message while you are elsewhere, its tile shows a red count (WhatsApp, Messenger, Gmail…) or a dot. Showing the tab clears it.
 - Search that knows what you open. Type @ to look only in open tabs, bookmarks or history, and add a time word such as today, last week or hôm qua. A bookmark can have a keyword: type it and press Enter to open it.
 - Folders show up in search with the full path, so you can tell two folders with the same name apart.
 - Right-click a bookmark or folder and choose Move to…. Pick the Collection or folder. A folder takes everything inside it.
@@ -50,8 +51,9 @@ Free and open source: github.com/thanhmam/side3
 
 Side3 là thanh bên cho tab và bookmark bạn đang có, nằm trong side panel của Chrome. Không tài khoản, không gì rời khỏi trình duyệt.
 
-Mới trong 1.9
+Mới trong 1.10 và 1.9
 
+- Thông báo chưa đọc, giống Arc: khi Favorite hoặc tab ghim có tin mới lúc bạn đang ở tab khác, ô của nó hiện số đỏ (WhatsApp, Messenger, Gmail…) hoặc một chấm. Mở tab ra là mất.
 - Tìm kiếm theo thứ bạn hay mở. Gõ @ để chỉ tìm tab đang mở, bookmark hoặc lịch sử, rồi thêm từ chỉ thời gian như hôm nay, tuần trước. Bookmark có thể đặt từ khóa: gõ từ đó và Enter là mở.
 - Thư mục hiện trong kết quả tìm, kèm đủ đường dẫn từ gốc, để phân biệt hai thư mục trùng tên.
 - Chuột phải bookmark hoặc thư mục rồi chọn Chuyển tới…. Chọn Collection hoặc thư mục. Cả nội dung thư mục đi theo.
@@ -76,13 +78,14 @@ Miễn phí, mã nguồn mở: github.com/thanhmam/side3
 
 ## What to paste as the version notes
 
-Shipped since 1.6.3. If the store already has 1.9.1, only the 1.9.2 line is new.
+Shipped since 1.6.3. Lines the store already has can be left out.
 
 - 1.7 — Search ranks pages you open often and recently. @ scopes and time words become tags in the box. Bookmark keywords open on Enter. Folder results show the full path.
 - 1.8 — Sort, Copy as Markdown, and Tidy (duplicates, empty folders, asleep pages moved to 99 Archive, one Undo).
 - 1.9 — History, Recently closed and Read later. Optional permissions, asked only when you open that section.
 - 1.9.1 — Right-click Move to… for a bookmark or folder. A folder moves with its contents.
 - 1.9.2 — Bookmarks to Google Docs, Sheets and similar pages show their own icon. Side3 remembers the icon each open tab shows (stored locally, never sent) and uses it for bookmarks Chrome's favicon cache does not match. No new permissions.
+- 1.10.0 — Unread badges on Favorites and pinned tabs: a count read from the page title, or a dot when the title or icon changed in the background. Noticed with the tabs permission Side3 already has; kept in memory only. No new permissions.
 
 ## Privacy practices
 
@@ -93,11 +96,11 @@ Side3 shows the user's open tabs and bookmarks in Chrome's side panel, so they c
 Permission justification, one field per permission:
 
 - sidePanel: Side3's whole interface is a page in Chrome's side panel.
-- tabs: To list the open tabs of the window with their titles, addresses and icons, and to switch to, close, reorder, sleep (discard) or save them as bookmarks when the user asks.
+- tabs: To list the open tabs of the window with their titles, addresses and icons, to switch to, close, reorder, sleep (discard) or save them as bookmarks when the user asks, and to notice when a background tab's title or icon changes so its Favorite or pinned tile can show an unread badge.
 - tabGroups: To show Chrome's tab groups as cards in the list, collapse them, and save, sleep, ungroup or close a group when the user asks.
 - bookmarks: To show the links on the Bookmarks Bar as Favorites and its folders as Collections, and to open, create, rename, move, sort, tidy and delete bookmarks when the user asks.
 - favicon: To show each website's icon next to its tab or bookmark, from Chrome's favicon cache.
-- storage: To remember the selected Collection and expanded folders, the keywords the user gives bookmarks, how often bookmarks are opened from Side3, and the icon address each open tab shows. Kept in chrome.storage; never sent anywhere.
+- storage: To remember the selected Collection and expanded folders, the keywords the user gives bookmarks, the sites with unread badges turned off, how often bookmarks are opened from Side3, the icon address each open tab shows, and, in memory while Chrome is open, which tabs have something new. Kept in chrome.storage; never sent anywhere.
 - history: Optional. Used only after the user turns on history search, opens the History screen, or tidies asleep bookmarks, and approves Chrome's prompt. Read on this device to show and filter pages. Never stored or sent.
 - sessions: Optional. Used only after the user opens Recently closed and clicks Allow. Lists and restores tabs and windows Chrome already remembers, including other signed-in devices. Never sent.
 - readingList: Optional. Used only after the user opens Read later, or chooses Read later on a tab, and clicks Allow. Reads and changes Chrome's reading list. Never sent.
