@@ -574,5 +574,10 @@
  "toastActOff": { "message": "Badges off for $1" },
  "toastActOn": { "message": "Badges on for $1" },
  "toastActAllOff": { "message": "Unread badges off" },
- "toastActAllOn": { "message": "Unread badges on" }
+ "toastActAllOn": { "message": "Unread badges on" },
+ "localOnly": { "message": "Only on this computer" },
+ "menuToAccount": { "message": "Move to your Google Account" },
+ "toastToAccount": { "message": "Moved to your Google Account" },
+ "twoBarsTitle": { "message": "Bookmarks in two places" },
+ "twoBarsSub": { "message": "Chrome keeps some of your bookmarks in your Google Account and the rest only on this computer. Side3 shows both; items with a laptop icon are only on this computer. New ones are saved to your account." }
 }

@@ -1,7 +1,9 @@
 /* Side3 — Arc/Dia-style side panel: favorites, bookmark Collections, vertical tabs, quick search. */
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const BAR_ID = '1';
+let BAR_ID = '1'; // main Bookmarks Bar: the account bar when Chrome has two
+let LOCAL_BAR = null; // the other bar, only on this computer
+const isBar = (id) => id === BAR_ID || (LOCAL_BAR && id === LOCAL_BAR);
 /* i18n: English by default, Vietnamese when Chrome's language is Vietnamese (_locales/). */
 const T = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
 const GROUP_COLORS = { grey: '#9aa0a6', blue: '#5b8def', red: '#e8655b', yellow: '#f2b53b', green: '#4caf73', pink: '#ee6fa8', purple: '#a274f0', cyan: '#36b9c9', orange: '#f28c3b' };
@@ -55,6 +57,8 @@ const ICONS = {
   move: '<path d="M5 12h11M12 7l5 5-5 5"/>',
   bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   bellOff: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M3 3l18 18"/>',
+  laptop: '<path d="M4 6h16v10H4zM2 19h20"/>',
+  cloudUp: '<path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9zM12 16v-5M9.5 13.5 12 11l2.5 2.5"/>',
 };
 function ico(name, cls, filled) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -186,11 +190,20 @@ const clickOpen = (url) => (e) => {
 /* ---------- Bookmarks: favorites + spaces ---------- */
 /* Fetch everything first, build off-screen, then swap in one go: emptying the list while waiting
    for Chrome made the panel flash and jump back to the top. */
+/* Account bar (syncing) and, when Chrome has both, the bar that stays on this computer. */
+async function loadBars() {
+  try { ({ main: BAR_ID, local: LOCAL_BAR } = pickBars(await chrome.bookmarks.getChildren('0'))); }
+  catch { BAR_ID = '1'; LOCAL_BAR = null; }
+}
 async function renderBookmarks() {
-  barNodes = await chrome.bookmarks.getChildren(BAR_ID);
+  await loadBars();
+  const mainKids = await chrome.bookmarks.getChildren(BAR_ID);
+  const localKids = LOCAL_BAR ? await chrome.bookmarks.getChildren(LOCAL_BAR) : [];
+  barNodes = [...mainKids, ...localKids];
   const favs = barNodes.filter((n) => n.url);
   const spaces = barNodes.filter((n) => !n.url);
   const barTree = (await chrome.bookmarks.getSubTree(BAR_ID))[0];
+  const localTree = LOCAL_BAR ? (await chrome.bookmarks.getSubTree(LOCAL_BAR))[0] : null;
   if (!spaces.find((s) => s.id === state.space)) {
     state.space = (spaces.find((s) => /WIP/i.test(s.title)) || spaces[0] || {}).id || null;
   }
@@ -199,30 +212,37 @@ async function renderBookmarks() {
 
   const fv = document.createDocumentFragment();
   for (const b of favs) {
-    const t = el('button', 'fav-tile' + (favOpen(b.url) ? ' open' : '')); t.dataset.url = b.url;
-    t.title = T('favTileTip', b.title || host(b.url)); t.setAttribute('aria-label', b.title || host(b.url));
+    const local = LOCAL_BAR && b.parentId === LOCAL_BAR;
+    const name = b.title || host(b.url);
+    const t = el('button', 'fav-tile' + (favOpen(b.url) ? ' open' : '') + (local ? ' local' : '')); t.dataset.url = b.url;
+    t.title = T('favTileTip', name) + (local ? ' · ' + T('localOnly') : '');
+    t.setAttribute('aria-label', name + (local ? ' · ' + T('localOnly') : ''));
     const i = el('img'); i.src = favicon(b.url, 64); i.alt = ''; t.append(i, el('span', 'dot'));
+    if (local) { const loc = el('span', 'loc'); loc.append(ico('laptop')); t.append(loc); }
     i.addEventListener('error', () => { const c = chromeIcon(b.url, 64); if (i.src !== c) i.src = c; });
     t.addEventListener('click', clickOpen(b.url)); t.addEventListener('auxclick', clickOpen(b.url));
     onEdit(t, b);
-    dragSource(t, () => ({ kind: 'bm', id: b.id, folder: false, parentId: BAR_ID }));
+    dragSource(t, () => ({ kind: 'bm', id: b.id, folder: false, parentId: b.parentId }));
     dropTarget(t, { axis: 'x', accepts: (d) => d.kind === 'tab' || !d.folder, mode: () => 'order',
-      onDrop: (d, z) => placeAt(d, BAR_ID, posOf(b, z), true) });
+      onDrop: (d, z) => placeAt(d, b.parentId, posOf(b, z), true) });
     fv.append(t);
   }
 
-  const counts = Object.fromEntries((barTree.children || []).filter((n) => !n.url).map((n) => [n.id, countLinks(n)]));
+  const counts = Object.fromEntries([...(barTree.children || []), ...(localTree?.children || [])].filter((n) => !n.url).map((n) => [n.id, countLinks(n)]));
   const nav = document.createDocumentFragment();
   for (const s of spaces) {
-    const c = el('button', 'chip' + (s.id === state.space ? ' on' : ''), s.title);
+    const local = LOCAL_BAR && s.parentId === LOCAL_BAR;
+    const c = el('button', 'chip' + (s.id === state.space ? ' on' : '') + (local ? ' local' : ''), s.title);
+    if (local) { const loc = el('span', 'loc'); loc.append(ico('laptop')); c.prepend(loc); }
     c.append(el('span', 'n', String(counts[s.id] ?? '')));
     c.addEventListener('click', () => { state.space = s.id; save(); refresh(); });
     c.addEventListener('dblclick', (e) => { e.preventDefault(); openEditor(s); });
-    onEdit(c, s); c.title = T('collectionTip', s.title);
-    dragSource(c, () => ({ kind: 'bm', id: s.id, folder: true, parentId: BAR_ID }));
-    const isBarFolder = (d) => d.kind === 'bm' && d.folder && d.parentId === BAR_ID;
+    onEdit(c, s); c.title = T('collectionTip', s.title) + (local ? ' · ' + T('localOnly') : '');
+    if (local) c.setAttribute('aria-label', s.title + ' · ' + T('localOnly'));
+    dragSource(c, () => ({ kind: 'bm', id: s.id, folder: true, parentId: s.parentId }));
+    const isBarFolder = (d) => d.kind === 'bm' && d.folder && isBar(d.parentId);
     dropTarget(c, { axis: 'x', accepts: (d) => d.id !== s.id, mode: (d) => (isBarFolder(d) ? 'order' : 'into'),
-      onDrop: (d, z) => (z === 'into' ? placeAt(d, s.id) : placeAt(d, BAR_ID, posOf(s, z))) });
+      onDrop: (d, z) => (z === 'into' ? placeAt(d, s.id) : placeAt(d, s.parentId, posOf(s, z))) });
     nav.append(c);
   }
   const box = document.createDocumentFragment();
@@ -239,11 +259,23 @@ async function renderBookmarks() {
 
 /* ---------- First run ----------
    No folders on the Bookmarks Bar yet: a welcome card that makes the first Collection.
-   Folders already there: a one-time card on how Side3 maps to bookmarks. */
+   Folders already there: a one-time card on how Side3 maps to bookmarks.
+   Both bars have bookmarks: that note sits above the intro card until it is dismissed. */
 let introSeen = false;
-function renderIntro(nSpaces) {
-  const box = $('#intro');
-  if (nSpaces && introSeen) { box.hidden = true; box.replaceChildren(); return; }
+let twoBarsSeen = false;
+function twoBarsCard(nSpaces) {
+  const card = el('div', 'intro card');
+  const head = el('div', 'ed-head');
+  const icon = el('span', 'ed-ico'); icon.append(ico('laptop'));
+  const tt = el('div', 'ed-title'); tt.append(el('b', null, T('twoBarsTitle')), el('span', null, T('twoBarsSub')));
+  head.append(icon, tt);
+  const okb = el('button', 'btn secondary', T('introOk')); okb.type = 'button';
+  okb.addEventListener('click', () => { twoBarsSeen = true; chrome.storage.local.set({ twoBarsSeen: true }); renderIntro(nSpaces); });
+  const row = el('div', 'ed-btns'); row.append(el('span', 'sp'), okb);
+  card.append(head, row);
+  return card;
+}
+function introCard(nSpaces) {
   const card = el('div', 'intro card');
   const head = el('div', 'ed-head');
   const icon = el('span', 'ed-ico'); icon.append(ico(nSpaces ? 'panelLeft' : 'folderAdd'));
@@ -269,7 +301,17 @@ function renderIntro(nSpaces) {
     empty.addEventListener('click', newCollection); row.append(empty);
     card.append(row, el('div', 'ed-help', T('welcomeHelp')));
   }
-  box.replaceChildren(card); box.hidden = false;
+  return card;
+}
+function renderIntro(nSpaces) {
+  const box = $('#intro');
+  const showTwo = !twoBarsSeen && !!LOCAL_BAR && barNodes.some((n) => n.parentId === BAR_ID) && barNodes.some((n) => n.parentId === LOCAL_BAR);
+  const showIntro = !(nSpaces && introSeen);
+  if (!showTwo && !showIntro) { box.hidden = true; box.replaceChildren(); return; }
+  const cards = [];
+  if (showTwo) cards.push(twoBarsCard(nSpaces));
+  if (showIntro) cards.push(introCard(nSpaces));
+  box.replaceChildren(...cards); box.hidden = false;
 }
 
 /* ---------- Multi-select (bookmarks and folders in the current Collection) ----------
@@ -458,7 +500,7 @@ async function deleteWithUndo(n) {
   toast(msg, { label: T('undo'), fn: async () => {
     try {
       const made = await batch(() => restoreTree(snap, snap.parentId, snap.index));
-      if (!snap.url && snap.parentId === BAR_ID) { state.space = made.id; save(); }
+      if (!snap.url && isBar(snap.parentId)) { state.space = made.id; save(); }
       toast(T('toastRestored'));
     } catch (err) { console.warn(err); toast(T('toastCantMove')); }
   } });
@@ -484,15 +526,23 @@ function showMenu(e, items) {
 /* Create a folder, open its parent, and let the user name it right away. */
 async function newFolder(parentId, index) {
   const f = await chrome.bookmarks.create({ parentId, ...(index == null ? {} : { index }), title: T('newFolderName') });
-  if (parentId !== state.space && parentId !== BAR_ID) state.open[parentId] = true;
+  if (parentId !== state.space && !isBar(parentId)) state.open[parentId] = true;
   await save(); refresh(); openEditor(f);
 }
 async function newCollection() {
   const f = await chrome.bookmarks.create({ parentId: BAR_ID, title: T('newCollectionName') });
   state.space = f.id; await save(); refresh(); openEditor(f);
 }
+/* A local Favorite goes after the last account Favorite; a local Collection goes to the end of the account bar. */
+async function moveToAccount(n) {
+  const kids = await chrome.bookmarks.getChildren(BAR_ID);
+  const index = n.url ? kids.reduce((m, k, i) => (k.url ? i : m), -1) + 1 : kids.length;
+  const before = await snapshotParents([n.id]);
+  await chrome.bookmarks.move(n.id, { parentId: BAR_ID, index });
+  toast(T('toastToAccount'), { label: T('undo'), fn: () => restoreOrder(before, [n.id]) });
+}
 function menuFor(n) {
-  const isLink = !!n.url, isFav = isLink && n.parentId === BAR_ID, isCol = !isLink && n.parentId === BAR_ID;
+  const isLink = !!n.url, isFav = isLink && isBar(n.parentId), isCol = !isLink && isBar(n.parentId);
   const items = [];
   if (isLink) {
     items.push({ icon: 'arrow', label: T('menuOpen'), fn: () => { noteOpen(n.url); openUrl(n.url); } });
@@ -500,11 +550,13 @@ function menuFor(n) {
     items.push({ icon: 'edit', label: T(isFav ? 'editFavorite' : 'editLink'), fn: () => openEditor(n) });
     if (!isFav) items.push({ icon: 'folderAdd', label: T('newFolder'), fn: () => newFolder(n.parentId, n.index + 1) });
     items.push({ icon: 'move', label: T('menuMove'), fn: () => moveBookmarks([n.id]) });
+    if (LOCAL_BAR && n.parentId === LOCAL_BAR) items.push({ icon: 'cloudUp', label: T('menuToAccount'), fn: () => moveToAccount(n) });
     if (isFav) items.push(actItem(n.url));
   } else {
     items.push({ icon: 'folderAdd', label: T(isCol ? 'newFolderInCol' : 'newFolderInside'), fn: () => (isCol ? (state.space = n.id, newFolder(n.id)) : newFolder(n.id)) });
     items.push({ icon: 'edit', label: T(isCol ? 'renameCollection' : 'renameFolder'), fn: () => openEditor(n) });
     items.push({ icon: 'move', label: T('menuMove'), fn: () => moveBookmarks([n.id]) });
+    if (LOCAL_BAR && n.parentId === LOCAL_BAR) items.push({ icon: 'cloudUp', label: T('menuToAccount'), fn: () => moveToAccount(n) });
     items.push('-');
     items.push({ icon: 'sort', label: T('menuSort'), fn: () => openSort(n) });
     items.push({ icon: 'copy', label: T('menuCopyMd'), fn: () => copyMarkdown(n.id) });
@@ -542,8 +594,8 @@ function fixUrl(u) {
 function openEditor(n) {
   closeEditor();
   const isLink = !!n.url;
-  const isFav = isLink && n.parentId === BAR_ID;
-  const isCol = !isLink && n.parentId === BAR_ID;
+  const isFav = isLink && isBar(n.parentId);
+  const isCol = !isLink && isBar(n.parentId);
   const wrap = el('div', 'editor-wrap'); wrap.id = 'editor';
   const card = el('form', 'editor'); card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true');
 
@@ -642,7 +694,7 @@ function openEditor(n) {
 }
 function closeEditor() { $('#editor')?.remove(); }
 
-const lastFavIndex = () => barNodes.reduce((m, k, i) => (k.url ? i : m), -1);
+const lastFavIndex = () => barNodes.reduce((m, k, i) => (k.url && k.parentId === BAR_ID ? i : m), -1);
 function favOpen(url) {
   if (openUrls.has(norm(url))) return true;
   try { const fu = new URL(url); if (fu.pathname !== '/' || fu.search) return false; return [...openHosts].includes(fu.hostname); } catch { return false; }
@@ -940,7 +992,9 @@ function pickFolder({ heading, sub, favorites, onPick, exclude, iconName, keysLa
     for (const o of opts) {
       const r = el('div', 'row pk-row' + (o.depth ? ' sub' : '')); r.setAttribute('role', 'option');
       r.style.paddingLeft = 8 + (words.length ? 0 : o.depth || 0) * 16 + 'px';
-      r.append(ico(o.kind === 'fav' ? 'star' : o.kind === 'new' ? 'folderAdd' : 'folder', 'ic'), el('span', 't', o.label || o.title));
+      r.append(ico(o.kind === 'fav' ? 'star' : o.kind === 'new' ? 'folderAdd' : 'folder', 'ic'));
+      if (o.local) r.append(ico('laptop', 'ic'));
+      r.append(el('span', 't', o.label || o.title));
       if (words.length && o.depth) r.append(el('span', 'sub', o.path.split(' › ').slice(0, -1).join(' › ')));
       r.addEventListener('click', () => done(o));
       r.addEventListener('mousemove', () => { if (rows[cur] !== r) go(rows.indexOf(r)); });
@@ -950,17 +1004,19 @@ function pickFolder({ heading, sub, favorites, onPick, exclude, iconName, keysLa
     const pre = words.length ? 0 : Math.max(0, opts.findIndex((o) => o.id && o.id === (state.lastSaveTo || state.space)));
     go(pre);
   }
-  chrome.bookmarks.getSubTree(BAR_ID).then(([bar]) => {
+  const jobs = [chrome.bookmarks.getSubTree(BAR_ID).then(([bar]) => ({ bar, local: false }))];
+  if (LOCAL_BAR) jobs.push(chrome.bookmarks.getSubTree(LOCAL_BAR).then(([bar]) => ({ bar, local: true })).catch(() => null));
+  Promise.all(jobs).then((got) => {
     if (favorites) all.push({ kind: 'fav', id: BAR_ID, title: T('favorites'), path: T('favorites'), depth: 0 });
-    const walk = (n, depth, path) => {
+    const walk = (n, depth, path, local) => {
       for (const c of n.children || []) {
         if (c.url || exclude?.has(c.id)) continue;
         const p = [...path, c.title];
-        all.push({ kind: 'folder', id: c.id, title: c.title, path: p.join(' › '), depth });
-        walk(c, depth + 1, p);
+        all.push({ kind: 'folder', id: c.id, title: c.title, path: p.join(' › '), depth, local });
+        walk(c, depth + 1, p, local);
       }
     };
-    walk(bar, 0, []);
+    for (const g of got) if (g) walk(g.bar, 0, [], g.local);
     if (allowNew) all.push({ kind: 'new', label: T('pickNew') });
     draw();
   });
@@ -1012,7 +1068,7 @@ async function moveBookmarks(ids) {
       if (block.has(parentId)) { toast(T('toastCantMove')); return; }
       clearSelection();
       await placeAt({ kind: 'bm', id: nodes[0].id, ids: nodes.map((n) => n.id), folder: anyFolder }, parentId);
-      if (parentId !== BAR_ID) revealFolder(parentId);
+      if (!isBar(parentId)) revealFolder(parentId);
     },
   });
 }
@@ -1034,8 +1090,8 @@ async function revealFolder(id) {
   try {
     let [n] = await chrome.bookmarks.get(id);
     pendingReveal = id;
-    if (n.parentId === BAR_ID) { state.space = n.id; save(); refresh(); return; }
-    while (n.parentId && n.parentId !== BAR_ID) { state.open[n.id] = true; [n] = await chrome.bookmarks.get(n.parentId); }
+    if (isBar(n.parentId)) { state.space = n.id; save(); refresh(); return; }
+    while (n.parentId && !isBar(n.parentId)) { state.open[n.id] = true; [n] = await chrome.bookmarks.get(n.parentId); }
     state.space = n.id; save(); refresh();
   } catch { pendingReveal = null; }
 }
@@ -1160,15 +1216,17 @@ function actItem(url) {
 /* Pin = bookmark in the current Space (or a Favorite on the Bookmarks Bar).
    A Favorite whose link is a site's home page (e.g. soundcloud.com/) counts for every page of that site. */
 let pinMap = new Map();   // norm(url) -> [bookmark ids] inside the current Space
-let favList = [];         // Favorites: bookmarks directly on the Bookmarks Bar
+let favList = [];         // Favorites: links on the main bar, then the local bar
 async function pinTarget() {
   if (state.space) { try { const [f] = await chrome.bookmarks.get(state.space); return { id: f.id, name: f.title }; } catch {} }
   return { id: BAR_ID, name: 'Favorites' };
 }
 async function spacePins() {
-  favList = (await chrome.bookmarks.getChildren(BAR_ID)).filter((n) => n.url);
+  const mainFavs = (await chrome.bookmarks.getChildren(BAR_ID)).filter((n) => n.url);
+  const localFavs = LOCAL_BAR ? (await chrome.bookmarks.getChildren(LOCAL_BAR)).filter((n) => n.url) : [];
+  favList = [...mainFavs, ...localFavs];
   const { id } = await pinTarget(); const map = new Map();
-  if (id === BAR_ID) return map;
+  if (isBar(id)) return map;
   const walk = (n) => { if (n.url) { const k = norm(n.url); map.set(k, [...(map.get(k) || []), n.id]); } (n.children || []).forEach(walk); };
   walk((await chrome.bookmarks.getSubTree(id))[0]);
   return map;
@@ -1198,7 +1256,7 @@ async function toggleFav(t) {
   toast(T('toastPinned'));
 }
 async function toggleSpace(t) {
-  const target = await pinTarget(); if (target.id === BAR_ID) return;
+  const target = await pinTarget(); if (isBar(target.id)) return;
   const ids = spaceIds(t.url);
   if (ids.length) {
     for (const id of ids) { try { await chrome.bookmarks.remove(id); } catch {} }
@@ -1284,7 +1342,7 @@ async function bookmarkIndex() {
   const walk = (n, ancestors) => {
     if (n.url) {
       const p = joinPath(ancestors);
-      const searchPath = joinPath(ancestors.filter((a) => a.id !== BAR_ID));
+      const searchPath = joinPath(ancestors.filter((a) => !isBar(a.id)));
       links.push({ id: n.id, title: n.title, url: n.url, path: p, ancestors: ancestors.map((a) => a.id), f: [foldKeep(n.title), fold(host(n.url)), fold(searchPath), fold(n.url)] });
       return;
     }
@@ -2221,6 +2279,7 @@ let quiet = 0; // > 0 while a batch of bookmark changes runs: render once at the
 let pendFull = false; // a bookmark change is waiting: rebuild the tree too, not just the tabs
 async function render() {
   const full = pendFull; pendFull = false;
+  if (full) await loadBars(); // tab stars in this pass read both bars; renderBookmarks loads them again
   const m = $('#main'), top = m.scrollTop;
   const fid = document.activeElement?.closest?.('#space [data-id]')?.dataset.id; // keyboard focus survives the rebuild
   await renderTabs();
@@ -2268,6 +2327,7 @@ async function init() {
   const stored = (await chrome.storage.local.get('sidebar')).sidebar;
   if (stored) state = { space: stored.space || null, open: stored.open || {}, lastSaveTo: stored.lastSaveTo || null };
   introSeen = !!(await chrome.storage.local.get('introSeen')).introSeen;
+  twoBarsSeen = !!(await chrome.storage.local.get('twoBarsSeen')).twoBarsSeen;
   try { keywords = (await chrome.storage.sync.get('keywords')).keywords || {}; } catch { keywords = {}; }
   try { opens = (await chrome.storage.local.get('opens')).opens || {}; } catch { opens = {}; }
   try { tabIcons = (await chrome.storage.local.get('tabIcons')).tabIcons || {}; } catch { tabIcons = {}; }
@@ -2285,6 +2345,7 @@ async function init() {
   winId = (await chrome.windows.getCurrent()).id;
   connectPanel();
   chrome.runtime.onMessage.addListener((m) => { if (m && m.type === 'close-panel' && m.windowId === winId) window.close(); });
+  await loadBars();
   await renderTabs(); await renderBookmarks(); await renderTabs();
 
   for (const ev of ['onCreated', 'onRemoved', 'onUpdated', 'onActivated', 'onMoved', 'onAttached', 'onDetached']) chrome.tabs[ev].addListener(refreshTabs);

@@ -574,5 +574,10 @@
  "toastActOff": { "message": "Đã tắt thông báo cho $1" },
  "toastActOn": { "message": "Đã bật thông báo cho $1" },
  "toastActAllOff": { "message": "Đã tắt thông báo chưa đọc" },
- "toastActAllOn": { "message": "Đã bật thông báo chưa đọc" }
+ "toastActAllOn": { "message": "Đã bật thông báo chưa đọc" },
+ "localOnly": { "message": "Chỉ trên máy này" },
+ "menuToAccount": { "message": "Chuyển vào tài khoản" },
+ "toastToAccount": { "message": "Đã chuyển vào tài khoản" },
+ "twoBarsTitle": { "message": "Bookmark đang ở hai nơi" },
+ "twoBarsSub": { "message": "Chrome lưu một phần bookmark vào tài khoản Google, phần còn lại chỉ trên máy này. Side3 hiện cả hai; mục có biểu tượng máy tính chỉ có trên máy này. Mục mới được lưu vào tài khoản." }
 }

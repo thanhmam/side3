@@ -8,7 +8,7 @@ Plans written for a coding agent (or a person) to carry out one task at a time. 
 | 1.8.0 | Tidy Collections: duplicates, empty folders, stale bookmarks, sort, copy as Markdown (plan file not kept) | ✅ shipped |
 | 1.9.0 | History screen: history, recently closed, Read later (plan file not kept) | ✅ shipped |
 | 1.10.0 | [Activity on tabs: unread counts and "something new" dots](1.10-activity.md) | ✅ shipped (decisions A red, B, C) |
-| 1.10.1 | Account and local Bookmarks Bars (the backlog item below) | ⏳ next: design first |
+| 1.10.1 | [Two Bookmarks Bars: account and this computer](1.10.1-two-bars.md) | ✅ shipped (option A, show both) |
 
 ## Designs
 
@@ -41,4 +41,4 @@ The approved mockups are in [`design/canvas-1.7-1.9/`](../design/canvas-1.7-1.9)
 
 ## Backlog: check before or alongside 1.7
 
-**Bookmarks Bar id.** `sidepanel.js` hard-codes `const BAR_ID = '1'`. Since Chrome 134 the bookmarks API has `folderType` (`'bookmarks-bar'`, `'other'`, `'mobile'`, `'managed'`) and `syncing` on each node, because Chrome is splitting account (synced) bookmarks and local-only bookmarks into two subtrees ([Chrome blog](https://developer.chrome.com/blog/bookmarks-sync-changes)). A user signed in with account bookmarks may get **two** Bookmarks Bar nodes, and the synced one may not be id `'1'`, so their Collections would not show. To do: find the bar(s) with `folderType === 'bookmarks-bar'` (fall back to `'1'` on older Chrome), prefer the one with `syncing: true`, and decide whether to merge both. Test with a Chrome profile that is signed in without full sync.
+**Bookmarks Bar id.** Shipped in 1.10.1. `sidepanel.js` used to hard-code `const BAR_ID = '1'`. Since Chrome 134 the bookmarks API has `folderType` (`'bookmarks-bar'`, `'other'`, `'mobile'`, `'managed'`) and `syncing` on each node, because Chrome is splitting account (synced) bookmarks and local-only bookmarks into two subtrees ([Chrome blog](https://developer.chrome.com/blog/bookmarks-sync-changes)). A user signed in with account bookmarks may get **two** Bookmarks Bar nodes, and the synced one may not be id `'1'`. 1.10.1 finds the bar with `folderType === 'bookmarks-bar'` (falling back to `'1'` on older Chrome), prefers `syncing: true`, and shows the local bar as well.

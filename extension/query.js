@@ -243,4 +243,18 @@ function parseCount(title, opts) {
 const NOISE = /\d{1,2}:\d{2}(?::\d{2})?|\d{1,3}(?:[.,]\d+)?\s?%/g;
 function isNoiseChange(a, b) { return String(a || '').replace(NOISE, '#') === String(b || '').replace(NOISE, '#'); }
 
-if (typeof module !== 'undefined') module.exports = { fold, foldKeep, within1, wordScore, score, parseQuery, timeRange, boost, whenLabel, resolveKeyword, markdownTree, duplicateGroups, emptyFolders, parseCount, isNoiseChange };
+/* nodes: chrome.bookmarks.getChildren('0'). Returns { main, local }.
+   Main is the syncing bookmarks bar, else the first bookmarks bar, else '1' when Chrome has no folderType.
+   Local is another bookmarks bar with syncing false, and only when main is the syncing one. */
+function pickBars(nodes) {
+  const list = nodes || [];
+  if (!list.some((n) => n.folderType)) return { main: '1', local: null };
+  const bars = list.filter((n) => n.folderType === 'bookmarks-bar');
+  const synced = bars.find((n) => n.syncing === true);
+  const main = synced || bars[0];
+  if (!main) return { main: '1', local: null };
+  const local = synced && bars.find((n) => n.syncing === false && n.id !== synced.id);
+  return { main: main.id, local: local ? local.id : null };
+}
+
+if (typeof module !== 'undefined') module.exports = { fold, foldKeep, within1, wordScore, score, parseQuery, timeRange, boost, whenLabel, resolveKeyword, markdownTree, duplicateGroups, emptyFolders, parseCount, isNoiseChange, pickBars };
