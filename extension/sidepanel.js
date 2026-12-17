@@ -214,10 +214,10 @@ async function renderBookmarks() {
   for (const b of favs) {
     const local = LOCAL_BAR && b.parentId === LOCAL_BAR;
     const name = b.title || host(b.url);
-    const t = el('button', 'fav-tile' + (favOpen(b.url) ? ' open' : '') + (local ? ' local' : '')); t.dataset.url = b.url;
+    const t = el('button', 'fav-tile' + (favOpen(b.url) ? ' open' : '') + (favView(b.url) ? ' view' : '') + (local ? ' local' : '')); t.dataset.url = b.url;
     t.title = T('favTileTip', name) + (local ? ' · ' + T('localOnly') : '');
     t.setAttribute('aria-label', name + (local ? ' · ' + T('localOnly') : ''));
-    const i = el('img'); i.src = favicon(b.url, 64); i.alt = ''; t.append(i, el('span', 'dot'));
+    const i = el('img'); i.src = favicon(b.url, 64); i.alt = ''; t.append(i);
     if (local) { const loc = el('span', 'loc'); loc.append(ico('laptop')); t.append(loc); }
     i.addEventListener('error', () => { const c = chromeIcon(b.url, 64); if (i.src !== c) i.src = c; });
     t.addEventListener('click', clickOpen(b.url)); t.addEventListener('auxclick', clickOpen(b.url));
@@ -1176,6 +1176,7 @@ function favTabs(url) {
     try { return home && new URL(t.url).hostname === fu.hostname; } catch { return false; }
   });
 }
+function favView(url) { return favTabs(url).some((t) => t.active); } // the active tab of this window
 function setAct(node, info, tile) {
   const key = info ? String(info.n || 'dot') : '';
   const old = node.querySelector(':scope > .act');
@@ -2295,11 +2296,14 @@ const schedule = () => { clearTimeout(pend); if (quiet) return; pend = setTimeou
 /* Bookmarks changed (or the Collection switched): rebuild everything. */
 const refresh = () => { pendFull = true; bmIndex = null; folderIndex = null; schedule(); };
 /* Tabs changed: a page loading or a title changing must not rebuild the bookmark tree,
-   only the tab list and the "open" dots on bookmarks and Favorites. */
+   only the tab list, the open edge on Favorites, and the open dots on bookmarks. */
 const refreshTabs = () => schedule();
 function paintOpen() {
   document.querySelectorAll('#space .row[data-url]').forEach((r) => r.classList.toggle('open-dot', openUrls.has(norm(r.dataset.url))));
-  document.querySelectorAll('#favs .fav-tile[data-url]').forEach((t) => t.classList.toggle('open', favOpen(t.dataset.url)));
+  document.querySelectorAll('#favs .fav-tile[data-url]').forEach((t) => {
+    t.classList.toggle('open', favOpen(t.dataset.url));
+    t.classList.toggle('view', favView(t.dataset.url));
+  });
 }
 /* Run several bookmark changes as one: a single render afterwards. */
 async function batch(fn) {

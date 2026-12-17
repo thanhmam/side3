@@ -1,6 +1,6 @@
-# Chrome Web Store listing — Side3 1.10.1
+# Chrome Web Store listing — Side3 1.10.2
 
-Paste these into the dashboard when you upload `side3-1.10.1.zip` (the contents of the `extension` folder, zipped with forward-slash paths, e.g. Windows `tar.exe -a -c -f side3-1.10.1.zip *` inside `extension`). The short summary is also the extension description in `manifest.json` (132 characters max). The name is unchanged from 1.6.3, and the permissions are unchanged from 1.9.0, so updating asks users nothing.
+Paste these into the dashboard when you upload `side3-1.10.2.zip` (the contents of the `extension` folder, zipped with forward-slash paths, e.g. Windows `tar.exe -a -c -f side3-1.10.2.zip *` inside `extension`). The short summary is also the extension description in `manifest.json` (132 characters max). The name is unchanged from 1.6.3, and the permissions are unchanged from 1.9.0, so updating asks users nothing.
 
 ## Name
 
@@ -89,6 +89,7 @@ Shipped since 1.6.3. Lines the store already has can be left out.
 - 1.9.2 — Bookmarks to Google Docs, Sheets and similar pages show their own icon. Side3 remembers the icon each open tab shows (stored locally, never sent) and uses it for bookmarks Chrome's favicon cache does not match. No new permissions.
 - 1.10.0 — Unread badges on Favorites and pinned tabs: a count read from the page title, or a dot when the title or icon changed in the background. Noticed with the tabs permission Side3 already has; kept in memory only. No new permissions.
 - 1.10.1 — Finds the right Bookmarks Bar when Chrome keeps bookmarks both in the Google Account and on this computer, shows both, marks the local ones, saves new ones to the account, and can move a local Favorite or Collection to the account. No new permissions.
+- 1.10.2 — Unread badges now show a count that was already there when Side3 first saw the tab, or that arrived while the page was still loading (Facebook, Messenger, X). A tab you have not looked at since Chrome started shows its whole count until you look once. No new permissions.
 
 ## Privacy practices
 

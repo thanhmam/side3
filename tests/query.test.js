@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { fold, parseQuery, timeRange, boost, whenLabel, resolveKeyword, markdownTree, duplicateGroups, emptyFolders, parseCount, isNoiseChange, pickBars } = require('../extension/query.js');
+const { fold, parseQuery, timeRange, boost, whenLabel, resolveKeyword, markdownTree, duplicateGroups, emptyFolders, parseCount, isNoiseChange, pickBars, actStep, SETTLE, LOADING } = require('../extension/query.js');
 
 test('folding Vietnamese', () => {
   assert.equal(fold('Kế hoạch'), 'ke hoach');
@@ -206,6 +206,105 @@ test('isNoiseChange ignores clocks and percentages only', () => {
   assert.equal(isNoiseChange('Uploading 45%', 'Uploading 46%'), true);
   assert.equal(isNoiseChange('Messenger', 'Lan sent you a message'), false);
   assert.equal(isNoiseChange('(1) Chat', '(2) Chat'), false);
+});
+
+const ACT_PAGE = 'https://www.facebook.com/';
+function actEv(over) {
+  return { title: '(1) Facebook', icon: 'ic', page: ACT_PAGE, tabStatus: 'complete', inView: false, now: 1e12, ...over };
+}
+
+test('actStep: first sighting in the background starts unseen', () => {
+  const a = actStep(undefined, actEv({ status: 'complete' }));
+  assert.equal(a.s, 0);
+  assert.equal(a.f, false);
+  assert.equal(a.t, '(1) Facebook');
+});
+
+test('actStep: first sighting in view is already seen', () => {
+  const a = actStep(undefined, actEv({ status: 'complete', inView: true }));
+  assert.equal(a.s, 1);
+  assert.equal(a.f, false);
+});
+
+test('actStep: a count that arrives while settling is not seen and not a dot', () => {
+  const now = 1e12, page = 'https://www.messenger.com/';
+  let a = actStep(undefined, actEv({ title: 'Messenger', page, status: 'complete', now }));
+  assert.equal(a.r, now + SETTLE);
+  a = actStep(a, actEv({ title: '(1) Messenger', page, now: now + 1500 }));
+  assert.equal(a.s, 0);
+  assert.equal(a.f, false);
+  const loading = actStep(undefined, actEv({ title: 'Messenger', page, status: 'loading', tabStatus: 'loading', now }));
+  assert.equal(loading.r, LOADING);
+  const done = actStep(loading, actEv({ title: '(1) Messenger', page, tabStatus: 'complete', now: now + 200 }));
+  assert.equal(done.r, now + 200 + SETTLE);
+  assert.equal(done.s, 0);
+  assert.equal(done.f, false);
+});
+
+test('actStep: after settling, a title change dots and a higher count does not', () => {
+  const now = 1e12, page = 'https://www.messenger.com/';
+  let a = actStep({ t: 'Messenger', i: 'ic', u: page, s: 0, f: false, r: now - 1 }, actEv({ title: 'Lan sent you a message', page, now }));
+  assert.equal(a.f, true);
+  assert.equal(a.s, 0);
+  a = actStep(a, actEv({ title: '(1) Messenger', page, now: now + 1000 }));
+  assert.equal(a.f, true);
+  assert.equal(a.s, 0);
+  const up = actStep({ t: '(1) Chat', i: 'ic', u: page, s: 1, f: false, r: now - 1 }, actEv({ title: '(2) Chat', page, now: now + 12500 }));
+  assert.equal(up.f, false);
+  assert.equal(up.s, 1);
+});
+
+test('actStep: looking at the tab marks it seen', () => {
+  const a = actStep({ t: '(1) Facebook', i: 'ic', u: ACT_PAGE, s: 0, f: true, r: 1e12 }, actEv({ title: '(4) Facebook', inView: true }));
+  assert.equal(a.s, 4);
+  assert.equal(a.f, false);
+});
+
+test('actStep: a lower count in the background lowers s', () => {
+  const now = 1e12, page = 'https://mail.google.com/';
+  const a = actStep({ t: '(5) Inbox', i: 'ic', u: page, s: 5, f: true, r: now - 1 }, actEv({ title: '(2) Inbox', page, now }));
+  assert.equal(a.s, 2);
+  assert.equal(a.f, false);
+  const mid = actStep({ t: '(5) Inbox', i: 'ic', u: page, s: 5, f: false, r: now + SETTLE }, actEv({ title: '(3) Inbox', page, now: now + 1500 }));
+  assert.equal(mid.s, 3);
+  assert.equal(mid.f, false);
+});
+
+test('actStep: a new page keeps the old s, capped at the new count', () => {
+  const prev = { t: '(9) Old', i: 'o', u: 'https://old.example/', s: 5, f: true, r: 1e12 };
+  const hi = actStep(prev, actEv({ title: '(2) X', icon: 'x', page: 'https://x.com/', status: 'complete' }));
+  assert.equal(hi.s, 2);
+  assert.equal(hi.f, false);
+  assert.equal(prev.s, 5);
+  const lo = actStep({ ...prev, s: 0 }, actEv({ title: '(2) X', icon: 'x', page: 'https://x.com/', status: 'complete' }));
+  assert.equal(lo.s, 0);
+});
+
+test('actStep: a clock-only change after settling is not a dot', () => {
+  const now = 1e12, page = 'https://focus.example/';
+  const a = actStep({ t: 'Focus 12:04', i: 'ic', u: page, s: 0, f: false, r: now - SETTLE }, actEv({ title: 'Focus 12:05', page, now }));
+  assert.equal(a.f, false);
+  assert.equal(a.s, 0);
+  assert.equal(a.t, 'Focus 12:05');
+});
+
+test('actStep: a title change while audible, or within 5 s after, is not a dot', () => {
+  const now = 1e12, page = 'https://soundcloud.com/';
+  const prev = { t: 'Track A', i: 'play', u: page, s: 0, f: false, r: now - 1, p: 0 };
+  const playing = actStep(prev, actEv({ title: 'Track B', icon: 'pause', page, audible: true, now }));
+  assert.equal(playing.f, false);
+  assert.equal(playing.p, now);
+  const soon = actStep(playing, actEv({ title: 'Track C', page, now: now + 3000 }));
+  assert.equal(soon.f, false);
+  const later = actStep(playing, actEv({ title: 'Track C', page, now: now + 6000 }));
+  assert.equal(later.f, true);
+});
+
+test('actStep: a higher count while audible still leaves s below it', () => {
+  const now = 1e12, page = 'https://www.youtube.com/';
+  const up = actStep({ t: '(1) Chat', i: 'ic', u: page, s: 1, f: false, r: now - 1 }, actEv({ title: '(2) Chat', page, audible: true, now }));
+  assert.equal(up.s, 1);
+  assert.ok(up.s < 2);
 });
 
 test('pickBars: account bar, local bar, old Chrome', () => {
