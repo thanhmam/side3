@@ -243,6 +243,31 @@ function parseCount(title, opts) {
 const NOISE = /\d{1,2}:\d{2}(?::\d{2})?|\d{1,3}(?:[.,]\d+)?\s?%/g;
 function isNoiseChange(a, b) { return String(a || '').replace(NOISE, '#') === String(b || '').replace(NOISE, '#'); }
 
+/* Next activity entry for one tab update. prev is the stored entry or undefined.
+   e: { title, icon, page, status, tabStatus, inView, now } → { t, i, u, s, f, r }.
+   s changes only when the tab is in view, or when the count goes down. Loading and
+   SETTLE store the title and icon and never raise s or set the dot. */
+const SETTLE = 10000, LOADING = 9e15; // r = LOADING while the tab loads, then now + SETTLE
+const countOf = (title) => parseCount(title) || 0;
+function markSeen(a) { a.s = countOf(a.t); a.f = false; }
+function actStep(prev, e) {
+  const now = e.now, title = e.title, icon = e.icon, c = countOf(title);
+  let a;
+  if (prev && prev.u === e.page) a = { t: prev.t, i: prev.i, u: prev.u, s: prev.s, f: prev.f, r: prev.r };
+  else a = { t: title, i: icon, u: e.page, s: prev ? Math.min(prev.s, c) : 0, f: false, r: now + SETTLE }; // new page: keep the old seen count, capped; first sight is 0
+  if (e.status === 'loading') a.r = LOADING;
+  else if (e.status === 'complete' || (a.r === LOADING && e.tabStatus === 'complete')) a.r = now + SETTLE;
+  if (e.inView) { a.t = title; a.i = icon; markSeen(a); return a; }
+  if (now < a.r) { if (c < a.s) a.s = c; a.t = title; a.i = icon; return a; } // settling: never raise s, never set f
+  const was = countOf(a.t);
+  if (c < a.s) a.s = c; // read somewhere else
+  const changed = (title !== a.t && !isNoiseChange(a.t, title)) || (!!icon && !!a.i && icon !== a.i);
+  if (c < was) a.f = false;
+  else if (changed && c === was) a.f = true; // a higher count is the badge's job, not the dot's
+  a.t = title; a.i = icon;
+  return a;
+}
+
 /* nodes: chrome.bookmarks.getChildren('0'). Returns { main, local }.
    Main is the syncing bookmarks bar, else the first bookmarks bar, else '1' when Chrome has no folderType.
    Local is another bookmarks bar with syncing false, and only when main is the syncing one. */
@@ -257,4 +282,4 @@ function pickBars(nodes) {
   return { main: main.id, local: local ? local.id : null };
 }
 
-if (typeof module !== 'undefined') module.exports = { fold, foldKeep, within1, wordScore, score, parseQuery, timeRange, boost, whenLabel, resolveKeyword, markdownTree, duplicateGroups, emptyFolders, parseCount, isNoiseChange, pickBars };
+if (typeof module !== 'undefined') module.exports = { fold, foldKeep, within1, wordScore, score, parseQuery, timeRange, boost, whenLabel, resolveKeyword, markdownTree, duplicateGroups, emptyFolders, parseCount, isNoiseChange, pickBars, actStep, markSeen, SETTLE, LOADING };
