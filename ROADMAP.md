@@ -72,6 +72,11 @@ Chrome can keep two Bookmarks Bars: one in the Google Account (`syncing: true`) 
 - Right-click a local Favorite or Collection to move it to the Google Account. Undo puts it back.
 - The first time both bars have bookmarks, a note explains this. Dismissing it is remembered on this device. No new permissions.
 
+## 1.10.2 — Badges that were already there ✅
+
+- The seen count changes only when you look at the tab, or when the count goes down. A tab first seen in the background starts at 0, so a count already in the title shows; a new page keeps the previous seen count, capped at the new one.
+- While a page loads and for 10 s after, only the dot is suppressed: the title and icon are stored, the seen count can fall but never rise, and a count that arrives then still shows. No new permissions.
+
 ## AI 💭 still being decided
 
 On-device only (Chrome's built-in Gemini Nano through the Prompt and Summarizer APIs): no key, no cost, nothing leaves the computer, so the privacy policy stays true. It only runs on capable machines, so every AI feature must be optional.

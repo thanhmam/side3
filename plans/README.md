@@ -9,6 +9,7 @@ Plans written for a coding agent (or a person) to carry out one task at a time. 
 | 1.9.0 | History screen: history, recently closed, Read later (plan file not kept) | ✅ shipped |
 | 1.10.0 | [Activity on tabs: unread counts and "something new" dots](1.10-activity.md) | ✅ shipped (decisions A red, B, C) |
 | 1.10.1 | [Two Bookmarks Bars: account and this computer](1.10.1-two-bars.md) | ✅ shipped (option A, show both) |
+| 1.10.2 | [Unread badges that were already there](1.10.2-badges.md) | ✅ shipped |
 
 ## Designs
 
