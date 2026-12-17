@@ -288,6 +288,25 @@ test('actStep: a clock-only change after settling is not a dot', () => {
   assert.equal(a.t, 'Focus 12:05');
 });
 
+test('actStep: a title change while audible, or within 5 s after, is not a dot', () => {
+  const now = 1e12, page = 'https://soundcloud.com/';
+  const prev = { t: 'Track A', i: 'play', u: page, s: 0, f: false, r: now - 1, p: 0 };
+  const playing = actStep(prev, actEv({ title: 'Track B', icon: 'pause', page, audible: true, now }));
+  assert.equal(playing.f, false);
+  assert.equal(playing.p, now);
+  const soon = actStep(playing, actEv({ title: 'Track C', page, now: now + 3000 }));
+  assert.equal(soon.f, false);
+  const later = actStep(playing, actEv({ title: 'Track C', page, now: now + 6000 }));
+  assert.equal(later.f, true);
+});
+
+test('actStep: a higher count while audible still leaves s below it', () => {
+  const now = 1e12, page = 'https://www.youtube.com/';
+  const up = actStep({ t: '(1) Chat', i: 'ic', u: page, s: 1, f: false, r: now - 1 }, actEv({ title: '(2) Chat', page, audible: true, now }));
+  assert.equal(up.s, 1);
+  assert.ok(up.s < 2);
+});
+
 test('pickBars: account bar, local bar, old Chrome', () => {
   assert.deepEqual(pickBars([{ id: '1' }, { id: '2' }]), { main: '1', local: null });
   assert.deepEqual(pickBars([{ id: '1', folderType: 'bookmarks-bar', syncing: false }]), { main: '1', local: null });

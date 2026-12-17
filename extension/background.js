@@ -34,7 +34,8 @@ chrome.commands.onCommand.addListener((cmd, tab) => {
 
 /* ---------- News on tabs (1.10) ----------
    Per tab id: t = last title, i = last favicon, u = page (no hash), s = unread count when last shown,
-   f = the title or favicon changed in the background since then, r = until when changes are the page settling.
+   f = the title or favicon changed in the background since then, r = until when changes are the page settling,
+   p = the last time the tab was audible (0 if never). A change while it plays, or within 5 s after, is not a dot.
    s changes only when you look at the tab, or when the count goes down (actStep).
    Kept in storage.session (memory only, gone when Chrome quits), so it outlives this worker going to sleep. */
 let act = null, actTimer = null, actQueue = Promise.resolve();
@@ -53,10 +54,10 @@ async function inView(tab) { // the active tab of the focused window: you are lo
 }
 
 chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
-  if (!('title' in info || 'favIconUrl' in info || 'status' in info || 'url' in info)) return;
+  if (!('title' in info || 'favIconUrl' in info || 'status' in info || 'url' in info || 'audible' in info)) return; // audible too, so the stop is recorded
   actRun(async () => {
     await actLoad();
-    const a = act[tabId] = actStep(act[tabId], { title: tab.title, icon: tab.favIconUrl, page: pageOf(tab.url || tab.pendingUrl), status: info.status, tabStatus: tab.status, inView: await inView(tab), now: Date.now() });
+    const a = act[tabId] = actStep(act[tabId], { title: tab.title, icon: tab.favIconUrl, page: pageOf(tab.url || tab.pendingUrl), status: info.status, tabStatus: tab.status, inView: await inView(tab), audible: !!tab.audible, now: Date.now() });
     actSave();
   });
 });
