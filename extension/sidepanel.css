@@ -92,13 +92,14 @@ main::-webkit-scrollbar-thumb, .results::-webkit-scrollbar-thumb { background: v
 #favSec:has(.favs:empty) { display: none; }
 .favs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .fav-tile {
-  height: 46px; border-radius: var(--r-md); background: var(--card); border: 1px solid var(--line);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  height: 38px; border-radius: var(--r-md); background: var(--card); border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
 }
 .fav-tile:hover { border-color: var(--muted); }
+.fav-tile.open { border-bottom-color: var(--accent); }
+.fav-tile.open:hover { border-color: var(--muted); border-bottom-color: var(--accent); }
+.fav-tile.view, .fav-tile.view:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
 .fav-tile img { width: 20px; height: 20px; border-radius: 5px; }
-.fav-tile .dot { width: 4px; height: 4px; border-radius: 50%; background: transparent; }
-.fav-tile.open .dot { background: var(--accent); }
 
 /* ---------- collections ---------- */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }

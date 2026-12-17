@@ -39,7 +39,7 @@ Shadow: only the active tab row (`0 1px 2px`) and popovers (`0 12px 32px`).
 - **Buttons**: primary (accent fill), secondary (card + line), danger (danger-soft fill).
 - **Icon buttons** 24–28 px: muted by default, accent on accent-soft when on (saved to Collection, pinned to Favorites).
 - **Collection chip**: card + line; selected = accent-soft background, accent text.
-- **Favorite tile**: 46 px tall, site icon, a small accent dot when the site is open.
+- **Favorite tile**: 38 px tall, site icon; open: 1 px accent bottom edge; the tab you are on: accent border + ring (like a pinned tab).
 - **Unread badge** (1.10): red pill (`--badge`, 16 px tall, 10/600, `99+` cap) on the top-right corner of a Favorite tile or pinned tab, cut out by a 2 px ring of `--bg`; inline before the buttons on a tab row. **New-activity dot**: 9 px accent dot in the same corner, Favorites and pinned tabs only.
 - **Row**: default, active tab (card + line + shadow), hover (shows Edit and Delete), selected (accent-soft background, accent text).
 - **Open folder**: its head keeps the `--hover` background with a 500-weight name, and a 1 px `--line` rule runs down its branch (13.5 px in).
