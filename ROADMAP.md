@@ -76,6 +76,8 @@ Chrome can keep two Bookmarks Bars: one in the Google Account (`syncing: true`) 
 
 - The seen count changes only when you look at the tab, or when the count goes down. A tab first seen in the background starts at 0, so a count already in the title shows; a new page keeps the previous seen count, capped at the new one.
 - While a page loads and for 10 s after, only the dot is suppressed: the title and icon are stored, the seen count can fall but never rise, and a count that arrives then still shows. No new permissions.
+- A tab playing sound (SoundCloud, YouTube, Spotify) no longer gets the new-activity dot when it changes track.
+- Favorite tiles are shorter (38 px); an open page shows as an accent bottom edge instead of a dot, and the page you are on gets an accent ring.
 
 ## AI 💭 still being decided
 
